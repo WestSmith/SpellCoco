@@ -5,7 +5,7 @@ const Stories = (() => {
     const el=id=>document.getElementById(id);
     const show=(id,on)=>el(id).classList.toggle('hidden',!on);
     const put=(id,value)=>{if(el(id).textContent!==value)el(id).textContent=value};
-    let chosen=null, plays=[], story=null, timeline=[], index=0, playing=false, timer=null, comparison=false;
+    let source=null, current=false, chosen=null, plays=[], story=null, timeline=[], index=0, playing=false, timer=null, comparison=false;
     const same=(a,b)=>a.reply.board===b.reply.board&&a.reply.ids.join()===b.reply.ids.join()
         &&a.reply.score===b.reply.score&&a.reply.name===b.reply.name&&a.first?.board===b.first?.board;
     function saved(){
@@ -30,7 +30,9 @@ const Stories = (() => {
             put('pick-notice','Your favourites couldn’t be updated. Check storage on this device.');return;
         }
         mark();
-        put('pick-notice',remove?'Removed from favourites.':'Saved on this device.');
+        put('pick-notice',remove?'Removed from favourites.':
+            current&&Paw.find(source)?'Saved Coco’s pick. Your hidden word is only available in this recap.':
+            'Saved on this device.');
     }
     function stringOf(s){return s.first?s.first.word+' → '+s.reply.word:s.reply.word}
     function drawList(){
@@ -48,12 +50,31 @@ const Stories = (() => {
     function library(){drawList();show('modal-favourites',true)}
     function closeLibrary(){show('modal-favourites',false)}
     function recap(g){
+        source=g?.over?g:null;
         chosen=g?.over?Picks.choose(g):null;
         plays=g?.over?Picks.all(g):[];
         show('pick-offer',!!chosen);
-        if(!chosen)return;
+        if(!chosen){put('pick-intro','');put('pick-pair','');return}
         put('pick-pair',stringOf(chosen));
-        put('pick-intro','Round '+chosen.reply.round+' · Refill and reply');
+        refresh();
+    }
+    // A room can acknowledge the last move after the recap first opens.
+    // Recheck only that recap. Archived picks never borrow its discovery.
+    function refresh(){
+        if(!chosen||!source||source!==game)return;
+        const found=!!Paw.find(source);
+        put('pick-intro','Round '+chosen.reply.round+(found?' · You also made a hidden word':' · Refill and reply'));
+        if(current)entry(found);
+    }
+    function entry(found){
+        show('pick-paw',!!story?.first);
+        el('pick-paw').classList.toggle('offered',found);
+        put('pick-paw-label',found?'A word you made together':'Six stories to play');
+    }
+    function under(){
+        if(!story?.first||(game&&!game.over))return;
+        pause();render();
+        Paw.open(current?source:null);
     }
     function link(seat,round){
         const i=plays.findIndex(s=>s.reply.by===seat&&s.reply.round===round);
@@ -77,10 +98,14 @@ const Stories = (() => {
         return list;
     }
     function pause(){playing=false;clearTimeout(timer);timer=null}
-    function stop(){Challenge.stop();if(story)close();plays=[];chosen=null}
+    function stop(){
+        Paw.close();Challenge.stop();if(story)close();
+        plays=[];chosen=source=null;
+        show('pick-offer',false);put('pick-pair','');put('pick-intro','');
+    }
     function close(){
-        pause();story=null;timeline=[];
-        show('modal-pick',false);
+        Paw.close();pause();story=null;timeline=[];current=false;
+        show('modal-pick',false);entry(false);put('pick-notice','');
         if(!el('modal-favourites').classList.contains('hidden')){
             if(!saved().length)closeLibrary();
             else if(el('saved-list').children.length!==saved().length)drawList();
@@ -91,7 +116,8 @@ const Stories = (() => {
         const clean=Picks.clean(data);
         if(!clean)return;
         pause();
-        story=clean;comparison=false;
+        story=clean;comparison=false;current=data===chosen&&source===game;
+        entry(current&&!!Paw.find(source));
         timeline=sequence(story);index=0;
         playing=!Comfort.reduced();
         const sheet=el('story-sheet');
@@ -248,5 +274,5 @@ const Stories = (() => {
         window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches&&playing){pause();render()}});
     }
     function share(){if(story&&(!game||game.over)){pause();render();Challenge.open(story)}}
-    return {init,recap,link,share,single,watch,open,close,stop,step,jump,compare,toggle,save,saved,library,closeLibrary,sequence};
+    return {init,recap,refresh,under,link,share,single,watch,open,close,stop,step,jump,compare,toggle,save,saved,library,closeLibrary,sequence};
 })();

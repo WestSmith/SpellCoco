@@ -2,10 +2,17 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107 — Under Coco’s paw
+
+- Follow one marked square through a string of refills, then try the final turn. Compare the points, treats and paths. The six examples in History and Coco’s pick use completed test games.
+- Sometimes, after a game, the turns prove that both players spelled another word together. Look inside Coco’s pick while the recap is open. The discovery uses complete, confirmed matches and familiar words from the public dictionary.
+- These stories are optional. They use the original board and bonuses and leave the deal, game, history, favourites, and room messages unchanged.
+
 SPELLCOCO v106.3 — Keep my place
-• When the window is short, bring the word and Submit up beside the full-size board. Keep both scorecards visible when there’s room, with a Scores shortcut when needed.
-• Use D from a tile to check a word. Escape or Back to word returns to that tile with the selection intact. Changing text size keeps the dictionary entry and cursor.
-• The same board, clock, scorecards and Coco move with the layout. No new preference or save format.
+
+- When the window is short, bring the word and Submit up beside the full-size board. Keep both scorecards visible when there’s room, with a Scores shortcut when needed.
+- Use D from a tile to check a word. Escape or Back to word returns to that tile with the selection intact. Changing text size keeps the dictionary entry and cursor.
+- The same board, clock, scorecards and Coco move with the layout. No new preference or save format.
 
 SPELLCOCO v106.2 — When space runs low
 

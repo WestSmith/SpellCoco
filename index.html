@@ -1697,14 +1697,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v106.3">
-    <link rel="stylesheet" href="home.css?v=v106.3">
-    <link rel="stylesheet" href="practice.css?v=v106.3">
-    <link rel="stylesheet" href="stories.css?v=v106.3">
-    <link rel="stylesheet" href="history.css?v=v106.3">
-    <link rel="stylesheet" href="challenge.css?v=v106.3">
-    <link rel="stylesheet" href="controls.css?v=v106.3">
-    <link rel="stylesheet" href="place.css?v=v106.3">
+    <link rel="stylesheet" href="play.css?v=v107">
+    <link rel="stylesheet" href="home.css?v=v107">
+    <link rel="stylesheet" href="practice.css?v=v107">
+    <link rel="stylesheet" href="stories.css?v=v107">
+    <link rel="stylesheet" href="history.css?v=v107">
+    <link rel="stylesheet" href="challenge.css?v=v107">
+    <link rel="stylesheet" href="controls.css?v=v107">
+    <link rel="stylesheet" href="place.css?v=v107">
+    <link rel="stylesheet" href="paw.css?v=v107">
 </head>
 <body>
 
@@ -2226,6 +2227,10 @@
         </div>
         <p class="book-info">Private to this browser. Choose a pair to revisit a game.</p>
         <div id="album-content"></div>
+        <button type="button" class="paw-link" id="album-paw" onclick="Paw.open()" aria-haspopup="dialog">
+            <span><span class="paw-stamp" aria-hidden="true"></span>Under Coco’s paw</span>
+            <small id="album-paw-label">Six stories to play</small>
+        </button>
         <div class="book-footer"><a href="./backup.html" id="backup-link">Back up or restore this device</a></div>
     </div>
 </div>
@@ -2277,8 +2282,105 @@
         <button type="button" id="pick-compare" onclick="Stories.compare()">Compare board best</button>
         <button type="button" id="pick-save" onclick="Stories.save()">Save</button>
     </div>
-    <p id="pick-notice" role="status"></p>
+    <div class="pick-tail">
+        <p id="pick-notice" role="status"></p>
+        <button type="button" class="paw-link hidden" id="pick-paw" onclick="Stories.under()" aria-haspopup="dialog">
+            <span><span class="paw-stamp" aria-hidden="true"></span>Under Coco’s paw</span>
+            <small id="pick-paw-label">Six stories to play</small>
+        </button>
+    </div>
     <p id="pick-status" class="sr-only" role="status" aria-atomic="true"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal-paw">
+  <div class="modal-content" id="paw-sheet">
+    <div class="paw-page">
+      <div class="paw-book">
+        <div class="paw-column">
+          <div class="paw-head">
+            <div class="paw-brand">
+              <div class="paw-logo">Spell<wbr>Coco</div>
+              <div id="paw-source">Coco’s pick</div>
+            </div>
+            <button type="button" id="paw-pet" title="Pet Coco" aria-label="Pet Coco"></button>
+            <button data-close class="quiet-link" id="paw-close" onclick="Paw.close()">Close</button>
+          </div>
+          <div id="paw-intro">
+            <h2 id="paw-title" data-initial-focus>Under Coco’s paw</h2>
+            <p id="paw-copy"></p>
+          </div>
+          <div class="paw-story">
+            <div id="paw-trace" role="group" aria-label="Letters from the same square"></div>
+            <div id="paw-turn">
+              <h3 id="paw-owner"></h3>
+              <div id="paw-spelling"></div>
+              <p id="paw-value"></p>
+            </div>
+            <p id="paw-instruction"></p>
+            <div class="sr-only" id="paw-announce" role="status" aria-atomic="true"></div>
+          </div>
+          <div id="paw-actions">
+            <div class="paw-line" id="paw-replay">
+              <button id="paw-prev" class="plain">Back</button>
+              <button id="paw-next" class="primary">Follow</button>
+            </div>
+            <div id="paw-try" hidden>
+              <div class="paw-line">
+                <button id="paw-clear" class="plain">Clear</button>
+                <button id="paw-check" class="primary">Submit</button>
+              </div>
+              <div class="paw-sub">
+                <button id="paw-review" class="quiet-link">Go back</button>
+                <button id="paw-reveal" class="quiet-link">Show their play</button>
+              </div>
+            </div>
+            <div id="paw-done" hidden>
+              <div id="paw-compare" role="group" aria-label="Compare plays">
+                <button class="plain" id="paw-old" aria-pressed="true"></button>
+                <button class="plain" id="paw-new" aria-pressed="false"></button>
+              </div>
+              <div class="paw-line">
+                <button id="paw-again" class="plain">Try again</button>
+                <button id="paw-more" class="primary">Next story</button>
+              </div>
+            </div>
+          </div>
+          <div class="paw-foot">
+            <nav aria-label="Choose a story">
+              <button class="plain" id="paw-older" aria-label="Previous story"></button>
+              <span id="paw-counter"></span>
+              <button class="plain" id="paw-newer" aria-label="Next story"></button>
+            </nav>
+            <button class="quiet-link" id="paw-help" aria-haspopup="dialog">How to play</button>
+          </div>
+        </div>
+        <section aria-label="Replay board" class="paw-stage">
+          <div class="grid-frame" id="paw-frame">
+            <div id="paw-grid" class="grid show-steps" role="group" aria-describedby="paw-how" tabindex="0"></div>
+          </div>
+          <p id="paw-where"><span class="paw-stamp" aria-hidden="true"></span><span id="paw-square"></span></p>
+          <p id="paw-how" class="sr-only"></p>
+        </section>
+      </div>
+      <p class="paw-tribute">In loving memory of Coco, the very best cat. <span aria-hidden="true"></span></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal-paw-guide">
+  <div class="modal-content" id="paw-guide">
+    <h2 data-initial-focus>Follow one square</h2>
+    <p>Each time someone plays a word, those tiles refill. Sometimes the same square gets played several turns in a row. Read its letters in order to find a word neither player played.</p>
+    <p>The numbers show the path. The double ring marks Coco’s square. Select a letter above the word to revisit that turn.</p>
+    <h3>Take the last turn</h3>
+    <p>Start anywhere. Tap or drag through touching letters, including diagonals. Include the marked square. Two letters count. Tap the last letter again to take it back.</p>
+    <p>Use the arrows to move, Enter or Space to choose a tile and Backspace to undo. On the board, Escape clears a path. Ctrl or Command plus Enter submits your word.</p>
+    <p>Or choose <strong>Show their play</strong>. There’s no timer. Your attempt stays here and leaves the game and scores unchanged.</p>
+    <h3>Where the turns came from</h3>
+    <p id="paw-origin"></p>
+    <p>Purple treats turn gold on the path. Scores use the bonuses from the original game. Your own words use this device’s dictionary.</p>
+    <button class="primary" data-close id="paw-guide-back" onclick="Paw.guide(false)">Back to the board</button>
   </div>
 </div>
 
@@ -2376,16 +2478,17 @@
         <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v106.3"></script>
-<script src="comfort.js?v=v106.3"></script>
-<script src="home.js?v=v106.3"></script>
-<script src="practice.js?v=v106.3"></script>
-<script src="picks.js?v=v106.3"></script>
-<script src="stories.js?v=v106.3"></script>
-<script src="history.js?v=v106.3"></script>
-<script src="partners.js?v=v106.3"></script>
-<script src="challenge.js?v=v106.3"></script>
-<script src="place.js?v=v106.3"></script>
+<script src="engine.js?v=v107"></script>
+<script src="comfort.js?v=v107"></script>
+<script src="home.js?v=v107"></script>
+<script src="practice.js?v=v107"></script>
+<script src="picks.js?v=v107"></script>
+<script src="stories.js?v=v107"></script>
+<script src="history.js?v=v107"></script>
+<script src="partners.js?v=v107"></script>
+<script src="challenge.js?v=v107"></script>
+<script src="place.js?v=v107"></script>
+<script src="paw.js?v=v107"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -3337,7 +3440,7 @@ function recordStatsOnce(ranked,gid){
         }
     }
     Records.confirm(gid);
-    if(game?.id===gid&&game.over)Partners.recap(game);
+    if(game?.id===gid&&game.over){Partners.recap(game);Stories.refresh()}
     return true;
 }
 function recordApprovedStats(ranked,gid){
@@ -5156,6 +5259,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     Promise.all([dictP,custP]).then(([text])=>{
         const done=loaded=>{
             dictFileLoaded=loaded;
+            if(loaded)Stories.refresh();
             const ds=document.getElementById('dict-status');
             ds.innerText=loaded?`✓ ${baseWordCount.toLocaleString()} words!`:'Using the small built-in dictionary';
             ds.style.color=loaded?'var(--pink-hi)':'var(--ink-dim)';
@@ -6594,7 +6698,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v106.3';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
@@ -6660,6 +6764,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     Comfort.init();
     Home.init();
     Stories.init();
+    Paw.init();
     Partners.init();
     Place.init();
     Challenge.init();

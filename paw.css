@@ -1,0 +1,304 @@
+/* One quiet way in, shared by the Pick viewer and History. */
+.paw-stamp {display:inline-flex;width:1.35em;height:1.35em;flex:none;vertical-align:middle}
+.paw-stamp svg {width:100%;height:100%}
+.paw-link {
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;
+    padding:9px 4px 3px;width:100%;min-height:46px;border-top:1px solid var(--rule);
+    background:none;text-align:center;border-radius:0;color:var(--control-text);font:550 1.08rem/1.25 var(--rounded);
+    overflow-wrap:anywhere;letter-spacing:0
+}
+.paw-link .paw-stamp {margin-right:.26em;transform:rotate(-10deg)}
+.paw-link small {
+    display:inline-flex;align-items:center;gap:.5em;min-width:0;max-width:100%;
+    color:var(--ink-soft);font:500 1rem/1.3 var(--reading)
+}
+@media(min-width:706px){
+    #pick-paw small {padding-left:12px;border-left:1px solid var(--control-edge)}
+}
+.paw-link.offered small {color:var(--honey);font-weight:700}
+.paw-link small::after {content:"";flex:none;width:1.15em;height:1.15em;mask:var(--chevron) center/contain no-repeat;background:var(--honey)}
+.paw-link:hover>span {color:var(--honey);text-decoration:underline;text-underline-offset:.2em}
+#album-paw {margin-top:16px}
+.pick-tail {grid-area:notice}
+.pick-tail:has(#pick-paw.hidden):has(#pick-notice:empty) {display:none}
+.pick-tail #pick-notice:not(:empty) {margin-block:7px}
+
+/* All the playable pieces use the game's own buttons, type, illustration,
+   crystals and letter faces. There is no autoplay or transition timer here. */
+#modal-paw {
+    z-index:183;padding:0;
+    background:radial-gradient(ellipse at 10% 12%,#59103c56,transparent 44%),
+        radial-gradient(ellipse at 83% 83%,#223b9860,transparent 55%),#0c0927
+}
+#modal-paw [hidden] {display:none!important}
+#paw-measure {position:fixed;width:1rem;height:1rem;top:0;left:0;visibility:hidden;pointer-events:none}
+#modal-paw #paw-sheet {
+    border:0;box-shadow:none;width:100%;height:100%;max-height:none;max-width:none;border-radius:0;
+    padding:0;overflow:auto;text-align:left;overflow-anchor:none;align-items:center;display:flex;
+    container:paw-sheet / inline-size;font:400 1.16rem/1.36 var(--reading);color:var(--ink);overflow-wrap:anywhere;
+    background:radial-gradient(circle at 25% 47%,#b9aaff70 .8px,transparent 1.3px) 0 0/146px 105px,
+        radial-gradient(circle at 80% 30%,#ff8cc263 .8px,transparent 1.3px) 0 0/212px 151px,
+        radial-gradient(circle at 19% 8%,#ffe1b280 .8px,transparent 1.4px) 0 0/263px 125px
+}
+.paw-page {width:min(100%,1120px);flex:none;margin:auto;padding:12px clamp(12px,2.25vw,28px)}
+.paw-book {
+    display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.1fr);
+    grid-template-areas:"column board";gap:clamp(18px,3.2vw,42px);align-items:center
+}
+.paw-column {
+    grid-area:column;display:flex;flex-direction:column;gap:14px;min-width:0;max-height:calc(100dvh - 66px);
+    padding:6px 7px 9px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+    scrollbar-color:var(--purple-hi) transparent;overflow-anchor:none
+}
+.paw-column>*,.paw-story>* {min-width:0;flex:none}
+#paw-sheet button:not(.tile) {overflow-wrap:anywhere;max-width:100%}
+#paw-sheet :is(button:not(.tile),#paw-grid):focus-visible {outline:3px solid var(--coco-eyes-hi);outline-offset:2px}
+.paw-head {
+    grid-area:brand;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding-bottom:8px;position:relative
+}
+.paw-head::after {content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--rail);border-radius:3px}
+.paw-brand {min-width:0}
+.paw-logo {
+    font:700 clamp(1.8rem,3.1vw,2.36rem)/1 var(--rounded);letter-spacing:-.01em;
+    background:linear-gradient(105deg,#ff8ec2,#caa2fd 54%,#88abff);
+    color:transparent;background-clip:text;-webkit-background-clip:text
+}
+#paw-source {margin-top:.3em;color:#e4daff;font:600 .95rem/1.2 var(--rounded);letter-spacing:.11em;text-transform:uppercase}
+#paw-close {padding:6px 9px;white-space:nowrap;flex:none}
+#paw-pet {background:none;line-height:0;border-radius:10px;width:min(36%,152px);min-width:56px;min-height:44px;padding:0;align-self:end}
+#paw-pet svg {display:block;width:100%;height:auto}
+#paw-pet .eyes-open,#paw-pet.purring .eyes-closed {display:none}
+#paw-pet.purring .eyes-open {display:inline}
+#paw-intro {grid-area:intro}
+#paw-title {font:650 clamp(1.8rem,3.05vw,2.4rem)/1.09 var(--rounded);color:var(--coco-cream);text-wrap:balance;margin:0}
+#paw-copy,#paw-instruction,#paw-value,#paw-guide p {font-family:var(--reading);font-size:1.1rem}
+#paw-copy {color:var(--ink-soft);margin:.4em 0 0;text-wrap:pretty}
+.paw-story {grid-area:story;display:flex;flex-direction:column;gap:12px}
+#paw-trace {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:13px clamp(13px,2vw,29px);margin:4px 0 8px;container-type:inline-size}
+#paw-trace button {
+    padding:0;display:grid;place-items:center;aspect-ratio:1;width:min(18cqw,1.74em);min-width:36px;position:relative;
+    font:650 min(10cqw,2.1rem)/1 var(--rounded);letter-spacing:0;box-shadow:0 4px 0 #985725;color:#321337;
+    background:linear-gradient(152deg,#fff3dc,#ffcc86);border:2px solid #fff1cd;border-radius:20%
+}
+#paw-trace button[aria-current=step] {outline:3px solid #ff83be;outline-offset:3px}
+#paw-trace button[aria-current=step]::before {
+    content:"";position:absolute;left:calc(50% - 6px);bottom:-14px;width:12px;height:7px;
+    clip-path:polygon(0 100%,50% 0,100% 100%);background:#ff91c6
+}
+#paw-trace button:disabled {background:#15113e;color:#bcb0e4;border:2px dashed #8577bb;box-shadow:none;opacity:1}
+#paw-trace button:focus-visible {outline-style:double;outline-width:5px;outline-color:var(--coco-eyes-hi)}
+#paw-turn {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:2px;text-align:center;
+    border:2px solid var(--control-edge);border-radius:18px;padding:12px;background:var(--surface);
+    container-type:inline-size;box-shadow:0 5px 0 #080620
+}
+#paw-owner {color:var(--honey);font-weight:600;font-size:1.1rem;line-height:1.22;margin:0}
+#paw-spelling {
+    display:block;align-content:center;color:#fff5e7;font:700 min(3rem,12cqw)/1.12 var(--rounded);
+    letter-spacing:.04em;margin:2px 0;min-height:clamp(44px,14cqw,3.45rem)
+}
+#paw-spelling.long {font-size:min(2.55rem,8.4cqw)}
+#paw-spelling.empty {font:550 1.3rem/1.32 var(--rounded);letter-spacing:.005em;color:#e0d9ff}
+#paw-spelling mark {background:none;color:var(--honey);text-decoration:underline .065em;text-underline-offset:.09em}
+#paw-value {font-weight:700;color:var(--coco-eyes-hi);line-height:1.3;min-height:1.3em;margin:0}
+#paw-value.issue {color:var(--honey)}
+#paw-value .ticon {font-size:1.06em;margin-left:.15em}
+#paw-instruction {line-height:1.32;min-height:2.64em;color:var(--coco-cream);text-wrap:pretty;margin:0}
+#paw-actions {grid-area:controls}
+.paw-line,#paw-compare {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:10px;align-items:stretch}
+#paw-actions .paw-line button,#paw-compare button {font-size:1.14rem;min-height:50px;padding:10px 7px}
+#paw-prev::before {
+    content:"";display:inline-block;width:1em;height:1em;vertical-align:-.12em;margin-right:.22em;
+    background:currentColor;mask:var(--back) center/contain no-repeat
+}
+#paw-compare {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+#paw-compare button {font-size:1rem;display:flex;flex-direction:column;align-items:center;gap:.18em}
+#paw-compare button>* {max-width:100%}
+#paw-compare button b {font-size:1.18rem;color:var(--coco-cream)}
+#paw-compare button small {font:600 .98rem/1.18 var(--reading);color:var(--ink-soft)}
+#paw-compare button[aria-pressed=true] {background:var(--selected);border-color:var(--selected-edge);box-shadow:0 3px var(--selected-lip)}
+#paw-compare button[aria-pressed=true] span::before {content:"✓ ";color:var(--selected-text)}
+.paw-sub,.paw-foot {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.paw-sub {margin-top:8px}
+#paw-sheet :is(.paw-sub,.paw-foot) .quiet-link {font:550 1.05rem/1.17 var(--rounded);color:var(--control-text);padding:5px 3px;min-height:44px}
+.paw-foot {grid-area:foot;border-top:1px solid var(--rule);margin-top:4px;padding-top:10px}
+.paw-foot nav {display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:100%;font:600 1rem/1.13 var(--rounded);text-align:center}
+.paw-foot nav :is(#paw-older,#paw-newer) {display:grid;place-items:center;min-width:44px;min-height:44px;padding:0}
+.paw-foot nav button::before {content:"";display:block;width:24px;height:24px;mask:var(--chevron) center/contain no-repeat;background:currentColor}
+#paw-older::before {transform:rotate(180deg)}
+
+.paw-stage {grid-area:board;width:100%;min-width:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:14px}
+#paw-frame {max-width:min(560px,max(340px,100dvh - 125px));animation:none;margin-block:5px;overflow:visible}
+#paw-grid .tile-gem {animation:none}
+#paw-grid .tile {cursor:default;transition:none;scroll-margin-block:6px;--tile-path-face:#3559c5;--tile-path-face-alt:#2545a9;--tile-sel-face:#c0166d;--tile-sel-face-alt:#a60953}
+#paw-grid .tile:disabled {opacity:1}
+#paw-grid:not(.live) {touch-action:pan-y}
+#paw-grid:not(.live) .tile {pointer-events:none}
+#paw-grid.live .tile {cursor:pointer}
+#paw-grid .tile.paw-spot {outline:3px solid #ffc16b;outline-offset:1px;z-index:1}
+#paw-grid .tile.paw-spot::before {outline:0}
+.paw-ring {position:absolute;inset:3%;pointer-events:none;border:clamp(1.5px,2.2cqw,2.5px) solid #442240;border-radius:10%}
+#paw-grid :is(.path-tile,.selected) .paw-ring {border-color:#ffe2a8}
+#paw-grid .tile:is(:focus-visible,:focus) {outline:3px solid #8ee8a4;outline-offset:2px;z-index:3}
+#paw-grid .paw-spot .tile-value {right:3.1%;bottom:3.8%;z-index:1}
+#paw-grid .paw-spot .tile-gem {top:2.9%;right:2.5%;z-index:1}
+#paw-grid .mod-TL {background:#762e9e}
+#paw-grid .mod-DL {background:#1644aa}
+#paw-grid .mod-2W {background:#ac075c}
+#paw-where {display:flex;max-width:100%;margin:0;gap:8px;align-items:center;justify-content:center;color:var(--honey);font:550 1.12rem/1.25 var(--rounded)}
+.paw-tribute {font:italic 1rem/1.25 var(--reading);text-align:center;color:#efe6ff;margin:12px 0 0;text-wrap:balance}
+.paw-tribute span {display:inline-flex;vertical-align:middle;line-height:0}
+.paw-tribute svg {width:1.1em;height:1.1em;transform:rotate(-14deg)}
+.paw-tribute svg+svg {transform:translate(-.13em,-.19em) rotate(26deg)}
+#modal-paw-guide {z-index:186;padding:12px}
+#paw-guide {width:min(34rem,100%);text-align:left;overflow-wrap:anywhere;font:400 1.09rem/1.42 var(--reading);color:var(--ink-soft)}
+#paw-guide h2 {font-size:1.75rem;line-height:1.1}
+#paw-guide h3 {font-size:1.3rem;margin-top:.9em;color:var(--honey)}
+#paw-guide p {margin:.6em 0}
+#paw-guide-back {margin-top:12px;width:100%}
+
+@container board (max-width:355px){
+    #paw-grid .tile:has(.tile-gem) {--letter-inset:9%}
+}
+@media (min-width:640px) and (orientation:landscape) and (max-height:740px){
+    .paw-page {padding:8px max(8px,1.4vw)}
+    .paw-book {gap:clamp(10px,1.8vw,20px);grid-template-columns:minmax(0,1fr) min(50%,max(315px,89dvh),560px)}
+    .paw-column {max-height:calc(100dvh - 52px);gap:10px}
+    #paw-pet {max-width:135px}
+    #paw-frame {padding:clamp(9px,1.35vw,14px)}
+    #paw-turn {padding:9px}
+    #paw-where {font-size:1rem}
+    #paw-instruction,#paw-copy {font-size:1.06rem}
+    #paw-spelling {min-height:clamp(40px,13.4cqw,3.45rem)}
+    #paw-actions .paw-line button {min-height:48px;padding:8px}
+    .paw-story {gap:9px}
+    #paw-trace button {font-size:min(1.85rem,10cqw)}
+    .paw-tribute {font-size:.94rem}
+}
+@media (min-width:640px) and (orientation:landscape) and (max-height:620px),(min-width:790px) and (max-height:37em){
+    .paw-page {padding:6px max(8px,1.4vw)}
+    .paw-book {min-height:calc(100dvh - 12px);grid-template-columns:minmax(0,1fr) min(50%,max(300px,92dvh),560px)}
+    .paw-column {max-height:calc(100dvh - 12px);gap:8px;padding-block:5px 9px}
+    .paw-head {padding-bottom:3px}
+    #paw-pet {max-width:105px}
+    .paw-logo {font-size:1.42rem}
+    #paw-source,#paw-copy {display:none}
+    #paw-title {font-size:1.32rem;text-align:center;line-height:1.1}
+    .paw-story {gap:8px}
+    #paw-turn {padding:7px}
+    #paw-owner {font-size:1rem}
+    #paw-spelling {min-height:clamp(32px,12.4cqw,3.1rem);margin:0;font-size:min(2.5rem,11cqw)}
+    #paw-trace {margin-block:5px}
+    #paw-trace button {width:min(17cqw,1.52em);font-size:min(1.8rem,10cqw)}
+    #paw-instruction {font-size:1rem;line-height:1.22;min-height:2.44em}
+    #paw-actions .paw-line button {padding:8px 5px;min-height:44px;font-size:1.08rem}
+    #paw-frame {padding:9px;max-width:min(560px,max(300px,100dvh - 67px))}
+    .paw-stage {gap:6px}
+    #paw-where {font-size:.96rem}
+    .paw-foot {margin:3px 0 0;padding-top:8px}
+}
+@media (min-width:640px) and (orientation:landscape) and (max-height:455px),(min-width:790px) and (max-height:30em){
+    #paw-frame {max-width:min(560px,max(300px,100dvh - 28px))}
+    #paw-where,#paw-prev::before {display:none}
+    .paw-stage {position:sticky;top:7px;align-self:start}
+}
+@media (max-width:639.98px),(max-width:789.98px) and (orientation:portrait){
+    .paw-page {max-width:610px;padding:clamp(9px,3vw,18px)}
+    .paw-book {
+        grid-template-columns:minmax(48px,19%) minmax(0,1fr) auto;
+        grid-template-areas:"pet title close" "story story story" "board board board" "controls controls controls" "foot foot foot";
+        gap:10px 7px
+    }
+    .paw-column,.paw-head,#paw-intro {display:contents}
+    .paw-head::after,.paw-brand,#paw-copy {display:none}
+    #paw-pet {grid-area:pet;width:100%;min-width:0;align-self:center}
+    #paw-close {grid-area:close;justify-self:end}
+    #paw-title {grid-area:title;font-size:1.4rem;text-align:center}
+    #paw-instruction {font-size:1.05rem;line-height:1.25;min-height:0}
+    .paw-story {position:relative;padding-top:11px}
+    .paw-story::before {content:"";height:2px;position:absolute;top:0;left:0;right:0;background:var(--rail)}
+    @container paw-sheet (max-width:19em){
+        .paw-book {grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pet close" "title title" "story story" "board board" "controls controls" "foot foot";gap:8px}
+        #paw-pet {width:min(106px,88%)}
+        #paw-title {font-size:1.2rem}
+        .paw-line,#paw-compare {grid-template-columns:repeat(2,minmax(0,1fr))}
+        #paw-actions .paw-line button {font-size:1rem;padding-inline:3px}
+        #paw-prev::before {display:none}
+    }
+    #paw-turn {padding-block:8px}
+    #paw-trace {margin-block:4px 6px}
+    #paw-trace button {width:min(18cqw,1.58em);font-size:min(1.77rem,10cqw)}
+    #paw-spelling {font-size:min(10cqw,2.1rem);min-height:min(14cqw,2.7rem)}
+    #paw-spelling.empty {font-size:min(1.3rem,9.7cqw)}
+    #paw-spelling.long {font-size:min(2rem,8.8cqw)}
+    #paw-value {font-size:1.03rem}
+    .paw-stage {gap:7px}
+    #paw-where {font-size:1rem}
+    #paw-trace button {min-width:40px}
+    .paw-foot nav {flex:1 1 auto}
+    .paw-foot .quiet-link {margin-inline:auto}
+    #paw-sheet .paw-sub .quiet-link {text-decoration:underline;text-underline-offset:.17em}
+
+    .paw-story {gap:10px}
+    #paw-frame {padding:9px;max-width:min(95vw,520px)}
+    .paw-tribute {margin-top:1.25rem}
+}
+@media (max-width:400px){
+    #paw-actions .paw-line button {font-size:1.05rem;padding-inline:4px}
+    .paw-foot nav {gap:7px}
+    .paw-line {grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+    #paw-prev::before {display:none}
+}
+@media (max-width:639.98px) and (max-height:740px) {
+    .paw-book {row-gap:8px}
+    #paw-where {display:none}
+    .paw-story {gap:7px}
+    #paw-turn {padding-block:5px}
+    #paw-title {font-size:1.21rem}
+    #paw-trace button {width:min(17cqw,1.5em);font-size:min(1.6rem,9.7cqw)}
+}
+@media (max-width:325px){
+    #paw-frame {padding:6px}
+    #paw-grid {--gutter:4px}
+}
+#modal-paw:is([data-space=small],[data-space=middle]) .paw-column {gap:7px}
+#modal-paw:is([data-space=small],[data-space=middle]) .paw-story {display:contents}
+#modal-paw:is([data-space=small],[data-space=middle]) #paw-trace {order:1}
+#modal-paw:is([data-space=small],[data-space=middle]) #paw-turn {order:2}
+#modal-paw:is([data-space=small],[data-space=middle]) #paw-actions {order:4}
+#modal-paw:is([data-space=small],[data-space=middle]) #paw-instruction {order:3;font-size:1rem;line-height:1.2;min-height:2.4em}
+#modal-paw:is([data-space=small],[data-space=middle]) #paw-intro {order:7}
+#modal-paw:is([data-space=small],[data-space=middle]) .paw-head {order:6}
+#modal-paw:is([data-space=small],[data-space=middle]) .paw-foot {order:5}
+#modal-paw[data-space=small] #paw-instruction {order:4;min-height:0}
+#modal-paw[data-space=small] #paw-actions {order:3}
+#modal-paw[data-space=small] #paw-turn {padding:5px 7px}
+#modal-paw[data-space=small] #paw-trace button {font-size:min(1.72rem,10cqw)}
+#modal-paw[data-space=small] #paw-actions .paw-line button {padding:7px 3px;line-height:1.1}
+#modal-paw[data-space=small] #paw-prev::before {display:none}
+#modal-paw[data-space=small] .paw-line {grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
+#modal-paw[data-space=small] :is(#paw-owner,#paw-value) {font-size:1rem}
+#modal-paw[data-space=small] #paw-spelling.empty {font-size:1.08rem}
+#modal-paw[data-space=short] .paw-column {gap:7px}
+#modal-paw[data-space=short] #paw-title {font-size:1.18rem}
+#modal-paw[data-space=short] :is(#paw-copy,#paw-source) {display:none}
+#modal-paw[data-space=short] #paw-pet {width:min(26%,100px)}
+#modal-paw[data-space=short] #paw-instruction {font-size:1rem;min-height:2.42em;line-height:1.21}
+#modal-paw[data-space=short] .paw-logo {font-size:1.4rem}
+#modal-paw[data-space=short] #paw-trace button {font-size:min(10cqw,1.76rem)}
+#modal-paw[data-space=short] #paw-turn {padding-block:5px}
+#modal-paw[data-space=short] #paw-spelling {min-height:clamp(40px,12cqw,2.9rem)}
+#modal-paw[data-space=short] #paw-spelling.empty {font-size:1.17rem}
+.strong-ink .paw-logo {color:var(--coco-cream);background:none}
+@media(forced-colors:active){
+    .paw-logo {color:CanvasText}
+    .paw-link small::after,.paw-foot nav button::before {background:ButtonText}
+    #paw-grid .tile {border:2px solid CanvasText}
+    #paw-grid .tile.paw-spot {outline:3px solid Highlight}
+    .paw-ring {border-color:Highlight!important}
+    #paw-grid .tile:is(.path-tile,.selected) {background:Highlight;color:HighlightText;forced-color-adjust:none}
+    #paw-grid .tile-gem,#paw-grid .tile[data-path]::after {forced-color-adjust:none}
+    #paw-trace button[aria-current=step] {outline:3px solid Highlight}
+    #paw-trace button[aria-current=step]::before {background:Highlight}
+}

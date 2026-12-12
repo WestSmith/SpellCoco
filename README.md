@@ -48,8 +48,11 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 - Replay swaps, shuffles and the word path from any round by opening a player’s card
 - Tap any played word for its definition
 - Comfort controls for motion, speech duration, sound, contrast and path numbering
+- From a tile, press **D** to look up a word. Press **Escape** in the dictionary or scores to return to that tile with your path intact
 - Coco’s Pick connects a play, the refill and a partner’s reply. Save favourites on this device or preview an anonymous board challenge before copying its link
 - History starts privately. Both players can opt in to a shared score record. The original household and solo totals stay separate
+- **History → Under Coco’s paw** lets you play the last turn of six sample games. A hidden word can also appear in Coco’s Pick after a complete, confirmed match. That discovery belongs to the open recap. Saving the pick keeps the original pair of plays
+- If space runs low, the recap explains what History kept. Free space and choose **Retry saving replays** before leaving the recap
 - Resume unfinished games — local or online; online games are held server-side, so close the tab and come back tomorrow
 - My Online Games list on the start screen shows whose turn it is in every room you're in
 - Installable as an app (Add to Home Screen); after one online visit, local and solo games work offline

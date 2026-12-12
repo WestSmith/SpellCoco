@@ -9,12 +9,12 @@ npm ci --prefix tools/preview --ignore-scripts --no-audit --no-fund
 export LAB="$(mktemp -d)"
 npm install --prefix "$LAB" --no-audit --no-fund playwright@1.56.1 @axe-core/playwright@4.14.1
 "$LAB/node_modules/.bin/playwright" install chromium webkit
-export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v106.1"
+export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107"
 export PORT=4483 LEGACY_PORT=4482 AXE=1 SHOTS="$LAB/images"
-mkdir -p "$LAB/v102" "$LAB/v106" "$LAB/v106.1"
+mkdir -p "$LAB/v102" "$LAB/v106.3" "$LAB/v107"
 git archive safety/v102-main | tar -x -C "$LAB/v102"
-git archive review/v106 | tar -x -C "$LAB/v106"
-git archive review/v106.1 | tar -x -C "$LAB/v106.1"
+git archive review/v106.3 | tar -x -C "$LAB/v106.3"
+git archive review/v107 | tar -x -C "$LAB/v107"
 node tools/preview.mjs --root "$SNAPSHOT_ROOT" --port "$PORT" --data "$LAB/rooms" \
     --legacy-root "$LAB/v102" --legacy-port "$LEGACY_PORT" &
 preview_pid=$!
@@ -25,7 +25,7 @@ The three tags are local review checkpoints. If working in another checkout, use
 ## Exercise the game
 
 ```sh
-for suite in play home interface comfort keyboard practice stories magnification scaling place challenge recovery album replay-space pairs matches privacy invite-cache backup
+for suite in play home interface comfort keyboard practice stories paw paw-layout magnification scaling place challenge recovery album replay-space pairs matches privacy invite-cache backup
 do
     node "tools/browser/$suite.cjs" || break
 done
@@ -37,6 +37,7 @@ kill -INT "$preview_pid"
 - `interface` checks the Home shortcut, setup navigation, focus order, touch targets, large text and secondary actions.
 - `replay-space` exercises partial results and replay-only retries under storage pressure. `place` checks the score’s text box, dictionary and scores, backward text selection and a held Escape while resizing on a live turn.
 - `scaling` opens a match with 200% bold text already active, moves the pointer between both players, then keeps a live selection while changing the window, text size and clock. It checks the classic board footprint, tile spacing, scores, turn indicator, labels and dictionary cursor at the column boundary. It uses the keyboard to visit every tile with large letters and expanded spacing, restores the normal board and submits the word once. Window dimensions represent the available CSS space. These checks do not change a device’s display settings or load extensions.
+- `paw` plays all six stories and a complete ten-turn game, revisits an earned word, and checks that the viewer leaves storage untouched. `paw-layout` checks enlarged touch layouts and reopens the story with the server shut down.
 - `practice` and `challenge` use independent boards. `stories` plays the prescribed controlled refill, tests motion and changes the dictionary under a saved replay. `album` checks 1,200 synthetic matches.
 - `matches` plays real deals with a second browser and against Coco, checking turn order, duplicate delivery, recap and rematch. `recovery` interrupts a paid swap before transmission, rejoins and verifies one refund. Its local test also exercises competing tabs.
 - `pairs` tests consent and distinct identities. `privacy` requires the second client to run the earlier archive on the same local relay. `invite-cache` and `backup` each stop a temporary local server before visiting an uncached invitation or restoring an encrypted backup from the cached app. Both use `SNAPSHOT_ROOT` when provided.
@@ -45,8 +46,8 @@ kill -INT "$preview_pid"
 
 ```sh
 node --test tools/preview/preview.test.mjs
-node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v106" \
-    --current "$LAB/v106.1" --work "$LAB/rehearsals"
+node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v106.3" \
+    --current "$LAB/v107" --work "$LAB/rehearsals"
 ```
 
 The rehearsal builds independent profiles, room snapshots and cached shells. It writes a results file below the requested work directory. Use only test data in this directory. Room snapshots and browser profiles can contain test identity material. The game’s password-protected backup does not include the relay’s storage.

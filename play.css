@@ -264,14 +264,14 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
     font-size:var(--step-type,clamp(.68rem,2.6vmin,.91rem));
     line-height:1.02;min-width:1.08em;left:0;bottom:-.5px;padding:0 .08em;letter-spacing:0
 }
-#grid {
+:is(#grid,#paw-grid) {
     font-size:11px;--letter-inset:6.4%;--point-type:min(.62em,33.5cqw);
     --badge-type:min(22.4cqw,clamp(.72rem,2.6vmin,.95rem));
     --step-type:min(22.4cqw,clamp(.68rem,2.6vmin,.91rem))
 }
-#grid .tile {font-size:min(12.5cqw,clamp(1.9rem,max(7.3vmin,9.8cqw),3.2rem))}
-#grid .tile-multiplier {padding-inline:.2em}
-#grid .tile-gem {width:min(28.7cqw,clamp(16px,3.9vmin,24px));height:auto;aspect-ratio:24/22;top:1.25%;right:1.25%}
+:is(#grid,#paw-grid) .tile {font-size:min(12.5cqw,clamp(1.9rem,max(7.3vmin,9.8cqw),3.2rem))}
+:is(#grid,#paw-grid) .tile-multiplier {padding-inline:.2em}
+:is(#grid,#paw-grid) .tile-gem {width:min(28.7cqw,clamp(16px,3.9vmin,24px));height:auto;aspect-ratio:24/22;top:1.25%;right:1.25%}
 @container board (max-width:380px) {
     .grid .tile:has(.tile-gem) .bonus-times {display:none}
 }
@@ -282,14 +282,14 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
     .grid {min-height:0;aspect-ratio:auto}
     .grid .tile {min-height:min-content}
     .grid .tile::before {content:"";flex:none;width:0;font-size:9px;line-height:1;height:max(4lh,100cqw)}
-    #grid .tile::before {font-size:11px}
+    :is(#grid,#paw-grid) .tile::before {font-size:11px}
     /* Keep all five rows visible above the bottom of short desktop
        windows when the browser requires 20px type even for the corners. */
     @media (min-width:840px) and (max-height:500px) {
-        #grid {--gutter:6px}
+        :is(#grid,#paw-grid) {--gutter:6px}
         /* Two frame edges, four gaps and the page insets use 74px.
            Allow one extra pixel for fractional zoom. */
-        #grid .tile::before {height:max(44px,100cqw,clamp(3.75lh,(100dvh - 75px) / 5,4lh))}
+        :is(#grid,#paw-grid) .tile::before {height:max(44px,100cqw,clamp(3.75lh,(100dvh - 75px) / 5,4lh))}
     }
     /* Single markings follow the actual capitals when a reading style
        increases paragraph spacing or the browser enlarges small print. */
