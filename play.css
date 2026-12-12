@@ -47,7 +47,8 @@ button.definable:hover {color:var(--gold-hi);text-decoration:underline}
 }
 @container scores (max-width:16em){
     .player-card {grid-template-columns:minmax(0,1fr)}
-    .turn-tag {text-align:left;min-height:1.16em;line-height:1.16}
+    /* Reserve a line on both cards even if a reading style changes line spacing. */
+    .turn-tag {text-align:left;line-height:1.16;min-height:1.16em;min-height:1lh}
     .player-gems {word-spacing:-.13em}
 }
 @container scores (max-width:11.5em){
@@ -107,6 +108,15 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
 }
 @media (min-width:840px) and (max-width:1120px) {
     #app {padding-inline:calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right));gap:12px}
+}
+/* Just above the short layout, enlarged text can push Submit below the
+   panel. Keep the paw pips, previous word, letter size and score size. */
+@media (min-width:840px) and (675px < height <= 735px) {
+    @container sidebar (max-width:18em) {
+        header {padding-block:0 4px}
+        .player-card {padding-block:6px 4px}
+        .action-zone {padding-block:7px 11px;gap:7px;--zone-pad:9px;--spelling-height:3.95rem}
+    }
 }
 @media (min-width:840px) and (max-height:675px) {
     #app {padding-block:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-bottom))}

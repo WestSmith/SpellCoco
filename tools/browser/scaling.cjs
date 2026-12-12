@@ -5,7 +5,7 @@ const scenarios=[
     [1280,800,100],[960,453,100],[960,453,150],[960,467,150],[1024,518,200],
     [840,482,200],[839,482,150],[740,360,125],[640,350,100],[608,284,150],
     [273,110,200],[384,180,150],[390,844,200],[375,667,100],[320,568,100],[320,568,200],
-    [853,423,125],[1024,650,125],[1280,800,200]
+    [853,423,125],[1024,650,125],[1160,676,200],[1280,678,200],[1280,800,200]
 ];
 async function resize(p,width,height,percent){
     await p.setViewportSize({width,height});
@@ -88,7 +88,8 @@ async function inspect(p,w,h,scale,online){
                 test(font(leader.querySelector('.player-score'))>=41.9,'Score failed to grow');
             }
         }
-        if(!online&&((innerWidth<=375&&scale===100)||(innerWidth===960&&scale===150))){
+        if(!online&&((innerWidth<=375&&scale===100)||(innerWidth===960&&scale===150)||
+            (innerWidth>=1160&&innerHeight>=676&&scale===200))){
             const side=box($('.side-panel')),floor=side.height?side.bottom:innerHeight;
             test(box($('#btn-submit')).bottom<=floor+1,'Submit below usable area '+box($('#btn-submit')).bottom+' > '+floor);
         }
@@ -166,6 +167,9 @@ async function enlargedStart(b){
         await p.locator('.player-card').nth(i).hover();
         assert.deepEqual(await positions(),initial,'Scores shifted on hover for seat '+i);
     }
+    await p.addStyleTag({content:'body span{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}'});
+    const balances=await p.locator('.player-gems').evaluateAll(items=>items.map(e=>e.getBoundingClientRect().top));
+    assert(Math.abs(balances[0]-balances[1])<3,'Extra line spacing offset one player');
     await p.close();
 }
 async function check(b){
