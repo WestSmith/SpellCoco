@@ -262,9 +262,13 @@ export class Room {
   }
 
   // Read-only: report who holds seats WITHOUT assigning one.
-  async onPeek(ws) {
+  async onPeek(ws, m) {
     const seats = await this.state.storage.get("seats") || [];
-    this.send(ws, { type: "__a", op: "roster", names: seats.map((s) => s ? s.name : null), full: seats.length >= 2 });
+    // Optional lightweight status for the eight remembered rooms. A peek
+    // never claims a seat or returns a board, score, device or match ID.
+    const g = m?.status === true ? await this.state.storage.get("game") : null;
+    const status = g && seatIndex(g.turnIndex) ? { active: g.turnIndex, over: !!g.over } : {};
+    this.send(ws, { type: "__a", op: "roster", names: seats.map((s) => s ? s.name : null), full: seats.length >= 2, ...status });
   }
 
   async onMove(ws, m) {

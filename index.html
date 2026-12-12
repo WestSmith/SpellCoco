@@ -1994,7 +1994,9 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v103">
+    <link rel="stylesheet" href="play.css?v=v104">
+    <link rel="stylesheet" href="home.css?v=v104">
+    <link rel="stylesheet" href="practice.css?v=v104">
 </head>
 <body>
 
@@ -2111,24 +2113,45 @@
 </main>
 
 <div id="modal-start" class="modal">
-    <div class="modal-content" style="width:460px;">
-        <span class="coco-mark-slot mark-lg"></span>
-        <h1>✦ SpellCoco ✦</h1>
-        <p style="color:var(--ink-soft);margin-bottom:2px;font-size:1rem;font-weight:700;">Keith vs Shawn — plus Coco &amp; guests</p>
-        <p class="coco-tribute">in loving memory of Coco, the very best cat 🐾</p>
-        <p class="app-version-start"><span class="app-version"></span></p>
-
+    <div class="modal-content launch-sheet">
+      <div id="welcome">
+        <div class="home-brand">
+            <button type="button" id="pet-home" aria-label="Pet Coco to hear his purr" title="Pet Coco"></button>
+            <h1 id="welcome-title">SpellCoco</h1>
+            <p class="coco-tribute">in loving memory of Coco, the very best cat 🐾</p>
+        </div>
         <div id="resume-banner" class="resume-banner hidden">
             <div id="resume-desc" style="font-size:0.92rem;margin-bottom:8px;"></div>
             <div style="display:flex;gap:8px;">
                 <button class="btn-submit" style="max-width:none;flex:1;padding:8px;" onclick="resumeSavedGame()">▶ Resume</button>
-                <button class="btn-clear" style="max-width:none;flex:1;padding:8px;" onclick="discardSavedGame()">✕ Discard</button>
+                <button class="btn-clear" style="max-width:none;flex:1;padding:8px;" onclick="Home.confirmDiscard()">Discard</button>
             </div>
         </div>
 
         <div id="my-games" class="my-games hidden"></div>
 
-        <div id="stats-box" class="stats-box hidden"></div>
+        <div id="home-actions">
+            <button class="route hidden" id="usual" onclick="Home.quick()"><span class="route-icon pin-star" aria-hidden="true">✦</span><span>Play our usual game<small id="usual-desc"></small></span></button>
+            <button class="route" id="play-coco" onclick="Home.mode('solo')"><span class="route-icon coco-mark-slot" aria-hidden="true"></span><span>Play Coco<small>Pick his mood and play solo</small></span></button>
+            <button class="route" id="play-friend" onclick="Home.friends()"><span class="route-icon pair-tiles" aria-hidden="true"><i>A</i><i>Z</i></span><span>Play a friend<small>Online or on the same screen</small></span></button>
+        </div>
+        <button id="open-practice" class="quiet-link" onclick="Practice.open()">Try one practice turn</button>
+        <nav class="home-footer" aria-label="Game options">
+            <button id="open-setup" onclick="Home.mode('local',true)">Game setup</button>
+            <button id="home-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">Comfort</button>
+        </nav>
+        <p class="app-version-start"><span class="app-version"></span></p>
+      </div>
+      <div id="lobby" class="hidden">
+        <div class="lobby-nav"><button class="quiet-link" id="home-back" onclick="Home.back()">‹ Home</button><span>SpellCoco</span></div>
+        <h2 id="lobby-heading" tabindex="-1">Game setup</h2>
+        <div class="hidden" id="friend-routes">
+          <button class="route" id="invite-friend" onclick="Home.mode('host')"><span>Invite a friend<small>Make a room and copy a private link</small></span></button>
+          <button class="route" id="join-friend" onclick="Home.mode('join')"><span>Join a room<small>Enter your friend’s code</small></span></button>
+          <button class="route" id="pass-play" onclick="Home.mode('local')"><span>Pass &amp; play<small>Take turns on this device</small></span></button>
+          <p class="setting-hint">Online games wait for you. You can close the game and take your next turn later.</p>
+        </div>
+        <div id="setup-panel">
 
         <div class="settings-section">
             <div class="settings-section-title">🌐 Game Mode</div>
@@ -2160,7 +2183,7 @@
                     </div>
                 </div>
                 <div class="guest-name-row hidden" id="seat1-guest-row">
-                    <label for="seat1-guest-name">Guest name</label>
+                    <label for="seat1-guest-name">Player 1 name</label>
                     <input type="text" class="dict-checker-input" id="seat1-guest-name" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="guestNameChanged(1,this)">
                 </div>
                 <div class="setting-row">
@@ -2172,7 +2195,7 @@
                     </div>
                 </div>
                 <div class="guest-name-row hidden" id="seat2-guest-row">
-                    <label for="seat2-guest-name">Guest name</label>
+                    <label for="seat2-guest-name">Player 2 name</label>
                     <input type="text" class="dict-checker-input" id="seat2-guest-name" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="guestNameChanged(2,this)">
                 </div>
                 <p class="setting-hint">Guest games are friendly matches — the all-time Keith–Shawn record stays untouched.</p>
@@ -2187,21 +2210,21 @@
                     </div>
                 </div>
                 <div class="guest-name-row hidden" id="solo-guest-row">
-                    <label for="solo-guest-name">Guest name</label>
+                    <label for="solo-guest-name">Your name</label>
                     <input type="text" class="dict-checker-input" id="solo-guest-name" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="soloGuestChanged(this)">
                 </div>
                 <div style="margin-top:10px;font-weight:700;font-size:0.95rem;color:var(--coco);">🐾 Coco's mood</div>
                 <div class="lw-presets" style="margin-top:8px;">
                     <button class="choice-btn" id="mood-sleepy" onclick="pickMood('sleepy')">
-                        <span class="lw-preset-name">😴 Sleepy</span>
+                        <span class="lw-preset-name"><span class="mood-face" aria-hidden="true">😴</span> Sleepy</span>
                         <span class="lw-preset-desc">Gentle little words</span>
                     </button>
                     <button class="choice-btn active" id="mood-cozy" onclick="pickMood('cozy')">
-                        <span class="lw-preset-name">😺 Cozy</span>
+                        <span class="lw-preset-name"><span class="mood-face" aria-hidden="true">😺</span> Cozy</span>
                         <span class="lw-preset-desc">A fair match</span>
                     </button>
                     <button class="choice-btn" id="mood-zoomies" onclick="pickMood('zoomies')">
-                        <span class="lw-preset-name">🌪 Zoomies</span>
+                        <span class="lw-preset-name"><span class="mood-face" aria-hidden="true">🌪</span> Zoomies</span>
                         <span class="lw-preset-desc">Near-purrfect play</span>
                     </button>
                 </div>
@@ -2217,7 +2240,7 @@
                     </div>
                 </div>
                 <div class="guest-name-row hidden" id="online-guest-row">
-                    <label for="online-guest-name">Guest name</label>
+                    <label for="online-guest-name">Your name</label>
                     <input type="text" class="dict-checker-input" id="online-guest-name" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="onlineGuestChanged(this)">
                 </div>
                 <p class="net-status" id="host-opp-side"></p>
@@ -2235,8 +2258,8 @@
                     </div>
                 </div>
                 <div class="guest-name-row hidden" id="join-guest-row">
-                    <label for="join-guest-name">Guest name</label>
-                    <input type="text" class="dict-checker-input" id="join-guest-name" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="onlineGuestChanged(this)">
+                    <label for="join-guest-name">Your name</label>
+                    <input type="text" class="dict-checker-input" id="join-guest-name" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();joinGame()}" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="onlineGuestChanged(this)">
                 </div>
                 <p class="net-status" id="join-opp-side"></p>
                 <div class="dict-checker-row" style="margin-top:8px;">
@@ -2250,7 +2273,12 @@
         <button type="button" id="lobby-unlock-audio" class="ingame-room hidden" onclick="initAudio()">🔊 Tap to enable game sound</button>
         <button class="btn-start" onclick="startGame()">⚡ Start Game</button>
 
+        <button class="quiet-link" id="customize" onclick="Home.expand()">All players &amp; settings</button>
         <div class="settings-stack">
+        <button class="quiet-link" id="pin-setup" onclick="Home.pin()">✦ Save as our usual game</button>
+        <button class="quiet-link hidden" id="unpin-setup" onclick="Home.unpin()">Remove shortcut</button>
+        <p id="pin-note" role="status"></p>
+        <div id="stats-box" class="stats-box hidden"></div>
         <button class="btn-replay" id="start-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">⚙ Comfort settings</button>
         <details class="settings-acc">
             <summary>⚙ Game Settings</summary>
@@ -2372,6 +2400,20 @@
             </div>
         </details>
         </div><!-- /settings-stack -->
+        </div>
+      </div>
+    </div>
+</div>
+
+<div class="modal hidden" id="modal-practice"></div>
+<div class="modal hidden" id="modal-replace">
+    <div class="modal-content">
+        <h2 id="replace-heading">Replace this game?</h2>
+        <p class="prefs-hint" id="replace-text"></p>
+        <div class="action-buttons">
+          <button class="btn-clear" data-close onclick="Home.cancel()">Go back</button>
+          <button class="btn-submit" id="replace-ok" onclick="Home.confirm()">Replace</button>
+        </div>
     </div>
 </div>
 
@@ -2392,7 +2434,7 @@
         <div class="recap-section" id="recap-section"></div>
         <button type="button" class="btn-replay hidden" id="btn-replay-final" onclick="openReplay()">▶ Replay the final turn</button>
         <button class="btn-start" id="btn-rematch" onclick="startRematch()">🔄 Rematch</button>
-        <button class="btn-clear" style="max-width:none;width:100%;margin-top:10px;" onclick="location.reload()">⚙ Back to Setup</button>
+        <button class="btn-clear" style="max-width:none;width:100%;margin-top:10px;" onclick="Home.leave()">Back to SpellCoco</button>
     </div>
 </div>
 
@@ -2490,8 +2532,10 @@
         <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v103"></script>
-<script src="comfort.js?v=v103"></script>
+<script src="engine.js?v=v104"></script>
+<script src="comfort.js?v=v104"></script>
+<script src="home.js?v=v104"></script>
+<script src="practice.js?v=v104"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -2589,10 +2633,10 @@ function saveSettings(){
         lwStack:document.getElementById('cfg-lw-stack').checked,
         seats:SEATS,solo:SOLO,onlineSide:{type:ONLINE_SIDE.type,guest:ONLINE_SIDE.guest}};
     document.querySelectorAll('.mult-toggle').forEach(l=>cfg.mults[l.dataset.mult]=l.querySelector('input').checked);
-    lsSet('spellcoco.settings',cfg);
+    return lsSet('spellcoco.settings',cfg);
 }
-function restoreSettings(){
-    const cfg=lsGet('spellcoco.settings',null);if(!cfg)return;
+function restoreSettings(cfg=lsGet('spellcoco.settings',null)){
+    if(!cfg)return;
     try{
         document.getElementById('sound-toggle').checked=cfg.sound!==false; // v57: default ON
         if(cfg.startGems!==undefined)document.getElementById('cfg-start-gems').value=cfg.startGems;
@@ -3084,7 +3128,7 @@ function hostRelayOpen(){
         document.getElementById('modal-start').classList.add('hidden');
         document.getElementById('coco-zone').classList.toggle('hidden',!CONFIG.cocoAttackEnabled);
         game=Game.fromState(sv.state);
-        if(!game){lsDel('spellcoco.save');document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2: corrupt save — don't crash
+        if(!game){document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2: corrupt save — don't crash
         NET.myIndex=game.players.findIndex(pl=>pl.name===NET.myName);
         game.activate();
         NET.sendStart();
@@ -3136,8 +3180,9 @@ function hostGameAsync(){
     asyncEnter(code);
 }
 function joinGameAsync(){
+    if(Home.simple()&&!Home.guestReady())return;
     const code=(document.getElementById('join-code').value||'').trim().toUpperCase();
-    if(code.length<4){const js=document.getElementById('join-status');if(js)js.innerText='Enter the room code';return}
+    if(!/^[A-Z0-9]{4,40}$/.test(code)){const js=document.getElementById('join-status');if(js)js.innerText='Enter the room code';return}
     NET.code=code;
     const js=document.getElementById('join-status');if(js)js.innerText='Connecting…';
     asyncEnter(code);
@@ -3636,6 +3681,7 @@ function asyncCheckUrl(){
         const c=q.get('game'),me=q.get('me');
         if(!(c&&/^[A-Z0-9]{4,40}$/i.test(c)))return false;
         const code=c.toUpperCase();
+        Home.invite(code);
         UI_MODE='join';NET.mode='join';
         if(me&&/^[A-Za-z0-9 '\-]{1,14}$/.test(me)){pickSide(me);asyncEnter(code);return true;}
         const known=recallId(code);
@@ -3681,7 +3727,7 @@ function regTurnSync(){
     if(NET._regTurn===NET.code+turn)return;
     NET._regTurn=NET.code+turn;
     const opp=(game.players&&game.players[1-NET.myIndex]||{}).name||NET.oppName||null;
-    regGame({turn:turn,opp:opp,me:NET.myName});
+    regGame({turn:turn,opp:opp,me:NET.myName,seat:NET.myIndex});
 }
 function agoText(t){
     const s=(Date.now()-(t||0))/1000;
@@ -3693,10 +3739,11 @@ function agoText(t){
 function renderMyGames(){
     const box=document.getElementById('my-games');if(!box)return;
     const r=gamesReg();
-    const keys=Object.keys(r).filter(c=>/^[A-Za-z0-9]{1,64}$/.test(c)).sort((a,b)=>(r[b].t||0)-(r[a].t||0));
+    const rank=c=>r[c].turn==='me'?0:r[c].turn==='over'?2:1;
+    const keys=Object.keys(r).filter(c=>r[c]&&/^[A-Za-z0-9]{1,64}$/.test(c)).sort((a,b)=>rank(a)-rank(b)||(r[b].t||0)-(r[a].t||0));
     if(!keys.length){box.classList.add('hidden');box.innerHTML='';return}
     box.classList.remove('hidden');
-    box.innerHTML='<div class="mg-title">🐾 My Online Games</div>'+keys.map(c=>{
+    const rows=keys.map(c=>{
         const e=r[c]||{};
         const status=e.turn==='over'?'finished — tap for recap':(e.turn==='me'?'YOUR TURN':'waiting for '+(e.opp||'opponent'));
         return '<div class="mg-row'+(e.turn==='me'?' mg-mine':'')+'">'
@@ -3706,10 +3753,13 @@ function renderMyGames(){
             +'</button>'
             +'<button class="mg-x" aria-label="Remove this game from the list" title="Remove from list" onclick="unregGame(\''+c+'\')">✕</button>'
             +'</div>';
-    }).join('');
+    });
+    const ready=keys.filter(c=>rank(c)===0).length;
+    box.innerHTML=rows.slice(0,ready).join('')+(ready===keys.length?'':`<details><summary>My online games (${keys.length-ready})</summary>${rows.slice(ready).join('')}</details>`);
 }
 function openMyGame(code){
     const e=gamesReg()[code];
+    Home.invite(code);
     unlockIdentity();ONLINE_TAPPED=false;   // fresh identity resolution for this room
     UI_MODE='join';NET.mode='join';
     const me=(e&&e.me)||recallId(code);
@@ -3756,12 +3806,16 @@ function reflectOpponentName(){
 function promptJoinIdentity(code){
     setMode('join');
     const inp=document.getElementById('join-code');if(inp)inp.value=code;
-    const js=document.getElementById('join-status');if(js)js.innerText='Tap who you are, then Join.';
+    const js=document.getElementById('join-status');if(js)js.innerText=Home.simple()?'Enter your name to join.':'Tap who you are, then Join.';
     asyncPeek(code,(roster)=>{if(roster)applyRosterToJoinPanel(roster);});
 }
 function applyRosterToJoinPanel(roster){
     const names=(roster.names||[]).filter(Boolean).map(cleanNameStr);   // v67: peek roster is remote data too
     if(!names.length)return;
+    if(Home.simple()){
+        if(!NET.connected&&UI_MODE==='join')document.getElementById('join-status').innerText=names.length>1?'Both seats are taken. Use your original name to rejoin.':names[0]+' is in the room.';
+        return;
+    }
     const taken=new Set(names);
     const full=!!roster.full||names.length>=2;
     const openCanon=['Keith','Shawn'].filter(t=>!taken.has(t));
@@ -3779,12 +3833,12 @@ function applyRosterToJoinPanel(roster){
 }
 // Read-only roster peek: a throwaway socket that NEVER sends hello, so it claims no
 // seat. Falls back silently (null) on older servers that don't answer 'peek'.
-function asyncPeek(code,cb){
+function asyncPeek(code,cb,status=false){
     let done=false,ws;
     const finish=(r)=>{if(done)return;done=true;clearTimeout(to);try{if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close();}}catch(e){}cb(r);};
     const to=setTimeout(()=>finish(null),1600);
     try{ws=new WebSocket(ASYNC_URL+'/r/'+code);}catch(e){finish(null);return;}
-    ws.onopen=()=>{try{ws.send(JSON.stringify({type:'__a',op:'peek'}))}catch(e){finish(null)}};
+    ws.onopen=()=>{try{ws.send(JSON.stringify({type:'__a',op:'peek',...(status?{status:true}:{})}))}catch(e){finish(null)}};
     ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m&&m.type==='__a'&&m.op==='roster')finish(m);};
     ws.onerror=()=>finish(null);
     ws.onclose=()=>finish(null);
@@ -3932,7 +3986,9 @@ function asyncFx(m){if(!game)return;if(m.toast)game.showToast(netSafeHtml(m.toas
     if(m.sfx&&Object.prototype.hasOwnProperty.call(SFX,m.sfx)&&typeof SFX[m.sfx]==='function')SFX[m.sfx]();}
 let UI_MODE='local'; // v41: 'local' | 'solo' | 'host' | 'join' — NET.mode stays networking-only
 function setMode(m){
-    NET.cleanup();UI_MODE=m;NET.mode=(m==='host'||m==='join')?m:'local';NET.setPill('');
+    NET.cleanup();UI_MODE=m;
+    Home.changed(m);
+    NET.mode=(m==='host'||m==='join')?m:'local';NET.setPill('');
     updateAudioPrompt();
     unlockIdentity();ONLINE_TAPPED=false;NET.oppName=null;   // v58: each game locks fresh — don't inherit last game's lock
     renderMyGames();   // v59: keep the start-screen games list fresh
@@ -4319,7 +4375,7 @@ function _hostGameP2P(){
                 document.getElementById('modal-start').classList.add('hidden');
                 document.getElementById('coco-zone').classList.toggle('hidden',!CONFIG.cocoAttackEnabled);
                 game=Game.fromState(sv.state);
-                if(!game){lsDel('spellcoco.save');document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2: corrupt save
+                if(!game){document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2: corrupt save
                 NET.myIndex=game.players.findIndex(pl=>pl.name===NET.myName);
                 game.activate();
                 NET.sendStart();
@@ -4439,7 +4495,7 @@ function saveGameState(){
     }
 }
 function checkSavedGame(){
-    const sv=lsGet('spellcoco.save',null);if(!sv||!sv.state||!sv.state.players)return;
+    const sv=lsGet('spellcoco.save',null);if(!sv?.config||!Array.isArray(sv.state?.players)||!sv.state.players.every(p=>p&&typeof p.name==='string'))return;
     document.getElementById('resume-banner').classList.remove('hidden');
     document.getElementById('resume-desc').innerHTML=
         `<strong>⏸ Unfinished ${sv.online?'online ':''}game found</strong> — Round ${cleanInt(sv.state.round,99)}/${cleanInt(sv.config.rounds,99)}: `+
@@ -4448,10 +4504,11 @@ function checkSavedGame(){
 }
 function resumeSavedGame(){
     const sv=lsGet('spellcoco.save',null);if(!sv)return;
+    if(!sv.online&&NET.async)setMode('local');
     if(sv.online){
         document.getElementById('resume-banner').classList.add('hidden');
         NET.pendingResume=sv;
-        setMode('host');
+        Home.mode('host',true);
         if(sv.hostName)pickSide(sv.hostName);
         document.getElementById('host-status').innerText='Share the new code — your game resumes when your opponent joins.';
         return;
@@ -4465,7 +4522,7 @@ function resumeSavedGame(){
     document.getElementById('modal-start').classList.add('hidden');
     document.getElementById('coco-zone').classList.toggle('hidden',!CONFIG.cocoAttackEnabled);
     game=Game.fromState(sv.state);
-    if(!game){lsDel('spellcoco.save');document.getElementById('modal-start').classList.remove('hidden');document.getElementById('resume-banner').classList.add('hidden');return;}   // v67.2: corrupt local save
+    if(!game){document.getElementById('modal-start').classList.remove('hidden');document.getElementById('resume-desc').textContent='This save could not be opened. It is still on this device.';return;}   // v67.2: corrupt local save
     game.activate();
     game.showRoundOverlay(`Round ${game.round}`,`${game.currentPlayer.name}'s turn — welcome back!`);
 }
@@ -5769,8 +5826,7 @@ class Game{
         // v58: rank a COPY for the recap — this.players keeps SEAT order so the
         // closing state pushed to the server stays seat-accurate.
         const ranked=[...this.players].sort((a,b)=>b.score-a.score);
-        lsDel('spellcoco.save');
-        if(!NET.async)lsDel(UNDO_SLOT);
+        if(!NET.async&&(lsGet('spellcoco.save',null)?.state?.id||null)===(this.id||null)){lsDel('spellcoco.save');lsDel(UNDO_SLOT)}
         if(!NET.async)recordStatsOnce(ranked,this.id);
         if(NET.async){
             const ending=NET.sendMove(this.serialize());   // closing push (over:true) — v64: tracked until acked
@@ -6468,7 +6524,6 @@ function startRematch(){
         return;
     }
     document.getElementById('modal-gameover').classList.add('hidden');
-    lsDel('spellcoco.save');
     let opts=null;
     if(NET.mode==='host'){
         // v42: rematch with the same two names (whatever they are), fresh order
@@ -6491,7 +6546,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v103';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v104';   // single source of truth for the on-screen build label — bump every release
 
 // v60: 🔤 Letter Values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
@@ -6546,6 +6601,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const soundToggle=document.getElementById('sound-toggle');
     soundEnabled=soundToggle.checked;
     Comfort.init();
+    Home.init();
+    Practice.init();
     setupDialogs();
     soundToggle.addEventListener('change',()=>Comfort.sound(soundToggle.checked));
     renderSeatPickers();
@@ -6553,7 +6610,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     renderStatsBox();
     renderCustomWordList();
     checkSavedGame();
-    asyncCheckUrl();
+    if(!asyncCheckUrl())Home.refreshTurns();
 });
 
 let selectedLWPreset = 'keith';
@@ -6655,6 +6712,7 @@ function closeDictConfirm(proceed){
 }
 
 function launchGame(){
+    if(!NET.async&&Home.protectSave())return;
     soundEnabled=document.getElementById('sound-toggle').checked;
     document.getElementById('btn-mute').innerText=soundEnabled?'🔊':'🔇';
     document.getElementById('btn-mute').classList.toggle('active',soundEnabled);
@@ -6699,7 +6757,6 @@ function launchGame(){
     populateLwRef();
 
     document.getElementById('modal-start').classList.add('hidden');
-    lsDel('spellcoco.save');
     document.getElementById('resume-banner').classList.add('hidden');
     CONFIG.solo=null;
     let opts=null;

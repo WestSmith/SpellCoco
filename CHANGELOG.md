@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v104 — A familiar place to start
+
+- Return to a turn, pin a favourite setup, or choose Play Coco or Play a friend.
+- A short, optional practice turn has its own board and leaves your games untouched.
+- An invitation opens at the name and Join controls. Local saves survive online play.
+
 SPELLCOCO v103 — Steadier play
 
 - A rare comment from Coco can follow the score again. Eligible paid Swaps can be undone once after a reload.

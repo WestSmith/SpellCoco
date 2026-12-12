@@ -118,3 +118,85 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
 @media(max-width:839px) {
     .action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {top:calc(7px + 2rem - 22px)}
 }
+.player-bar {container-type:inline-size}
+.player-card .player-name {grid-column:1/-1;grid-row:1}
+.player-card.active .player-name {padding-right:3em}
+.turn-tag {grid-row:1;grid-column:1/-1;justify-self:end}
+.player-card .player-gems {justify-self:end}
+@container (max-width:20rem) {
+    .player-card {padding-inline:6px;gap:3px}
+    .player-card .player-name {font-size:clamp(16px,5.7cqw,1rem)}
+    .player-card .player-gems {font-size:clamp(14px,4.8cqw,1rem);padding-inline:3px;letter-spacing:0}
+    .player-card .player-score {font-size:clamp(24px,7.8cqw,1.75rem)}
+    .player-card .turn-tag {font-size:clamp(14px,4.8cqw,.9rem)}
+}
+#grid {container-type:inline-size}
+#grid .tile {font-size:clamp(30.4px, min(11cqw,1.9rem + 2vw), 3.2rem)}
+#grid .tile-value {font-size:min(.5em,4.9cqw)}
+#grid .tile-multiplier {font-size:clamp(11px,4cqw,15px)}
+@media(max-width:839px) {
+    .round-indicator-row {flex-wrap:wrap;gap:4px 12px}
+    #round-indicator {font-size:clamp(16px,5vw,1.1rem);white-space:nowrap}
+    .header-right {flex-shrink:0}
+    #timer-display {font-size:min(1.4rem,6.6vw)}
+    header:has(#timer-display:not(.hidden)) .logo small {display:none}
+}
+@media(max-width:420px) and (max-height:620px) {
+    #round-indicator {letter-spacing:.035em;font-size:clamp(12px,4.3vw,1rem)}
+    header:has(#timer-display:not(.hidden)) .mark-sm {visibility:hidden}
+    header:has(#timer-display:not(.hidden)) ~ .round-indicator-row {left:14px}
+}
+@media(min-width:610px) and (max-width:839px) and (max-height:500px) and (orientation:landscape) {
+    body {height:100dvh;overflow:hidden}
+    #app {height:100%;min-height:0;max-width:none;flex-direction:row;align-items:flex-start;
+        padding-block:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom));gap:12px}
+    .side-panel {display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;overflow:auto;max-height:100%;padding:2px 5px 8px}
+    .side-panel>* {flex-shrink:0}
+    .grid-panel {width:clamp(273px,calc(100dvh - 24px),50%);align-self:center;max-height:100%;overflow:auto;align-items:flex-start;padding:4px 1px}
+    .grid-frame {max-width:100%}
+    .player-bar-wrap {margin-bottom:36px}
+    .coco-lounge {width:105px;height:44px;bottom:-47px;left:calc(100% - 110px)}
+    .coco-bubble.from-right::after {right:96px}
+    .coco-bubble.from-left::after {left:96px}
+    .action-zone {margin-top:0}
+    .round-indicator-row {position:static}
+}
+/* Each card shares a row with a second score, even at large text sizes.
+   Size these four labels against the pair, with room for four digits. */
+.player-bar .player-card {padding-inline:min(2.1cqw,12px);column-gap:3px}
+.player-bar .player-name {font-size:clamp(15px,5.2cqw,1.12rem)}
+.player-bar .turn-tag {font-size:clamp(13px,4.1cqw,.9rem)}
+.player-bar .player-score {font-size:clamp(21px,7.05cqw,2rem)}
+.player-bar .player-gems {font-size:clamp(13px,4.25cqw,1.04rem);padding-inline:1.1cqw;letter-spacing:0}
+.player-bar .player-lastword {font-size:min(4.2cqw,.93rem)}
+header {container-type:inline-size}
+header .btn-icon {font-size:clamp(20px,6cqw,24px);padding:5px}
+header .logo {font-size:clamp(20px,6.4cqw,1.95rem)}
+header .logo-row {flex:0 1 auto}
+header #timer-display {font-size:clamp(20px,6.7cqw,1.65rem)}
+@container (max-width:365px){
+    header:has(#timer-display:not(.hidden)) .logo small {display:none}
+    header:has(#timer-display:not(.hidden)) .volume-slider {display:none}
+    header:has(#timer-display:not(.hidden)) .logo {font-size:5.6cqw}
+    header .header-right {gap:3px}
+}
+@container (max-width:300px){
+    header:has(#timer-display:not(.hidden)) .logo {display:none}
+    .player-bar .player-gems {padding-inline:1px;font-size:12.5px}
+}
+#word-area {overflow:visible}
+#word-area #score-preview {font-size:clamp(15px,5.2cqw,1.04rem)}
+#word-display.long {font-size:clamp(16px,6.2cqw,1.7rem);white-space:normal;overflow-wrap:anywhere}
+#word-display.very-long {font-size:clamp(15px,4.45cqw,1.18rem);line-height:1.05}
+#word-display:not(.empty):not(.long) {font-size:clamp(24px,9.3cqw,2.2rem)}
+#word-area .add-word-btn {font-size:clamp(15px,5cqw,1rem)}
+#score-preview .ticon,.player-gems .ticon {font-size:inherit}
+@media(min-width:840px){.header-right {flex-shrink:0}}
+#word-area {--spelling-height:min(4.55rem,86px);height:var(--spelling-height);min-height:var(--spelling-height)}
+.action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {top:25px}
+@media(max-width:839px) {
+    .action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {top:17px}
+}
+@media(max-width:839px) and (max-height:750px) {#word-area {--spelling-height:min(4rem,82px)}}
+@media(max-width:420px) and (max-height:620px) {#word-area {--spelling-height:min(3.6rem,82px)}}
+@media(min-width:840px) {#round-indicator {font-size:clamp(18px,2.1vw,23px)}}
