@@ -1,4 +1,4 @@
-const {assert,screen,load,start,staged,shot,audit,run}=require('./helpers.cjs');
+const {assert,screen,load,start,staged,shot,audit,run,errors}=require('./helpers.cjs');
 const focus=p=>p.evaluate(()=>document.activeElement.id);
 const active=p=>p.waitForFunction(()=>document.activeElement===document.querySelector('.preferences h2'));
 const open=async(p,id)=>{
@@ -9,7 +9,7 @@ const open=async(p,id)=>{
     assert.equal(await p.getByRole('button',{name:'Settings',exact:true}).count(),1);
     await button.click();await active(p);
     assert(await p.getByRole('dialog',{name:'Settings',exact:true}).isVisible());
-    assert.deepEqual(await p.locator('.preferences h3').allTextContents(),['Accessibility','Sound','Dictionary']);
+    assert.deepEqual(await p.locator('.preferences section:not(.hidden) h3').allTextContents(),['Accessibility','Sound','Dictionary']);
 };
 const close=async(p,id,escape=false)=>{
     if(escape)await p.keyboard.press('Escape');else await p.click('#settings-done');
@@ -172,4 +172,43 @@ async function spelling(b){
     await p.context().close();
     console.log('Active selection, delayed answers, opt-out, and one resubmission via the stub dictionary passed.');
 }
-run(async b=>{await layout(b);await preferences(b);await spelling(b)});
+async function tabs(browser){
+    const board=await screen(browser,1280,800,{reducedMotion:'no-preference'});
+    const home=await board.context().newPage();
+    home.on('pageerror',e=>errors.push(e.message));
+    await load(board);await load(home);
+    await board.bringToFront();await start(board);await staged(board);
+    for(const id of [0,5])await board.click('#grid .tile[data-id="'+id+'"]');
+    const before=await board.evaluate(()=>{
+        window.lookups=[];
+        fetchJson=()=>new Promise((resolve,reject)=>lookups.push({resolve,reject}));
+        return [game.serialize(),CONFIG,localStorage.getItem('spellcoco.save')];
+    });
+    await board.click('#btn-submit');
+    assert(await board.evaluate(()=>game.cloudPending&&lookups.length===1));
+    await home.bringToFront();await open(home,'home-comfort');
+    await home.uncheck('#comfort-cloud');await home.uncheck('#comfort-sound');
+    await home.check('#comfort-contrast');await home.selectOption('#comfort-speech','3');
+    await home.press('#comfort-volume','End');
+    await board.bringToFront();
+    await board.waitForFunction(()=>!game.cloudPending&&!soundEnabled&&Comfort.speech()===3&&soundVolume===1);
+    await board.evaluate(()=>lookups[0].reject(Error('simulated outage')));
+    assert(await board.isDisabled('#btn-submit'));
+    assert.equal(await board.evaluate(()=>lookups.length),1);
+    assert.deepEqual(await board.evaluate(()=>[game.serialize(),CONFIG,localStorage.getItem('spellcoco.save')]),before);
+    await open(board,'btn-comfort');
+    for(const id of ['comfort-cloud','cfg-cloud-assist','comfort-sound','sound-toggle'])assert(!await board.isChecked('#'+id));
+    assert(await board.isChecked('#comfort-contrast'));
+    assert.equal(await board.textContent('#volume-percent'),'100%');
+    await board.check('#comfort-numbers');await close(board,'btn-comfort');
+    await board.evaluate(()=>saveSettings());
+    assert.equal((await stored(board)).cloudAssist,false);
+    await home.bringToFront();await home.waitForFunction(()=>document.getElementById('comfort-numbers').checked);
+    await home.check('#comfort-cloud');await close(home,'home-comfort');
+    await board.bringToFront();
+    await board.waitForFunction(()=>!document.getElementById('btn-submit').disabled);
+    assert.deepEqual(await board.evaluate(()=>[game.selection,game.turns.length,lookups.length]),[[0,5],0,1]);
+    await board.context().close();
+    console.log('Two tabs shared Settings and cancelled the pending lookup without changing the active game.');
+}
+run(async b=>{await layout(b);await preferences(b);await spelling(b);await tabs(b)});

@@ -2612,7 +2612,7 @@ function currentSettings(){
     return cfg;
 }
 function saveSettings(){
-    return lsSet('spellcoco.settings',currentSettings());
+    return Comfort.saveSetup();
 }
 function restoreSettings(cfg=lsGet('spellcoco.settings',null)){
     if(!cfg)return;
@@ -5893,30 +5893,28 @@ class Game{
         this.endTurn(event);
     }
 
+    cancelCloudCheck(){
+        this.cloudRequest=null;
+        this.cloudPending=false;
+        document.querySelector('#word-area .inline-note')?.remove();
+    }
     cloudPreferenceChanged(on){
         if(this!==game||this.over||this._dead)return;
         const cancel=!on&&this.cloudPending;
-        if(cancel){
-            // A reply already in flight cannot submit the word, even after
-            // re-enabling the setting and checking the same selection again.
-            this.cloudRequest=null;
-            this.cloudPending=false;
-            document.querySelector('#word-area .inline-note')?.remove();
-        }
+        if(cancel)this.cancelCloudCheck();
         if(cancel||this.selection.length)quietUI();
     }
 
-    // v45: word isn't in the local list — check it online (v72: lookupWord,
-    // the same Wiktionary-first lookup the define feature uses). Real word → added to custom words
-    // (addCustomWord also broadcasts to the opponent in online games, so the
-    // host will accept the guest's resubmit) and the submit retries itself.
+    // Only a still-current submission can add a word locally and retry.
+    // An explicit definition lookup is independent of automatic word checks.
     cloudCheckWord(w){
-        if(this.cloudPending||this._dead||this.over)return;
+        if(this.cloudPending||this._dead||this.over||!Comfort.cloudAllowed())return;
         const request={round:this.round,turn:this.turnIndex,selection:this.selection.join(',')};
         this.cloudRequest=request;this.cloudPending=true;
         const current=()=>game===this&&!this._dead&&!this.over&&this.cloudRequest===request
             &&this.round===request.round&&this.turnIndex===request.turn
-            &&this.selection.join(',')===request.selection&&this.calculateCurrentScore().word===w;
+            &&this.selection.join(',')===request.selection&&this.calculateCurrentScore().word===w
+            &&Comfort.cloudAllowed();
         quietUI();this.note('📡 Checking '+w+'…');
         lookupWord(w,current)
             .then(({found})=>{
@@ -6448,6 +6446,8 @@ class Game{
         if(calc.word.length>15)wd.scrollLeft=wd.scrollWidth;
         const myTurn=this.myTurn;
         const submit=document.getElementById('btn-submit');
+        // Redrawing a cleared path is a new choice, even on the same turn.
+        if(this.cloudRequest&&this.selection.join(',')!==this.cloudRequest.selection)this.cancelCloudCheck();
         const canCheck=cloudAssistOn()&&/^[A-Z]{2,15}$/.test(calc.word);
         submit.disabled=this.over||!myTurn||!!this.cloudPending||(!calc.isValid&&!canCheck);
         submit.innerText=this.cloudPending?'Checking…':'Submit';

@@ -233,6 +233,114 @@ test('a settings edit leaves unreadable setup data available for recovery', () =
   assert.match(c.els.get('comfort-status').textContent,/Couldn’t save/);
 });
 
+test('an opt-out on disk wins before the storage event or a stale setup save', () => {
+  let calls = 0;
+  const c = cloudClient(() => { calls++; return Promise.resolve(wiktReply()); });
+  c.run('Comfort.init();document.getElementById("cfg-start-gems").value="8"');
+  c.saved.set('spellcoco.settings',JSON.stringify({cloudAssist:false,sound:false,startGems:'4',future:42}));
+  c.run('game.submitWord()');
+  assert.equal(calls,0);
+  assert.equal(c.els.get('btn-submit').disabled,true);
+  assert.equal(c.els.get('comfort-cloud').checked,false);
+  c.run('document.getElementById("cfg-cloud-assist").checked=true;saveSettings()');
+  const setup = JSON.parse(c.saved.get('spellcoco.settings'));
+  assert.deepEqual([setup.cloudAssist,setup.sound,setup.startGems,setup.future],[false,false,'8',42]);
+  assert.equal(c.els.get('cfg-cloud-assist').checked,false);
+});
+
+for (const step of ['primary success','primary failure','fallback success']) {
+  test('an opt-out on disk blocks ' + step + ' before a queued storage event', async () => {
+    const replies = [];
+    const c = cloudClient(() => new Promise((resolve,reject) => replies.push({resolve,reject})));
+    c.run('Comfort.init();game.submitWord()');
+    const fallback = step === 'fallback success';
+    if (fallback) { replies[0].reject(new Error('primary down')); await flush(); }
+    c.saved.set('spellcoco.settings',JSON.stringify({cloudAssist:false}));
+    if (step === 'primary failure') replies[0].reject(new Error('primary down'));
+    else replies.at(-1).resolve(wiktReply(fallback ? [{meanings:[]}] : WIKT_ZZ));
+    await flush();
+    assert.equal(replies.length,fallback ? 2 : 1);
+    assert.equal(c.run('game.cloudPending || isValidWord("ZZ")'),false);
+    assert.equal(c.run('game.turns.length'),0);
+    assert.equal(c.run('game.selection.join()'),'0,1');
+    assert.equal(c.els.get('btn-submit').disabled,true);
+  });
+}
+
+test('a rapid opt-out and opt-in in another tab still retires the old request', async () => {
+  let reply;
+  const c = cloudClient(() => new Promise(resolve => { reply=resolve; }));
+  c.run('Comfort.init();game.submitWord()');
+  const key = 'spellcoco.settings';
+  c.saved.set(key,JSON.stringify({cloudAssist:true}));
+  for (const cloudAssist of [false,true]) c.events['window:storage'].forEach(fn=>
+    fn({key,newValue:JSON.stringify({cloudAssist})}));
+  reply(wiktReply()); await flush();
+  assert.equal(c.run('game.cloudPending || isValidWord("ZZ")'),false);
+  assert.equal(c.run('game.turns.length'),0);
+  assert.equal(c.els.get('btn-submit').disabled,false);
+});
+
+test('clearing and redrawing the same path requires a new submission', async () => {
+  let reply;
+  const c = cloudClient(() => new Promise(resolve => { reply=resolve; }));
+  c.run('game.submitWord();game.clearSelection();game.handleTileClick(0);game.handleTileClick(1)');
+  reply(wiktReply()); await flush();
+  assert.equal(c.run('game.cloudPending || isValidWord("ZZ")'),false);
+  assert.equal(c.run('game.selection.join()'),'0,1');
+  assert.equal(c.run('game.turns.length'),0);
+});
+
+test('resuming a tab applies browser choices without replacing rules, saves or the room', () => {
+  const c = cloudClient();
+  c.run('Comfort.init();NET.mode="host";NET.async=true;NET.myIndex=0;NET.connected=true;NET.code="TESTONLY"');
+  const board = c.run('JSON.stringify([CONFIG,game.serialize()])');
+  c.sent.length=0;
+  c.saved.set('spellcoco.settings',JSON.stringify({sound:true,cloudAssist:false,startGems:'8'}));
+  c.saved.set('spellcoco.comfort.v1',JSON.stringify({volume:21,still:true,contrast:true,numbers:true,speech:3}));
+  const before = [...c.saved];
+  c.events['window:pageshow'].forEach(fn=>fn({persisted:true}));
+  assert.deepEqual([...c.saved],before);
+  assert.deepEqual(c.sent,[]);
+  assert.equal(c.run('JSON.stringify([CONFIG,game.serialize()])'),board);
+  assert.equal(c.run('soundEnabled && soundVolume===.21 && Comfort.speech()===3 && Comfort.reduced()'),true);
+  for (const id of ['comfort-sound','sound-toggle','comfort-contrast','comfort-numbers'])
+    assert.equal(c.els.get(id).checked,true);
+  for (const id of ['comfort-cloud','cfg-cloud-assist']) assert.equal(c.els.get(id).checked,false);
+});
+
+test('a volume edit preserves newer preferences and malformed records', () => {
+  const c = client(), key = 'spellcoco.comfort.v1';
+  c.run('Comfort.init()');
+  c.saved.set(key,JSON.stringify({speech:3,contrast:true,future:42}));
+  c.run('Comfort.volume(17)');
+  assert.deepEqual(JSON.parse(c.saved.get(key)),{speech:3,contrast:true,future:42,volume:17});
+  c.saved.set(key,'{"speech":');
+  c.run('Comfort.volume(19)');
+  assert.equal(c.saved.get(key),'{"speech":');
+  assert.equal(c.run('soundVolume'),.19);
+  assert.match(c.els.get('comfort-status').textContent,/Couldn’t save/);
+});
+
+test('an opt-out takes priority when only one tab can save settings', () => {
+  for (const stored of [false,true]) {
+    const c=cloudClient(), key='spellcoco.settings';
+    c.saved.set(key,JSON.stringify({cloudAssist:stored}));
+    c.run('Comfort.init();const persist=lsSet;lsSet=()=>false');
+    c.els.get('comfort-cloud').onchange({target:{checked:!stored}});
+    c.run('lsSet=persist');
+    assert.match(c.els.get('comfort-status').textContent,/Couldn’t save/);
+    const newValue=JSON.stringify({cloudAssist:stored,sound:false});
+    c.saved.set(key,newValue);
+    c.events['window:storage'].forEach(fn=>fn({key,newValue}));
+    assert.equal(c.els.get('cfg-cloud-assist').checked,false);
+    assert.equal(c.els.get('btn-submit').disabled,true);
+    assert.equal(c.run('saveSettings()'),true);
+    assert.equal(JSON.parse(c.saved.get(key)).cloudAssist,false);
+    assert.equal(c.els.get('comfort-status').textContent,'');
+  }
+});
+
 test('cloud lookup errors release the pending Submit button', async () => {
   const c = cloudClient(() => Promise.reject(new Error('offline')));
   c.run('game.submitWord()'); await flush();
