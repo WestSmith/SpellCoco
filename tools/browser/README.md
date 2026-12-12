@@ -25,7 +25,7 @@ The three tags are local review checkpoints. If working in another checkout, use
 ## Exercise the game
 
 ```sh
-for suite in play home interface comfort keyboard practice stories magnification scaling challenge recovery album pairs matches privacy invite-cache backup
+for suite in play home interface comfort keyboard practice stories magnification scaling place challenge recovery album replay-space pairs matches privacy invite-cache backup
 do
     node "tools/browser/$suite.cjs" || break
 done
@@ -35,6 +35,7 @@ kill -INT "$preview_pid"
 - Set `CHROME=1` for installed Google Chrome or `ENGINE=webkit` for Playwright WebKit. Keep each run’s screenshots in its own `SHOTS` directory. Omit `SHOTS` to skip screenshots. The rollback script uses Chromium’s network and profile controls.
 - `play` covers the board, touch and nested dialogs. `home` exercises invitations, pinned games and the keyboard at reduced viewport heights. `keyboard` and `magnification` check focus position, text wrapping and navigation. `AXE=1` runs selected WCAG 2.0/2.1 A and AA checks. Automated audits cannot replace people using assistive technology.
 - `interface` checks the Home shortcut, setup navigation, focus order, touch targets, large text and secondary actions.
+- `replay-space` exercises partial results and replay-only retries under storage pressure. `place` checks the score’s text box, dictionary and scores, backward text selection and a held Escape while resizing on a live turn.
 - `scaling` opens a match with 200% bold text already active, moves the pointer between both players, then keeps a live selection while changing the window, text size and clock. It checks the classic board footprint, tile spacing, scores, turn indicator, labels and dictionary cursor at the column boundary. It uses the keyboard to visit every tile with large letters and expanded spacing, restores the normal board and submits the word once. Window dimensions represent the available CSS space. These checks do not change a device’s display settings or load extensions.
 - `practice` and `challenge` use independent boards. `stories` plays the prescribed controlled refill, tests motion and changes the dictionary under a saved replay. `album` checks 1,200 synthetic matches.
 - `matches` plays real deals with a second browser and against Coco, checking turn order, duplicate delivery, recap and rematch. `recovery` interrupts a paid swap before transmission, rejoins and verifies one refund. Its local test also exercises competing tabs.

@@ -2,6 +2,11 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v106.3 — Keep my place
+• When the window is short, bring the word and Submit up beside the full-size board. Keep both scorecards visible when there’s room, with a Scores shortcut when needed.
+• Use D from a tile to check a word. Escape or Back to word returns to that tile with the selection intact. Changing text size keeps the dictionary entry and cursor.
+• The same board, clock, scorecards and Coco move with the layout. No new preference or save format.
+
 SPELLCOCO v106.2 — When space runs low
 
 - The recap tells you whether the album kept all replays, just the featured play, or only the result. A later statistics update can no longer hide this notice.

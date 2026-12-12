@@ -1,0 +1,96 @@
+/* Keep the board's existing width, letter sizes and point sizes. Only the
+   controls beside or below it change. The game still owns the dictionary. */
+#app :is(.jump-row,.return-row) {
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;padding:2px 0 4px
+}
+#app :is(.jump-row button,.return-row button,#scores-back) {
+    display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:.35em;
+    padding:.37em .35em;overflow-wrap:anywhere;font:600 1rem/1.13 var(--rounded)
+}
+#app :is(.jump-row button,.return-row button,#scores-back)::before {
+    content:"";flex:none;width:1.15em;height:1.15em;background:var(--honey);
+    mask:var(--place-symbol,var(--back)) center/contain no-repeat
+}
+#app #jump-dict {--place-symbol:var(--book)}
+#app #jump-scores {--place-symbol:var(--pair)}
+#app .return-hint {flex:1 1 8em;text-align:center;color:var(--ink-soft);line-height:1.25;font-size:.96rem;overflow-wrap:anywhere}
+#app .dict-checker .return-row {margin-top:8px}
+#app :is(.dict-checker>summary,#dict-check-result) {overflow-wrap:anywhere}
+#app .tile.returned:focus {outline:3px solid var(--coco-eyes-hi);outline-offset:2px;z-index:3}
+#app :where(.mini-turn,.small-round) {display:none}
+#app:not([data-closer=word]) :is(#scores-back,#jump-scores) {display:none}
+.place-type {position:fixed;top:0;left:0;pointer-events:none;visibility:hidden;width:1rem;height:1lh}
+
+/* Give the usual arrangement its natural order even while measuring a
+   previously compact layout. The single-column phone layout is unchanged. */
+#app[data-closer=usual] .player-bar-wrap {order:3}
+#app[data-closer=usual] .action-zone {order:5}
+#app:is([data-closer=word],[data-closer=scores]) .action-zone {
+    order:-8;margin:0 0 9px;gap:7px;padding:7px 9px 11px;--zone-pad:9px;--spelling-height:3.95rem
+}
+#app:is([data-closer=word],[data-closer=scores]) .mini-turn {
+    display:flex;order:-11;align-items:center;justify-content:center;gap:10px;min-width:0;flex-shrink:0
+}
+#app .mini-turn #timer-display {font-size:clamp(1.3rem,6.7cqw,1.65rem);flex:none}
+
+/* First tuck the round beside Coco. The clock stays with the word. */
+#app[data-closer=scores] .player-bar-wrap {order:-10;margin-block:0 42px}
+#app[data-closer=scores] .mini-turn {order:-9}
+#app[data-closer=scores] .mini-turn:not(:has(#timer-display:not(.hidden))),
+#app[data-closer=scores] :is(.whose-turn,.round-indicator-row) {display:none}
+#app[data-closer=scores] .small-round {
+    display:flex;position:absolute;top:calc(100% + 2px);right:0;width:48%;justify-content:center;align-items:center;
+    height:40px;color:var(--honey);font:600 min(1.25rem,7.5cqw)/1 var(--rounded);pointer-events:none
+}
+#app[data-closer=scores] .player-bar-wrap:not(:has(.side-left)) .small-round {right:auto;left:0}
+
+/* If that still puts Submit below the fold, move both full scorecards
+   together. Bring the same pettable Coco up beside the player's name. */
+#app[data-closer=word] .player-bar-wrap {order:-7;margin-bottom:4px}
+#app[data-closer=word] #scores-back {display:flex;width:100%;margin:2px 0 10px;scroll-margin-top:4px}
+#app[data-closer=word] #jump-scores {display:flex}
+#app[data-closer=word] .mini-turn .coco-lounge {
+    position:static;flex:none;width:clamp(70px,25%,136px);height:auto;min-height:36px;display:grid;place-items:center
+}
+#app[data-closer=word] .mini-turn .coco-lounge svg {height:auto}
+#app .whose-turn {
+    display:flex;gap:.05em .65em;align-items:center;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere;
+    color:var(--coco-cream);font:600 1.2rem/1.13 var(--rounded)
+}
+#app .mini-round {font-size:.83em;color:var(--honey)}
+#app[data-closer=word] #word-area {min-height:3.35rem}
+#app[data-closer=word] .jump-row button {padding-block:.26em}
+#app[data-closer=word] .jump-row {
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);border-bottom:1px solid var(--rule);padding-bottom:10px
+}
+#app[data-closer=word] .ability-bar {margin-top:0}
+@media (max-height:360px){
+    #app[data-closer=word] .mini-round {display:none}
+    #app[data-closer=word] .mini-turn {min-height:38px}
+    #app[data-closer=word] .mini-turn .coco-lounge {max-width:88px}
+}
+@media (min-height:361px){
+    #app[data-closer=word] .round-indicator-row {display:none}
+}
+@container sidebar (max-width:14rem){
+    #app[data-closer=word] .mini-turn .coco-lounge {width:64px}
+    #app .whose-turn {font-size:1.03rem}
+}
+@container (max-width:16rem){
+    #app[data-closer=word] .jump-row button.plain::before {display:none}
+    #app[data-closer=word] .jump-row button.plain {padding-inline:3px}
+}
+@container (max-width:9.3rem){
+    #app[data-closer=word] .jump-row {grid-template-columns:minmax(0,1fr)}
+}
+/* Firefox can magnify type independently of the page. Give a four-digit
+   total its own row before letting two cards compete for that space. */
+@container sidebar (max-width:9.2em){
+    #app .player-bar {flex-wrap:wrap}
+    #app .player-card {flex:1 1 auto}
+    #app .dict-checker>summary::before {display:none}
+}
+@media (forced-colors:active){
+    #app :is(.jump-row button,.return-row button,#scores-back)::before {background:ButtonText}
+    #app .tile.returned:focus {outline-color:Highlight}
+}
