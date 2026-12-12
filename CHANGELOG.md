@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v106.2 — When space runs low
+
+- The recap tells you whether the album kept all replays, just the featured play, or only the result. A later statistics update can no longer hide this notice.
+- You can retry saving missing replays while the recap is open. Replays stay with the same private pair. Retrying keeps both the original score and earlier games intact.
+- The scorecards and backup format are unchanged.
+
 SPELLCOCO v106.1 — A familiar place to play
 
 - Players and rules sit together on larger screens. Start stays close on phones.

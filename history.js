@@ -101,6 +101,8 @@ const Records = (() => {
     function unbind(id){
         // If localStorage is full, suppress this match in memory too.
         withdrawn.add(address(id));
+        const item=accepted.get(id);
+        if(item?.scope===scope()){item.notice='';item.replay=false}
         const l=links();if(!l)return warn();
         l.matches=l.matches.filter(x=>x.id!==id||x.scope!==scope());
         if(!lsSet(bindings,l))return warn();
@@ -164,7 +166,39 @@ const Records = (() => {
         }
         return row;
     }
-    function addResult(id,ranked){
+    // Stats and album writes can succeed after a replay was shortened.
+    // Keep that notice on this match's in-memory receipt, never on the next game.
+    function partial(id){
+        const r=accepted.get(id);
+        return r?.notice&&r.scope===scope()&&binding(id)?.pair===r.pair?r:null;
+    }
+    const warningFor=id=>partial(id)?.notice||warning;
+    const canRetryReplays=g=>g===game&&!!g?.over&&!g._dead&&!g._staleSave&&
+        !retryable(g.id)&&!!partial(g.id)?.replay;
+    function retryReplays(g){
+        if(!canRetryReplays(g))return false;
+        const id=g.id,r=partial(id),link=binding(id),b=book();
+        const p=b?.pairs.find(x=>x.id===link?.pair);
+        const old=p&&rowFor(id,p);
+        if(!r||!old?.local||r.pair!==p.id)return false;
+        const full=rowData(id,r.ranked,link);
+        // Another tab may have withdrawn consent, replaced the album or
+        // already restored this play. Only fill a matching, compact entry.
+        // Do not call recordStatsOnce or write any other storage key.
+        if(!full?.pick||old.a!==full.a||old.b!==full.b)return false;
+        const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+        if(old.pick&&(old.owner!==full.owner||!same(old.pick,full.pick)))return false;
+        if(!same(old.words,full.words)||!old.pick){
+            const compact=full.words.map(list=>list.map(w=>w.slice(0,2)));
+            if(old.words&&!same(old.words,compact))return false;
+            Object.assign(old,full);
+            if(!lsSet(shelf,b))return false;
+        }
+        r.notice='';r.replay=false;warning='';
+        return true;
+    }
+    function addResult(id,receipt){
+        const {ranked}=receipt;
         const link=binding(id);
         if(!link)return true; // Guests deliberately leave no album.
         const b=book(),p=b?.pairs.find(x=>x.id===link.pair);
@@ -173,15 +207,29 @@ const Records = (() => {
         const r=rowData(id,ranked,link);
         if(!r)return true;
         r.local=true;
+        receipt.pair=link.pair;receipt.replay=!!r.pick;
+        const scoreOnly='Space is low. Only the score was saved.'+
+            (r.pick?' Watch replays here before leaving.':'');
+        const featured='Space is low. Only the featured play was saved for replay. Watch the others before leaving.';
         if(old?.local){
             if(old.a!==r.a||old.b!==r.b)return true;
             // A compact accepted receipt may precede the complete recap.
             // Enrich it only. Never replace the result, existing board or ID.
             const count=w=>Array.isArray(w)?w.reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0):0;
+            // An earlier reduced save may already have the full word list.
+            const hasPaths=row=>Array.isArray(row.words)&&row.words.some(side=>
+                Array.isArray(side)&&side.some(w=>Array.isArray(w)&&w.length>2));
+            const compact=()=>old.pick&&!hasPaths(old)&&hasPaths(r);
+            const earlier=!old.words?scoreOnly:compact()?featured:'';
             let changed=false;
             if(!old.pick&&r.pick){old.pick=r.pick;old.owner=r.owner;changed=true}
             if(count(r.words)>count(old.words)){old.words=r.words;changed=true}
-            if(changed&&!save(b))warning='The score was saved, but there wasn’t room for more replay detail.';
+            if(!changed)receipt.notice=earlier;
+            else if(save(b))receipt.notice=compact()?featured:'';
+            else{
+                warning=''; // The old score is still safely in the album.
+                receipt.notice=earlier||'The score was saved, but there wasn’t room for more replay detail.';
+            }
             return true;
         }
         // An accepted local ending outranks a previously imported scorecard.
@@ -190,16 +238,17 @@ const Records = (() => {
         if(save(b))return true;
         // Never delete an earlier entry to make room for a new one.
         target.words=target.words.map(list=>list.map(w=>w.slice(0,2)));
-        if(save(b)){warning='Space is low. Only the featured play has a replay.';return true}
+        if(save(b)){receipt.notice=featured;return true}
         delete target.pick;delete target.owner;delete target.words;
-        if(save(b)){warning='Only the score fit on this device. Back up your games to keep more replays.';return true}
+        if(save(b)){receipt.notice=scoreOnly;return true}
         return false;
     }
     function acknowledge(id,ranked){
         if(!cleanGameId(id)||ranked.length!==2)return true;
-        accepted.set(id,{scope:scope(),ranked});
+        const receipt={scope:scope(),ranked};
+        accepted.set(id,receipt);
         if(accepted.size>12)accepted.delete(accepted.keys().next().value);
-        return addResult(id,ranked);
+        return addResult(id,receipt);
     }
     function includeEnding(g){
         const item=accepted.get(g?.id);
@@ -296,7 +345,7 @@ const Records = (() => {
     }
     return {book,pairs,get,create,newPair,remember,remembered,start,bind,unbind,pair,regular,binding,
         choose,leave,acknowledge,counted,mark,includeEnding,absorb,scores,totals,line,caption,count,favourites,revisit,defer,confirm,retryable,
-        warning:()=>warning,choice:()=>active,ready:id=>accepted.get(id)?.scope===scope()};
+        warning:warningFor,canRetryReplays,retryReplays,choice:()=>active,ready:id=>accepted.get(id)?.scope===scope()};
 })();
 
 // The album is a view of completed scorecards. Sync sends neither the

@@ -3,6 +3,8 @@
 // All room codes, game state and WebSocket traffic stay in the test process
 // and disposable preview. The two dictionaries and old stats are synthetic.
 const {assert, screen, load, run, errors} = require('./helpers.cjs');
+const current=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../index.html'),'utf8')
+    .match(/const APP_VERSION='v([\d.]+)'/)[1];
 const port=Number(process.env.PORT||4173);
 const legacyPort=Number(process.env.LEGACY_PORT||port+1);
 const broad=m=>['customs','stats','addword','bond'].includes(m.type);
@@ -222,6 +224,6 @@ async function match(browser,versions) {
 }
 
 run(async browser=>{
-    const results=await Promise.allSettled([[106.1,102],[102,106.1],[102,102]].map(v=>match(browser,v)));
+    const results=await Promise.allSettled([[current,102],[102,current],[102,102]].map(v=>match(browser,v)));
     for(const result of results)if(result.status==='rejected')throw result.reason;
 }, process.env.CHROME ? {channel:'chrome'} : {});

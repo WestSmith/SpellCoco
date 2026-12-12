@@ -257,13 +257,24 @@ const Partners = (() => {
         visible('pair-after',!solo);
         put('pair-after',p?'Our history':online()?'Pair history & sharing':'Keep a history together');
         const pending=Records.retryable(g.id);
-        put('pair-warning',g._staleSave?'Another tab changed this game. This result was not recorded.':pending?'This result hasn’t been saved yet. Keep this page open.':Records.warning());
-        visible('pair-retry',pending);
+        put('pair-warning',g._staleSave?'Another tab changed this game. This result was not recorded.':pending?'This result hasn’t been saved yet. Keep this page open.':Records.warning(g.id));
+        put('pair-retry',pending?'Retry saving result':'Retry saving replays');
+        visible('pair-retry',!g._staleSave&&(pending||Records.canRetryReplays(g)));
     }
     function retry(){
-        if(!active()?.over)return;
-        Records.includeEnding(game);recap(game);
-        if(!Records.retryable(game.id))el('btn-rematch').focus();
+        const g=active();
+        if(!g?.over||g._staleSave)return;
+        if(Records.retryable(g.id))Records.includeEnding(g);
+        else if(Records.canRetryReplays(g)){
+            const ok=Records.retryReplays(g);
+            recap(g);
+            if(ok)put('pair-warning','Replays saved in your history.');
+            else if(Records.canRetryReplays(g)){
+                put('pair-warning','Couldn’t add the replays. '+Records.warning(g.id));
+                return;
+            }
+        }
+        if(!Records.retryable(g.id)&&!Records.canRetryReplays(g))el('btn-rematch').focus();
     }
     function refresh(){
         if(!ready)return;

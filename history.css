@@ -4,7 +4,7 @@
 #pair-recap {margin:-8px 0 10px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;justify-content:center;font-size:1rem}
 #pair-after {color:var(--ink-soft);margin:4px 0 8px}
 #pair-warning:empty,#pair-state:empty {display:none}
-#pair-warning {color:var(--gold-hi)}
+#pair-warning {color:var(--gold-hi);line-height:1.4;text-wrap:balance;overflow-wrap:anywhere}
 #modal-partners,#modal-album {z-index:156}
 .book-panel {text-align:left;width:clamp(480px,30rem,620px);max-width:100%;position:relative;padding:20px clamp(15px,4vw,25px);border-radius:22px;
     background:linear-gradient(148deg,#25174c,#121037 70%) padding-box,var(--flag-gradient) border-box;

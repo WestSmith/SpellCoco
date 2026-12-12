@@ -68,7 +68,7 @@
 :is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-replay,.btn-coco,
     .dict-checker-btn,.book-button,.mg-join,.lw-tier-add-btn,.primary,.plain,.ir-btn,
     .shortcut-actions button,.view-play,.pick-controls button,.pick-options button,.history-replay,
-    .challenge-actions button,.quiet-link[data-close],:where(#challenge-close,#practice-skip,#home-back,#pair-game,#pair-after)) {
+    .challenge-actions button,.quiet-link[data-close],:where(#challenge-close,#practice-skip,#home-back,#pair-game,#pair-after,#pair-retry)) {
     color:var(--control-text);background:var(--control);border:1.5px solid var(--control-edge);
     font:600 1.055rem/1.15 var(--rounded);letter-spacing:.005em;
     box-shadow:0 var(--depth) 0 var(--control-lip);border-radius:var(--control-radius);
@@ -87,12 +87,12 @@ button:is(.btn-start,.book-button),:is(button,a).primary {
 :is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-replay,.btn-coco,
     .dict-checker-btn,.book-button,.mg-join,.lw-tier-add-btn,.primary,.plain,.ir-btn,.route,
     .shortcut-actions button,.view-play,.pick-controls button,.pick-options button,.history-replay,
-    .challenge-actions button,.quiet-link[data-close],:where(#challenge-close,#practice-skip,#home-back,#pair-game,#pair-after)):enabled:hover,
+    .challenge-actions button,.quiet-link[data-close],:where(#challenge-close,#practice-skip,#home-back,#pair-game,#pair-after,#pair-retry)):enabled:hover,
 a.primary:hover {filter:brightness(1.09)}
 :is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-replay,.btn-coco,
     .dict-checker-btn,.book-button,.mg-join,.lw-tier-add-btn,.primary,.plain,.ir-btn,.route,
     .shortcut-actions button,.view-play,.pick-controls button,.pick-options button,.history-replay,
-    .challenge-actions button,.quiet-link[data-close],:where(#challenge-close,#practice-skip,#home-back,#pair-game,#pair-after)):enabled:active,
+    .challenge-actions button,.quiet-link[data-close],:where(#challenge-close,#practice-skip,#home-back,#pair-game,#pair-after,#pair-retry)):enabled:active,
 a.primary:active {box-shadow:none;transform:translateY(var(--depth))}
 button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-replay,.btn-coco,
     .dict-checker-btn,.book-button,.mg-join,.lw-tier-add-btn,.primary,.plain,
@@ -294,7 +294,8 @@ button.history-replay {color:var(--ink-soft);border:1px solid var(--control-edge
 #modal-gameover .finish-actions #btn-rematch {border-radius:12px}
 #modal-gameover #btn-replay-final {width:100%}
 #modal-gameover .recap-round>summary {min-height:44px}
-#pair-after {font-size:1rem;min-height:44px}
+#pair-after,#pair-retry {font-size:1rem;min-height:44px}
+#pair-retry {margin-block:5px 8px;white-space:normal;overflow-wrap:anywhere}
 #pair-recap {margin-bottom:14px}
 #modal-pick .story-sheet,#modal-challenge #challenge-sheet {
     border:2px solid transparent;background:var(--surface) padding-box,var(--flag-gradient) border-box;

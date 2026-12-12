@@ -1697,13 +1697,13 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v106.1">
-    <link rel="stylesheet" href="home.css?v=v106.1">
-    <link rel="stylesheet" href="practice.css?v=v106.1">
-    <link rel="stylesheet" href="stories.css?v=v106.1">
-    <link rel="stylesheet" href="history.css?v=v106.1">
-    <link rel="stylesheet" href="challenge.css?v=v106.1">
-    <link rel="stylesheet" href="controls.css?v=v106.1">
+    <link rel="stylesheet" href="play.css?v=v106.2">
+    <link rel="stylesheet" href="home.css?v=v106.2">
+    <link rel="stylesheet" href="practice.css?v=v106.2">
+    <link rel="stylesheet" href="stories.css?v=v106.2">
+    <link rel="stylesheet" href="history.css?v=v106.2">
+    <link rel="stylesheet" href="challenge.css?v=v106.2">
+    <link rel="stylesheet" href="controls.css?v=v106.2">
 </head>
 <body>
 
@@ -2171,7 +2171,7 @@
             <span id="pair-score"></span>
             <button class="quiet-link" id="pair-after" onclick="Partners.open()">Keep a history together</button>
             <p id="pair-warning" role="status"></p>
-            <button class="quiet-link hidden" id="pair-retry" onclick="Partners.retry()">Retry saving result</button>
+            <button class="quiet-link hidden" id="pair-retry" aria-describedby="pair-warning" onclick="Partners.retry()">Retry saving result</button>
         </div>
         <button id="pick-offer" class="hidden" onclick="Stories.watch()">
             <span><span class="eyebrow">Coco’s pick</span><strong id="pick-pair"></strong><span id="pick-intro"></span></span>
@@ -2375,15 +2375,15 @@
         <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v106.1"></script>
-<script src="comfort.js?v=v106.1"></script>
-<script src="home.js?v=v106.1"></script>
-<script src="practice.js?v=v106.1"></script>
-<script src="picks.js?v=v106.1"></script>
-<script src="stories.js?v=v106.1"></script>
-<script src="history.js?v=v106.1"></script>
-<script src="partners.js?v=v106.1"></script>
-<script src="challenge.js?v=v106.1"></script>
+<script src="engine.js?v=v106.2"></script>
+<script src="comfort.js?v=v106.2"></script>
+<script src="home.js?v=v106.2"></script>
+<script src="practice.js?v=v106.2"></script>
+<script src="picks.js?v=v106.2"></script>
+<script src="stories.js?v=v106.2"></script>
+<script src="history.js?v=v106.2"></script>
+<script src="partners.js?v=v106.2"></script>
+<script src="challenge.js?v=v106.2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -6592,7 +6592,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v106.1';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v106.2';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
