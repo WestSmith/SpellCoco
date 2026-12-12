@@ -1,0 +1,137 @@
+// Device-only display preferences. No changes to CONFIG, serialized boards or the relay.
+const Comfort = (() => {
+    const key = 'spellcoco.comfort.v1';
+    const system = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const prefs = { still: false, contrast: false, numbers: false, speech: 1, volume: 50 };
+    const el = id => document.getElementById(id);
+    const reduced = () => system.matches || prefs.still;
+
+    function refresh() {
+        document.body.classList.toggle('still', reduced());
+        document.body.classList.toggle('strong-ink', prefs.contrast);
+        document.body.classList.toggle('number-path', prefs.numbers);
+        el('btn-mute').setAttribute('aria-pressed', String(soundEnabled));
+        el('btn-mute').innerText = soundEnabled ? '🔊' : '🔇';
+        el('btn-mute').classList.toggle('active', soundEnabled);
+        el('sound-toggle').checked = el('comfort-sound').checked = soundEnabled;
+        el('volume-slider').value = el('comfort-volume').value = prefs.volume;
+        soundVolume = prefs.volume / 100;
+        el('comfort-motion').checked = reduced();
+        el('comfort-motion').disabled = system.matches;
+        el('motion-origin').textContent = system.matches ? 'On in system settings' : 'Still board and paused replays';
+        if (reduced() && REPLAY.playing) replayToggle();
+    }
+    function save() {
+        if (!lsSet(key, prefs)) el('comfort-status').textContent = 'Changes will last for this visit only.';
+    }
+    function sound(on) {
+        soundEnabled = on;
+        refresh();
+        if (on) initAudio(); else updateAudioPrompt();
+        // Retain the v102 sound key, without overwriting a different local setup during online play.
+        const cfg = lsGet('spellcoco.settings', null);
+        if (cfg) lsSet('spellcoco.settings', {...cfg, sound: on});
+        else saveSettings();
+    }
+    function volume(v) {
+        prefs.volume = Math.max(0, Math.min(100, Number(v) || 0));
+        soundVolume = prefs.volume / 100;
+        el('volume-slider').value = el('comfort-volume').value = prefs.volume;
+        save();
+    }
+    function init() {
+        const data = lsGet(key, null) || {};
+        for (const k of ['still','contrast','numbers']) prefs[k] = data[k] === true;
+        if ([1, 1.75, 3].includes(data.speech)) prefs.speech = data.speech;
+        if (Number.isFinite(data.volume) && data.volume >= 0 && data.volume <= 100) prefs.volume = data.volume;
+        for (const [id, k] of [['motion','still'], ['contrast','contrast'], ['numbers','numbers']]) {
+            const checkbox = el('comfort-' + id);
+            checkbox.checked = prefs[k];
+            checkbox.onchange = () => { prefs[k] = checkbox.checked; refresh(); save(); };
+        }
+        el('comfort-speech').value = prefs.speech;
+        el('comfort-speech').onchange = e => { prefs.speech = Number(e.target.value); save(); };
+        el('comfort-sound').onchange = e => sound(e.target.checked);
+        system.addEventListener?.('change', refresh);
+        refresh();
+    }
+    return { init, sound, volume, reduced, speech: () => prefs.speech };
+})();
+
+// All modal surfaces, including nested history → definition and online prompts,
+// share one focus stack. Observe class changes so relay-initiated changes also
+// go through it. Existing Swap and Replay shortcuts remain in their own handlers.
+function setupDialogs() {
+    const app = document.getElementById('app');
+    const dialogs = [...document.querySelectorAll('.modal')];
+    if (!dialogs.length) return;
+    const exits = {
+        'modal-history': closeHistoryModal,
+        'modal-define': () => { DEF_PENDING = null; document.getElementById('modal-define').classList.add('hidden'); },
+        'modal-wordreq': () => answerWordRequest(false),
+        'modal-dict-confirm': () => closeDictConfirm(false),
+        'modal-shuffle-confirm': closeShuffleConfirm,
+        'modal-zoomies-confirm': closeZoomiesConfirm,
+        'modal-comfort': () => document.getElementById('modal-comfort').classList.add('hidden')
+    };
+    const visible = e => !!e?.getClientRects().length && !e.disabled && !e.closest('[inert]');
+    const stops = d => [...d.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
+        .filter(e => e.tabIndex >= 0 && visible(e));
+    let top = null;
+    const openers = new Map();
+    function sync() {
+        const previous = top, opener = document.activeElement;
+        const shown = dialogs.filter(d => !d.classList.contains('hidden'));
+        top = shown.sort((a,b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex)).at(-1) || null;
+        app.inert = !!top;
+        for (const d of dialogs) d.inert = d !== top;
+        if (top === previous) return;
+        const back = openers.get(previous);
+        const closing = previous && !shown.includes(previous);
+        for (const d of dialogs) if (!shown.includes(d)) openers.delete(d);
+        if (closing && back !== document.body && visible(back) && (!top || top.contains(back))) { back.focus(); return; }
+        if (!top) {
+            if (game && !game.over) {
+                const card = back?.dataset?.seat;
+                const target = card && app.querySelector('.player-card[data-seat="'+card+'"]');
+                if (target) target.focus(); else game.focusTile(game._gridFocus || 0);
+            }
+            return;
+        }
+        if (!openers.has(top)) openers.set(top, opener);
+        if (!top.contains(document.activeElement)) {
+            const first = top.querySelector('[data-initial-focus]');
+            const target = visible(first) ? first : (top.id === 'modal-start' || top.id === 'modal-gameover')
+                ? top.querySelector('h1') : stops(top)[0];
+            (target || top).focus({preventScroll:true});
+            if (!closing) top.querySelector('.modal-content').scrollTop = 0;
+        }
+    }
+    const observer = new MutationObserver(sync);
+    for (const d of dialogs) {
+        d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.tabIndex = -1;
+        const heading = d.querySelector('h1,h2,h3');
+        if (heading) {
+            heading.id ||= d.id + '-title';
+            heading.tabIndex = -1;
+            d.setAttribute('aria-labelledby', heading.id);
+        }
+        observer.observe(d, {attributes:true, attributeFilter:['class']});
+    }
+    document.addEventListener('keydown', e => {
+        if (!top || e.defaultPrevented) return;
+        if (e.key === 'Escape') {
+            const close = exits[top.id] || top.querySelector('[data-close]')?.onclick;
+            if (close) { e.preventDefault(); close.call(top, e); }
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const list = stops(top);
+        if (!list.length) { e.preventDefault(); top.focus(); return; }
+        const i = list.indexOf(document.activeElement);
+        if (i < 0 || (e.shiftKey ? i === 0 : i === list.length - 1)) {
+            e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus();
+        }
+    });
+    sync();
+}

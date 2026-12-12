@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v103 — Steadier play
+
+- A rare comment from Coco can follow the score again. Eligible paid Swaps can be undone once after a reload.
+- Submit stays in place. The first tile stays neutral, and both players’ scores and treat balances stay bright.
+- Comfort settings, keyboard-friendly dialogs and definitions, single-fire touch input and local fonts for offline play.
+
 SPELLCOCO v102 — Online move sounds (2026-11-18)
 
 - Joining with sound enabled prepares audio for the opponent's opening turn.

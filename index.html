@@ -40,9 +40,7 @@
     ================================================================
     -->
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <link href="fonts/fonts.css" rel="stylesheet">
 
     <style>
         :root{
@@ -1959,9 +1957,7 @@
             .logo, .modal-content h1, .winner-banner, #word-display.valid, .btn-start{
                 background-position:50% 50% !important;
             }
-            .round-overlay .round-text{
-                animation:pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275) !important;
-            }
+
         }
 
         /* ===== v42: phones & PWA — the page SCROLLS instead of clipping =====
@@ -1998,6 +1994,7 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
+    <link rel="stylesheet" href="play.css?v=v103">
 </head>
 <body>
 
@@ -2007,16 +2004,17 @@
 <div class="nebula nebula-3"></div>
 <div class="nebula nebula-4"></div>
 
-<div id="app">
+<main id="app" inert>
     <div class="side-panel">
         <header>
             <div class="logo-row"><span class="coco-mark-slot mark-sm"></span><div class="logo">SpellCoco<small>Word Duel · 🐾 · <span class="app-version" aria-label="version"></span></small></div></div>
             <div class="header-right">
                 <div class="sound-controls">
-                    <button class="btn-icon" id="btn-mute" onclick="toggleMute()" title="Toggle Sound">🔇</button>
-                    <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="50" oninput="setVolume(this.value)">
+                    <button class="btn-icon" id="btn-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" title="Comfort" aria-label="Comfort settings">⚙</button>
+                    <button class="btn-icon" id="btn-mute" aria-label="Game sounds" aria-pressed="true" onclick="toggleMute()" title="Toggle Sound">🔇</button>
+                    <input type="range" class="volume-slider" id="volume-slider" aria-label="Volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
                 </div>
-                <div id="timer-display" class="hidden">--</div>
+                <div id="timer-display" role="timer" aria-label="Seconds remaining" class="hidden">--</div>
                 <div id="net-pill" class="net-pill hidden">🌐</div>
             </div>
         </header>
@@ -2088,7 +2086,7 @@
             <summary>📖 Dictionary Check (Free)</summary>
             <div class="quiet-body">
                 <div class="dict-checker-row">
-                    <input type="text" class="dict-checker-input" id="dict-check-input" placeholder="Type a word..." maxlength="15" onkeydown="if(event.key==='Enter')checkDictWord()">
+                    <input type="text" class="dict-checker-input" id="dict-check-input" aria-label="Check a word" placeholder="Type a word..." maxlength="15" onkeydown="if(event.key==='Enter')checkDictWord()">
                     <button class="dict-checker-btn" onclick="checkDictWord()">Check</button>
                 </div>
                 <div class="dict-checker-result" id="dict-check-result"></div>
@@ -2110,7 +2108,7 @@
     <div class="grid-panel">
         <div class="grid-frame"><div class="grid" id="grid" role="group" aria-label="Letter board" aria-describedby="board-keys"></div><span id="board-keys" class="sr-only">Arrow keys move between tiles. Enter or Space selects a letter. Backspace removes the last letter. Escape clears the word.</span></div>
     </div>
-</div>
+</main>
 
 <div id="modal-start" class="modal">
     <div class="modal-content" style="width:460px;">
@@ -2223,7 +2221,7 @@
                     <input type="text" class="dict-checker-input" id="online-guest-name" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="onlineGuestChanged(this)">
                 </div>
                 <p class="net-status" id="host-opp-side"></p>
-                <div class="room-code-box" onclick="copyRoomCode()" title="Tap to copy the room code"><span id="room-code">····</span><div class="room-code-hint" id="room-code-hint">tap to copy</div></div>
+                <div class="room-code-box" role="button" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();copyRoomCode()}" onclick="copyRoomCode()" title="Tap to copy the room code"><span id="room-code">····</span><div class="room-code-hint" id="room-code-hint">tap to copy</div></div>
                 <button class="dict-checker-btn" id="copy-link-btn" onclick="copyAsyncLink()" style="margin-top:8px;width:100%;">🔗 Copy invite link</button>
                 <p class="net-status" id="host-status">Creating room…</p>
             </div>
@@ -2242,7 +2240,7 @@
                 </div>
                 <p class="net-status" id="join-opp-side"></p>
                 <div class="dict-checker-row" style="margin-top:8px;">
-                    <input type="text" class="dict-checker-input" id="join-code" placeholder="Room code" maxlength="20" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')joinGame()">
+                    <input type="text" class="dict-checker-input" id="join-code" aria-label="Room code" placeholder="Room code" maxlength="20" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')joinGame()">
                     <button class="dict-checker-btn" onclick="joinGame()">Join</button>
                 </div>
                 <p class="net-status" id="join-status"></p>
@@ -2253,36 +2251,37 @@
         <button class="btn-start" onclick="startGame()">⚡ Start Game</button>
 
         <div class="settings-stack">
+        <button class="btn-replay" id="start-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">⚙ Comfort settings</button>
         <details class="settings-acc">
             <summary>⚙ Game Settings</summary>
             <div class="acc-body">
             <div class="setting-row">
                 <span>Sound Effects</span>
-                <label class="toggle-switch"><input type="checkbox" id="sound-toggle" checked><span class="toggle-slider"></span></label>
+                <label class="toggle-switch"><input type="checkbox" id="sound-toggle" aria-label="Sound effects" checked><span class="toggle-slider"></span></label>
             </div>
             <div class="setting-row">
                 <span>Starting Treats</span>
-                <input type="number" class="setting-num" id="cfg-start-gems" value="3" min="0" max="10">
+                <input type="number" class="setting-num" id="cfg-start-gems" aria-label="Starting treats" value="3" min="0" max="10">
             </div>
             <div class="setting-row">
                 <span>Coco Attack</span>
-                <label class="toggle-switch"><input type="checkbox" id="cfg-coco-enabled" checked><span class="toggle-slider"></span></label>
+                <label class="toggle-switch"><input type="checkbox" id="cfg-coco-enabled" aria-label="Coco Attack" checked><span class="toggle-slider"></span></label>
             </div>
             <div class="setting-row" id="row-coco-cost">
                 <span>Coco Attack Cost</span>
-                <input type="number" class="setting-num" id="cfg-coco-cost" value="4" min="1" max="10">
+                <input type="number" class="setting-num" id="cfg-coco-cost" aria-label="Coco Attack cost" value="4" min="1" max="10">
             </div>
             <div class="setting-row">
                 <span>Min Treats on Board</span>
-                <input type="number" class="setting-num" id="cfg-board-gems" value="9" min="1" max="25">
+                <input type="number" class="setting-num" id="cfg-board-gems" aria-label="Minimum treats on board" value="9" min="1" max="25">
             </div>
             <div class="setting-row">
                 <span>Hint Cost</span>
-                <input type="number" class="setting-num" id="cfg-hint-cost" value="2" min="1" max="10">
+                <input type="number" class="setting-num" id="cfg-hint-cost" aria-label="Hint cost" value="2" min="1" max="10">
             </div>
             <div class="setting-row">
                 <span>Zoomies Cost</span>
-                <input type="number" class="setting-num" id="cfg-zoomies-cost" value="4" min="1" max="10">
+                <input type="number" class="setting-num" id="cfg-zoomies-cost" aria-label="Zoomies cost" value="4" min="1" max="10">
             </div>
             <div class="setting-hint">Max 25 (treats can share tiles with multipliers)</div>
             </div>
@@ -2330,7 +2329,7 @@
             <div id="lw-custom-panel" class="lw-custom-panel hidden">
                 <div class="setting-row">
                     <span>Stacking</span>
-                    <label class="toggle-switch"><input type="checkbox" id="cfg-lw-stack" onchange="updateLWPreview()"><span class="toggle-slider"></span></label>
+                    <label class="toggle-switch"><input type="checkbox" id="cfg-lw-stack" aria-label="Stack long word bonuses" onchange="updateLWPreview()"><span class="toggle-slider"></span></label>
                 </div>
                 <div class="setting-hint" style="margin-bottom:8px">Off = highest tier only · On = all qualifying tiers added together</div>
                 <div id="lw-tier-list"></div>
@@ -2348,22 +2347,22 @@
         <div class="file-upload-wrapper">
             <p style="font-size:0.9rem;margin-bottom:8px;">Auto-loads our NWL2023 list (196,601 words) plus the shared custom words. Upload a <code>.txt</code> to override.</p>
             <p id="dict-status" style="margin-bottom:10px;">Using Built-in List</p>
-            <input type="file" id="dict-file" accept=".txt" onchange="loadDictionary(this)">
+            <input type="file" id="dict-file" aria-label="Load dictionary" accept=".txt" onchange="loadDictionary(this)">
             <div id="trie-status" class="hidden trie-loading"><span class="spinner"></span>Building index...</div>
 
             <div class="setting-row" style="margin-top:12px;">
                 <span>Cloud word check</span>
-                <label class="toggle-switch"><input type="checkbox" id="cfg-cloud-assist" checked><span class="toggle-slider"></span></label>
+                <label class="toggle-switch"><input type="checkbox" id="cfg-cloud-assist" aria-label="Cloud word check" checked><span class="toggle-slider"></span></label>
             </div>
             <div class="setting-hint" style="margin-top:0;">If a word you play isn't in the local list, SpellCoco asks the online dictionary — real words count and join your custom words. Needs internet.</div>
 
             <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bg-border);">
                 <p style="font-weight:700;margin-bottom:7px;color:var(--ink);font-size:0.98rem;">📝 Custom Words <span style="font-weight:400;color:var(--ink-dim);font-size:0.85rem;">(optional)</span></p>
                 <p style="font-size:0.85rem;margin-bottom:10px;color:var(--ink-dim);">Words you both think should count. Merged into the dictionary — duplicates are fine.</p>
-                <input type="file" id="custom-words-file" accept=".txt" onchange="loadCustomWords(this)">
+                <input type="file" id="custom-words-file" aria-label="Load extra words" accept=".txt" onchange="loadCustomWords(this)">
                 <p id="custom-status" style="margin-top:7px;font-size:0.9rem;"></p>
                 <div class="dict-checker-row" style="margin-top:10px;">
-                    <input type="text" class="dict-checker-input" id="new-custom-word" placeholder="Type a word to add…" maxlength="15" onkeydown="if(event.key==='Enter')addCustomWordFromInput()">
+                    <input type="text" class="dict-checker-input" id="new-custom-word" aria-label="New custom word" placeholder="Type a word to add…" maxlength="15" onkeydown="if(event.key==='Enter')addCustomWordFromInput()">
                     <button class="dict-checker-btn" onclick="addCustomWordFromInput()">＋ Add</button>
                 </div>
                 <div id="custom-word-list" class="custom-word-list"></div>
@@ -2445,7 +2444,7 @@
 <div id="modal-define" class="modal hidden" style="z-index:210;">
     <div class="modal-content" style="width:400px;">
         <h3 id="define-word" style="margin-bottom:12px;"></h3>
-        <div id="define-body" style="font-size:0.95rem;text-align:left;line-height:1.5;"></div>
+        <div id="define-body" aria-live="polite" style="font-size:0.95rem;text-align:left;line-height:1.5;"></div>
         <button class="btn-clear" style="max-width:none;width:100%;margin-top:16px;" onclick="DEF_PENDING=null;document.getElementById('modal-define').classList.add('hidden')">✕ Close</button>
     </div>
 </div>
@@ -2477,7 +2476,22 @@
     </div>
 </div>
 
-<script src="engine.js?v=v102"></script>
+<div id="modal-comfort" class="modal hidden">
+    <div class="modal-content preferences">
+        <h2>Comfort</h2>
+        <p class="prefs-hint">For this device, in every game.</p>
+        <label><span>Reduce motion<small id="motion-origin"></small></span><input type="checkbox" id="comfort-motion"></label>
+        <label>Higher contrast<input type="checkbox" id="comfort-contrast"></label>
+        <label>Number the path<input type="checkbox" id="comfort-numbers"></label>
+        <label>Coco’s speech<select id="comfort-speech"><option value="1">Usual</option><option value="1.75">Longer</option><option value="3">Extra time</option></select></label>
+        <label>Game sounds<input type="checkbox" id="comfort-sound"></label>
+        <label>Volume<input type="range" min="0" max="100" id="comfort-volume" oninput="setVolume(this.value)"></label>
+        <p role="status" id="comfort-status"></p>
+        <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
+    </div>
+</div>
+<script src="engine.js?v=v103"></script>
+<script src="comfort.js?v=v103"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -2519,7 +2533,7 @@ function recordGameStats(players,persist=true){
         if(!STATS.coco)STATS.coco={games:0,draws:0,wins:{}};
         STATS.coco.games++;
         if(players.length>1&&players[0].score===players[1].score)STATS.coco.draws++;
-        else STATS.coco.wins[players[0].name]=(STATS.coco.wins[players[0].name]||0)+1;
+        else STATS.coco.wins[players[0].name]=(Object.hasOwn(STATS.coco.wins,players[0].name)?STATS.coco.wins[players[0].name]:0)+1;
         const saved=persist&&lsSet('spellcoco.stats',STATS);
         renderStatsBox();
         return saved;
@@ -3206,10 +3220,13 @@ function asyncSamePosition(state){
     const st=sanitizeNetState({...state}),local=sanitizeNetState(game.serialize());
     if(!validPlayableState(st)||st.over||(st.id&&local.id&&st.id!==local.id))return false;
     if(st.cocoTimerActive&&st.timeLeft<local.timeLeft)return false;   // a newer authoritative countdown must still reconcile
-    return ['round','turnIndex','startIndex','players','tiles','cocoTimerActive','cocoPendingFor','tl','lastTurn','turns']
+    return ['round','turnIndex','startIndex','players','tiles','cocoTimerActive','cocoPendingFor','tl','lastTurn','turns','undoV1']
         .every(k=>JSON.stringify(st[k])===JSON.stringify(local[k]));
 }
 function asyncOnMessage(m){
+    // A delayed duplicate welcome must not resurrect a paid swap after its refund.
+    if(m.op==='welcome'&&game&&m.state?.id===game.id&&NET.gameCode===NET.code
+        &&Number.isInteger(m.rev)&&NET.rev!=null&&m.rev<NET.rev)return;
     // A failed start leaves the previous finished match in the room. Its rejects
     // cannot finish this start's successors (including untracked local pushes).
     if(NET.pendingStart&&game&&NET.pendingStart.m.state.id===game.id&&m.op==='reject'
@@ -3532,11 +3549,16 @@ function asyncWelcome(m){
         // The head proves whether our stored stream can safely continue, or has
         // already been superseded. Older workers omit head: keep the original base.
         const reflected=ownHead&&h.q===pm.q;
+        const sameBase=m.state.id===pm.m.state.id&&Number.isInteger(m.rev)&&pm.m.base===m.rev;
         if(pm.restored||!game||NET.gameCode!==NET.code){
             NET.rev=reflected?m.rev:(Number.isInteger(pm.m.base)?pm.m.base:null); // legacy records may omit base
             if(typeof pm.m.stream==='string'&&/^[a-z0-9]{24}$/.test(pm.m.stream)&&(ownHead||m.rev===pm.m.base))NET.moveStream=pm.m.stream;
-            asyncLoadGame(reflected?m.state:pm.m.state,m.config,!reflected);
+            // A stale disk retry can still be displayed while it reconciles, but
+            // cannot offer a refund from a different revision of the game.
+            const retry=(ownHead||sameBase)?pm.m.state:{...pm.m.state,undoV1:null};
+            asyncLoadGame(reflected?m.state:retry,m.config,!reflected);
         }else if(reflected)NET.noteRev(m.rev);
+        else if(!ownHead&&!sameBase&&game.lastSwap){game.lastSwap=null;quietUI()}
         pm.restored=false;
         showInGameRoom();asyncTurnHint();return;
     }
@@ -3906,7 +3928,7 @@ function asyncFx(m){if(!game)return;if(m.toast)game.showToast(netSafeHtml(m.toas
     // v62 FIX: async games dropped the fx `bubble` field entirely, so the
     // OPPONENT never saw Coco's speech (Keith saw his own 100+ lines; Shawn
     // saw none). Delay is sender-computed so it lands after the toasts.
-    if(m.bubble&&game)game.aiLater(()=>cocoSpeak(m.bubble),cleanInt(m.bubbleDelay,20000)||3400,false);
+    if(m.bubble&&game){window._lastPersonalityAt=Date.now();game.aiLater(()=>cocoSpeak(m.bubble),cleanInt(m.bubbleDelay,20000)||3400,false)}
     if(m.sfx&&Object.prototype.hasOwnProperty.call(SFX,m.sfx)&&typeof SFX[m.sfx]==='function')SFX[m.sfx]();}
 let UI_MODE='local'; // v41: 'local' | 'solo' | 'host' | 'join' — NET.mode stays networking-only
 function setMode(m){
@@ -4024,6 +4046,7 @@ function cleanPlayer(p,i){
 }
 function sanitizeNetState(st){
     if(!st||typeof st!=='object')return st;
+    st.chatter=cleanInt(st.chatter,2);
     st.round=cleanInt(st.round,99)||1;st.turnIndex=cleanInt(st.turnIndex,9);
     st.startIndex=cleanInt(st.startIndex,9);st.timeLeft=cleanInt(st.timeLeft,9999);
     // v67.4: cocoPendingFor must be null OR a real seat (0/1). An out-of-range
@@ -4057,6 +4080,56 @@ const REPLAY_MAX_TURNS=100,REPLAY_MAX_BYTES=150000;
 function boardCode(tiles){return tiles.map(t=>t.char+(MULT_CODE[t.multiplier]||'.')+(t.hasGem?'*':'.')).join('')}
 function cleanBoardCode(v){return (typeof v==='string'&&BOARD_CODE_RE.test(v))?v:null}
 function cleanTileId(v){return (Number.isInteger(v)&&v>=0&&v<25)?v:null}
+// v103: an open refund is separate from the replay. A historical Swap alone
+// cannot prove what was paid, or that this exact turn still owns it. Validate
+// the raw snapshot before the ordinary, intentionally forgiving wire cleanup.
+function readSwapWindow(st,expectedCost=CONFIG.costs.swap){
+    const s=st?.undoV1,t=st?.tl;
+    if(!s||s.cost!==expectedCost||!cleanGameId(st.id)||s.gid!==st.id||st.over!==false||st.cocoPendingFor!=null
+        ||!Number.isInteger(st.round)||st.round<1||st.round>99||![0,1].includes(st.startIndex)
+        ||!Array.isArray(st.players)||st.players.length!==2||typeof st.cocoTimerActive!=='boolean'
+        ||(st.cocoTimerActive&&!(st.timeLeft>0))||!t||s.round!==st.round||s.round!==t.round
+        ||s.opener!==st.startIndex||s.by!==st.turnIndex||s.by!==t.by||![0,1].includes(s.by)
+        ||typeof s.token!=='string'||!/^[a-z0-9]{24}$/.test(s.token)
+        ||cleanTileId(s.tileId)==null||!cleanBoardCode(s.before)
+        ||typeof s.from!=='string'||typeof s.to!=='string'||!/^[A-Z]$/.test(s.from)||!/^[A-Z]$/.test(s.to)
+        ||!Array.isArray(st.tiles)||st.tiles.length!==25||!Array.isArray(t.steps)
+        ||!t.steps.length||t.steps.length>=REPLAY_MAX_STEPS||!cleanBoardCode(t.start))return null;
+    const p=st.players?.[s.by],log=p?.abilityLog?.[s.round];
+    if(!log||p.isCoco||s.player!==p.id||![0,1].includes(p.id)||s.owner!==p.name||s.score!==p.score
+        ||typeof p.name!=='string'||p.name!==cleanNameStr(p.name)||!Number.isInteger(p.score)||p.score<0
+        ||s.swaps!==log.swaps||s.swaps<1||log.hints<s.hints||log.times<s.times
+        ||![s.cost,s.gems,s.spent,s.swaps,s.hints,s.times,p.gems,log.gemsSpent,log.hints,log.times]
+            .every(n=>Number.isInteger(n)&&n>=0&&n<=9999))return null;
+    // Hints and added time leave the board alone. Keep their charges even
+    // when the previous swap is undone, including under custom costs.
+    const hints=log.hints-s.hints,times=log.times-s.times;
+    const debit=s.cost+hints*(CONFIG.costs.hint||2)+times*CONFIG.costs.time;
+    if(s.gems-debit!==p.gems||s.spent+debit!==log.gemsSpent)return null;
+    let board='';
+    for(const tile of st.tiles){
+        if(!tile||typeof tile.char!=='string'||!/^[A-Z]$/.test(tile.char)
+            ||cleanMult(tile.mult)!==tile.mult||typeof tile.gem!=='boolean')return null;
+        board+=tile.char+(MULT_CODE[tile.mult]||'.')+(tile.gem?'*':'.');
+    }
+    const i=s.tileId*3;
+    if(s.before[i]!==s.from||s.before.slice(0,i)+s.to+s.before.slice(i+1)!==board)return null;
+    let prev=t.start,last=null,seenHints=0,seenTimes=0;
+    for(const step of t.steps){
+        if(step?.k==='hint'){seenHints++;continue}
+        if(step?.k==='time'){seenTimes++;continue}
+        if(!['swap','undo','shuffle','zoomies'].includes(step?.k)||!cleanBoardCode(step.b))return null;
+        if(last)prev=last.b;
+        last=step;seenHints=seenTimes=0;
+    }
+    // At the log cap the final slot is reused for the latest board, and
+    // further non-board steps are omitted. The receipt still has both sides.
+    const capped=t.steps.length===REPLAY_MAX_STEPS-1;
+    if(last?.k!=='swap'||last.id!==s.tileId||last.from!==s.from||last.to!==s.to||last.b!==board
+        ||seenHints>hints||seenTimes>times||(!capped&&(s.before!==prev||seenHints!==hints||seenTimes!==times)))return null;
+    return {token:s.token,gid:s.gid,by:s.by,round:s.round,opener:s.opener,player:s.player,owner:s.owner,score:s.score,
+        tileId:s.tileId,from:s.from,to:s.to,before:s.before,cost:s.cost,gems:s.gems,spent:s.spent,swaps:s.swaps,hints:s.hints,times:s.times};
+}
 function cleanReplayStep(s){
     if(!s||typeof s!=='object')return null;
     switch(s.k){
@@ -4315,7 +4388,7 @@ function guestOnData(m){
         case 'start':guestStart(m);break;
         case 'state':if(game)game.applyState(m.state,true);break;
         case 'timer':if(game){game.cocoTimerActive=m.on;game.timeLeft=m.t;game.updateTimerDisplay()}break;
-        case 'fx':if(game){if(m.toast)game.showToast(netSafeHtml(m.toast),true,cleanScoreEvent(m.event));if(m.overlay)game.showRoundOverlay(netSafeHtml(m.overlay.t),netSafeHtml(m.overlay.s),true);if(m.celebrate)game.showCelebration(netSafeHtml(m.celebrate),true,cleanScoreEvent(m.event));if(m.coco)game.showCocoOverlay(true);if(m.bubble&&game)game.aiLater(()=>cocoSpeak(m.bubble),cleanInt(m.bubbleDelay,20000)||3400,false);if(m.sfx&&Object.prototype.hasOwnProperty.call(SFX,m.sfx)&&typeof SFX[m.sfx]==='function')SFX[m.sfx]()}break;
+        case 'fx':if(game){if(m.toast)game.showToast(netSafeHtml(m.toast),true,cleanScoreEvent(m.event));if(m.overlay)game.showRoundOverlay(netSafeHtml(m.overlay.t),netSafeHtml(m.overlay.s),true);if(m.celebrate)game.showCelebration(netSafeHtml(m.celebrate),true,cleanScoreEvent(m.event));if(m.coco)game.showCocoOverlay(true);if(m.bubble&&game){window._lastPersonalityAt=Date.now();game.aiLater(()=>cocoSpeak(m.bubble),cleanInt(m.bubbleDelay,20000)||3400,false)}if(m.sfx&&Object.prototype.hasOwnProperty.call(SFX,m.sfx)&&typeof SFX[m.sfx]==='function')SFX[m.sfx]()}break;
         case 'gameover':{if(game){game.over=true;game.lastTurn=cleanTurnLog(m.lastTurn,true);game.turns=mergeTurns(game.turns,cleanTurns(m.turns),game.lastTurn)}const gp=cleanPlayers(m.players);recordGameStats(gp);renderGameOver(gp);break}   // v67.1: scrub before the recap innerHTML; v74: the sealed final turn
     }
 }
@@ -4340,9 +4413,30 @@ function guestStart(m){
 
 // ===================== v33: resume after refresh =====================
 function normalizeConfig(c){return sanitizeConfig(c)}   // v67.1: full type validation (was: only defaulted hint/zoomies — wire config reached innerHTML)
+// The one local save slot has one small, independently rotating guard. An old
+// copy of the slot (or another tab) can't spend a refund a second time.
+const UNDO_SLOT='spellcoco.undo.v1';
+function swapToken(){return randomCode(24,'abcdefghijklmnopqrstuvwxyz0123456789')}
 function saveGameState(){
     if(NET.mode==='join'||NET.async||!game||game.over)return;
-    lsSet('spellcoco.save',{config:CONFIG,state:game.serialize(),ts:Date.now(),online:NET.mode==='host',hostName:NET.myName});
+    if(game._undoStamp&&game._undoStamp!==lsGet(UNDO_SLOT,null)){
+        game.lastSwap=null;
+        document.getElementById('btn-undo-swap').classList.add('hidden');
+        if(!game._staleSave)game.note('Another tab changed the saved game. Reload to resume the latest turn.');
+        game._staleSave=true;
+        return;
+    }
+    const state=game.serialize();
+    if(state.undoV1)state.undoV1.token=swapToken();
+    const ok=lsSet('spellcoco.save',{config:CONFIG,state,ts:Date.now(),online:NET.mode==='host',hostName:NET.myName});
+    if(ok&&state.undoV1&&lsSet(UNDO_SLOT,state.undoV1.token)){
+        game._undoStamp=game.lastSwap.token=state.undoV1.token;
+    }else{
+        // Fail closed on recovery, but leave immediate Undo playable even in
+        // private browsing where storage can reject every write.
+        if(game._undoStamp||state.undoV1||lsGet(UNDO_SLOT,null))lsDel(UNDO_SLOT);
+        game._undoStamp=null;
+    }
 }
 function checkSavedGame(){
     const sv=lsGet('spellcoco.save',null);if(!sv||!sv.state||!sv.state.players)return;
@@ -4375,7 +4469,7 @@ function resumeSavedGame(){
     game.activate();
     game.showRoundOverlay(`Round ${game.round}`,`${game.currentPlayer.name}'s turn — welcome back!`);
 }
-function discardSavedGame(){lsDel('spellcoco.save');document.getElementById('resume-banner').classList.add('hidden')}
+function discardSavedGame(){lsDel('spellcoco.save');lsDel(UNDO_SLOT);document.getElementById('resume-banner').classList.add('hidden')}
 
 const LW_PRESETS = {
     original: {
@@ -4614,7 +4708,7 @@ const COCO_LINES={
     ]
 };
 function cocoLineFor(p){
-    const pool=(p&&p.isCoco)?COCO_LINES.coco:(COCO_LINES[p&&p.name]||COCO_LINES.generic);
+    const pool=(p&&p.isCoco)?COCO_LINES.coco:(Array.isArray(COCO_LINES[p&&p.name])?COCO_LINES[p&&p.name]:COCO_LINES.generic);
     return pool[Math.floor(Math.random()*pool.length)];
 }
 // ===================== v62: more of Coco's opinions =====================
@@ -4667,25 +4761,27 @@ const COCO_CHATTER=[
 ];
 // One reaction max per turn. Priority: 100+ > 90s > tease > chatter; the
 // last two respect a 25s bubble cooldown so Coco never becomes a gimmick.
+// Newly reachable quips never draw from the board/AI random stream.
+function personalityDraw(){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}
 function cocoReactionFor(p,r,g){
     if(r.score>=100)return cocoLineFor(p);
     if(r.score>=90){
-        const pool=(p&&p.isCoco)?COCO_NEAR.coco:(COCO_NEAR[p&&p.name]||COCO_NEAR.generic);
+        const pool=(p&&p.isCoco)?COCO_NEAR.coco:(Array.isArray(COCO_NEAR[p&&p.name])?COCO_NEAR[p&&p.name]:COCO_NEAR.generic);
         return pool[Math.floor(Math.random()*pool.length)];
     }
-    if(Date.now()-(window._lastBubbleAt||0)<25000)return null;
+    if(window._lastPersonalityAt!=null&&Date.now()-window._lastPersonalityAt<25000)return null;
     const w=r.word,n=p&&p.name;
     if(w&&n&&!p.isCoco){
-        const seeded=COCO_PET_SEEDS[n]&&COCO_PET_SEEDS[n].indexOf(w)>=0;
+        const seeded=Array.isArray(COCO_PET_SEEDS[n])&&COCO_PET_SEEDS[n].indexOf(w)>=0;
         const cnt=(STATS.wc&&STATS.wc[n]&&STATS.wc[n][w])||0;
-        if((seeded||cnt>=3)&&Math.random()<0.45){
-            const pool=COCO_TEASE[n]||COCO_TEASE.generic;
-            return pool[Math.floor(Math.random()*pool.length)].replace('{W}',w);
+        if((seeded||cnt>=3)&&personalityDraw()<0.45){
+            const pool=Array.isArray(COCO_TEASE[n])?COCO_TEASE[n]:COCO_TEASE.generic;
+            return pool[Math.floor(personalityDraw()*pool.length)].replace('{W}',w);
         }
     }
-    if(Math.random()<0.05&&(g._cocoChatter||0)<2){
+    if((g._cocoChatter||0)<2&&personalityDraw()<0.05){
         g._cocoChatter=(g._cocoChatter||0)+1;
-        return COCO_CHATTER[Math.floor(Math.random()*COCO_CHATTER.length)];
+        return COCO_CHATTER[Math.floor(personalityDraw()*COCO_CHATTER.length)];
     }
     return null;
 }
@@ -4710,7 +4806,7 @@ const COCO_MERGE_MS=900,COCO_MIN_SHOW=1700,COCO_BLINK=280;
 function cocoSay(html,standalone,eventId){
     const b=document.getElementById('coco-bubble'),lounge=document.getElementById('coco-lounge');
     if(!b||!lounge||!html)return;
-    window._lastBubbleAt=Date.now();   // v62: cooldown clock for teases/chatter
+    if(standalone)window._lastPersonalityAt=Date.now();
     const now=Date.now(),tail=COCO_SAY.q[COCO_SAY.q.length-1];
     // Keep event identity across bubbles; cached senders without ids retain
     // the arrival-time grouping used by older clients, independent of other speech.
@@ -4734,7 +4830,8 @@ function _cocoPump(){
     if(wait>0){_cocoSchedule(wait+250);return}
     if(COCO_SAY.showing){   // let the current bubble land, then blink-swap
         const upFor=Date.now()-COCO_SAY.openAt;
-        if(upFor<COCO_MIN_SHOW){_cocoSchedule(COCO_MIN_SHOW-upFor);return}
+        const minimum=COCO_MIN_SHOW*Comfort.speech();
+        if(upFor<minimum){_cocoSchedule(minimum-upFor);return}
         clearTimeout(COCO_SAY.hideTimer);
         _cocoHide(true);
         _cocoSchedule(COCO_BLINK);return;
@@ -4756,7 +4853,7 @@ function _cocoRender(bub){
     COCO_SAY.hideTimer=setTimeout(()=>{
         _cocoHide(COCO_SAY.q.length>0);
         if(COCO_SAY.q.length)_cocoSchedule(COCO_BLINK);
-    },3800+(bub.lines.length-1)*1200);
+    },(3800+(bub.lines.length-1)*1200)*Comfort.speech());
 }
 function _cocoHide(more){
     const b=document.getElementById('coco-bubble'),lounge=document.getElementById('coco-lounge');
@@ -4876,8 +4973,8 @@ function playPurr(){
     });
     });
 }
-function toggleMute(){soundEnabled=!soundEnabled;initAudio();document.getElementById('btn-mute').innerText=soundEnabled?'🔊':'🔇';document.getElementById('btn-mute').classList.toggle('active',soundEnabled)}
-function setVolume(v){soundVolume=v/100}
+function toggleMute(){Comfort.sound(!soundEnabled)}
+function setVolume(v){Comfort.volume(v)}
 
 // Dictionary
 const BUILT_IN_WORDS=["THE","AND","FOR","ARE","BUT","NOT","YOU","ALL","ANY","CAN","HAD","HAS","HIM","HER","ITS","ONE","TWO","SIX","TEN","NEW","WHO","MAY","NOW","OUT","SEE","USE","WAY","GET","OUR","MAN","MEN","SAY","SHE","TOO","WON","DID","EYE","EAR","LET","RUN","SET","PUT","RED","OLD","BIG","EAT","BOY","CAT","DOG","BED","CAR","BUS","KEY","SKY","TOP","JOY","FUN","ACE","ADD","AID","AIM","APE","ARC","ARK","AWE","ATE","OAT","OWL","OWN","ORE","ODD","GAME","PLAY","TIME","WORD","LIST","GRID","TILE","HELP","CODE","FILE","SAVE","OPEN","EXIT","QUIT","WIN","MAP","TEST","DATA","USER","PATH","LINK","TEXT","FONT","SIZE","TYPE","MODE","VIEW","EDIT","COPY","CUT","PASTE","ZIP","ZOO","FIND","TOOL","MENU","ICON","ITEM","NAME","DATE","RANK","RATE","ROLE","TEAM","SIDE","TURN","MOVE","STEP","RAW","ROW","STOP","WAIT","LOAD","READ","SENT","MAIL","POST","BLOG","CHAT","TALK","CALL","CARD","DEAL","HAND","FACE","AGE","AGO","HEAD","FOOT","BODY","ARM","LEG","NOSE","MOUTH","LIP","NAIL","HAIR","SKIN","BONE","RIB","HIP","MIND","SOUL","LOVE","HATE","FEAR","HOPE","WISH","NEED","WANT","LIKE","LIVE","LIFE","DEAD","DIE","WAR","BORN","GROW","YEAR","HOUR","DAY","WEEK","PAST","PLAN","GOAL","IDEA","WORK","JOB","PAY","REST","STAY","HOME","LAND","SEA","AIR","FIRE","WIND","RAIN","SNOW","COLD","HEAT","WARM","COOL","DARK","ICE","SUN","BLUE","PINK","GRAY","GOLD","WOOD","IRON","ROCK","SAND","DUST","DIRT","MUD","GRASS","TREE","LEAF","ROSE","TAN","LILY","BIRD","FISH","LION","BEAR","WOLF","FOX","DEER","COW","PIG","DUCK","HEN","ANT","BEE","SPELL","CAST","MAGIC","WITCH","WIZARD","POWER","LEVEL","SKILL","QUEST","LOOT","ORC","ELF","BOSS","RAID","GUILD","PARTY","SOLO","TANK","HEAL","MANA","ITEM","BAG","POT","PAN","GEAR","DROP","ROLL","LOSE","DRAW","SCORE","HIGH","LOW","BEST","GOOD","BAD","SAD","EVIL","HERO","KING","QUEEN","PRINCE","LORD","LADY","KNIGHT","SWORD","SHIELD","BOW","ARROW","AXE","PEN","INK","ART","CLUB","SPEAR","KNIFE","BLADE","EDGE","POINT","HIT","MISS","BLOCK","DODGE","STUN","SLOW","ROOT","CHARM","HEX","CURSE","POISON","BURN","SHOCK","FREEZE","BLAST","ICY","HOT","BOLT","WAVE","BEAM","RAY","AURA","BUFF","SONG","DANCE","BARD","MONK","DRUID","MAGE","ROGUE","GOD","WARRIOR","HUNTER","DEMON","ANGEL","GHOST","SPIRIT","DRAGON","GIANT","DWARF","GNOME","TROLL","GOBLIN","CHEST","DOOR","TRAP","LOCK","ROOM","FLOOR","WALL","ROOF","ROPE","TIE","KNOT","BRIDGE","GATE","FENCE","YARD","GARDEN","PARK","CITY","TOWN","VILLAGE","FARM","FIELD","FOREST","ZOO","PET","DESERT","SWAMP","CAVE","MINE","RUIN","TOMB","GRAVE","TEMPLE","CHURCH","SHRINE","KINGDOM","EMPIRE","NATION","STATE","LAW","TAX","AREA","ZONE","WORLD","PLANET","STAR","MOON","SPACE","GALAXY","COMET","ORBIT","MATH","LOGIC","FACT","TRUTH","LIE","MYTH","LEGEND","TALE","STORY","BOOK","PAGE","LETTER","NOTE","PAPER","SCROLL","TOME","MEMO","DIARY","LOG","RECORD","NEWS","WEB","VIDEO","IMAGE","PHOTO","AUDIO","SOUND","MUSIC","TUNE","TONE","PITCH","BEAT","SPEED","RATE","PACE","FAST","QUICK","SWIFT","RUSH","DASH","WALK","JOG","SPRINT","JUMP","LEAP","HOP","SKIP","CLIMB","SWIM","FLOAT","SINK","DIVE","FALL","SIT","DROP","SLIP","SLIDE","GLIDE","DRIFT","SPIN","TWIST","BEND","FLEX","BREAK","SNAP","CRACK","CRUSH","SMASH","BASH","STRIKE","PUNCH","KICK","BITE","CLAW","SLICE","CHOP","APPLE","ORANGE","BANANA","GRAPE","MELON","BERRY","LEMON","LIME","PEAR","PEACH","PLUM","KIWI","FIG","NUT","PIE","CAKE","BREAD","MEAT","BEEF","PORK","EGG","MILK","CHEESE","WATER","WINE","BEER","TEA","OIL","GAS","ATOM","CELL","VIRUS","GENE","ACID","BASE","SALT","SUGAR","FAT","LEAD","ZINC","TIN","RUBY","OPAL","JADE","ONYX","PEARL","LAVA","ASH","CLAY","SILK","WOOL","FUR","ROBE","CAPE","COAT","SHIRT","PANTS","SHOE","BOOT","HAT","HELM","VEST","BELT","RING","GEM","JEWEL","CROWN","ORB","WAND","STAFF","POTION","RUNE","SIGIL","WARD","GOLEM","WISP","SHADE","FROG","FERN","VINE","SHORE","BEACH","COVE","REEF","CREEK","RIVER","LAKE","POND","POOL","WELL","SPRING","STONE","CLIFF","HILL","EAGLE","HAWK","CROW","DOVE","SWAN","CRANE","ROBIN","STORK","HARE","MOUSE","SNAKE","TOAD","ACORN","EMBER","FLAME","FROST","STORM","CLOUD","MIST","HAZE","DAWN","DUSK","NIGHT","NOON","GLOW","GLEAM","COCO"];
@@ -4960,7 +5057,7 @@ function showWordRequest(w){
     if(typeof w!=='string'||! /^[A-Z]{2,15}$/.test(w))return;
     NET.pendingWordReq=w;
     document.getElementById('wordreq-text').innerHTML=
-        `<strong>${escHtml(oppName())}</strong> wants to add <strong class="definable" onclick="defineWord('${w}')">${w}</strong> to your shared dictionary.<br><span style="font-size:0.82rem;color:var(--ink-dim);">(tap the word to look it up first)</span>`;
+        `<strong>${escHtml(oppName())}</strong> wants to add <button type="button" aria-label="Define ${w}" class="definable" onclick="defineWord('${w}')">${w}</button> to your shared dictionary.<br><span style="font-size:0.82rem;color:var(--ink-dim);">(tap the word to look it up first)</span>`;
     document.getElementById('modal-wordreq').classList.remove('hidden');
 }
 function answerWordRequest(ok){
@@ -5097,7 +5194,7 @@ function checkDictWord(){
         const pts=calcBasePoints(w);
         const lwb=calcLongWordBonus(w.length);
         const bonus=lwb>0?` +${lwb} long`:'';
-        r.innerHTML=`<span class="dict-result-yes">✓ "${safe}" is valid — ~${pts} pts (base)${bonus}</span> <span class="definable" style="color:var(--blue-hi);font-size:0.85rem;" onclick="defineWord('${w}')">define</span>`;
+        r.innerHTML=`<span class="dict-result-yes">✓ "${safe}" is valid — ~${pts} pts (base)${bonus}</span> <button type="button" aria-label="Define ${w}" class="definable" style="color:var(--blue-hi);font-size:0.85rem;" onclick="defineWord('${w}')">define</button>`;
     } else {
         const pts=calcBasePoints(w);
         const wait=dictFileLoaded?'':' <span style="color:var(--ink-dim);font-size:0.85rem;">(full word list still loading — try again in a moment)</span>';   // v72: the ~700-word built-in list is all we know until then
@@ -5112,7 +5209,7 @@ class Tile{
     static ML={'DL':'×2L','TL':'×3L','2W':'×2W','3W':'×3W'};
     // v73: everything render() draws — an unchanged key means the button on screen can stay
     renderKey(isLast){return this.char+'|'+this.baseValue+'|'+(this.multiplier||'')+'|'+(this.hasGem?1:0)+'|'+(this.isSelected?(isLast?'L':'P'):'')}
-    render(isLast){const el=document.createElement('button');el.type='button';el.setAttribute('aria-pressed',String(this.isSelected));el.setAttribute('aria-label',`${this.char}, ${this.baseValue} points${this.multiplier?", "+Tile.ML[this.multiplier]:""}${this.hasGem?", treat":""}`);let cls='tile';if(this.isSelected)cls+=isLast?' selected':' path-tile';if(this.isNew)cls+=' new-tile';el.className=cls;el.dataset.id=this.id;let h=`<span>${this.char}</span><span class="tile-value">${this.baseValue}</span>`;if(this.multiplier)h+=`<span class="tile-multiplier mod-${this.multiplier}">${Tile.ML[this.multiplier]}</span>`;if(this.hasGem)h+=`<span class="tile-gem"></span>`;el.innerHTML=h;if(this.isNew)this.isNew=false;return el}
+    render(isLast){const el=document.createElement('button');el.type='button';el.setAttribute('aria-pressed',String(this.isSelected));let cls='tile';if(this.isSelected)cls+=isLast?' selected':' path-tile';if(this.isNew)cls+=' new-tile';el.className=cls;el.dataset.id=this.id;let h=`<span>${this.char}</span><span class="tile-value">${this.baseValue}</span><span class="sr-only"> ${this.baseValue===1?'point':'points'}</span>`;if(this.multiplier)h+=`<span class="tile-multiplier mod-${this.multiplier}">${Tile.ML[this.multiplier]}</span>`;if(this.hasGem)h+=`<span class="tile-gem"></span><span class="sr-only">, treat</span>`;h+=`<span class="sr-only">, row ${this.r+1}, column ${this.c+1}</span>`;el.innerHTML=h;if(this.isNew)this.isNew=false;return el}
 }
 
 // Game
@@ -5171,6 +5268,8 @@ class Game{
 
     serialize(){
         return {id:this.id||null,round:this.round,turnIndex:this.turnIndex,startIndex:this.startIndex,
+            ...(this._cocoChatter?{chatter:this._cocoChatter}:{}),
+            ...(this.lastSwap&&this.id&&!this.over&&!this._dead?{undoV1:{...this.lastSwap}}:{}),
             players:JSON.parse(JSON.stringify(this.players)),
             tiles:this.tiles.map(t=>({char:t.char,mult:t.multiplier,gem:t.hasGem})),
             cocoTimerActive:this.cocoTimerActive,timeLeft:this.timeLeft,cocoPendingFor:(this.cocoPendingFor==null?null:this.cocoPendingFor),
@@ -5181,6 +5280,7 @@ class Game{
             turns:JSON.parse(JSON.stringify(this.turns||[]))};   // v75: every finished turn (history replays)
     }
     static fromState(st){
+        const undo=readSwapWindow(st);
         st=sanitizeNetState(st);   // v67: relay/P2P states are opponent-controlled — clean before use
         if(!validPlayableState(st)){console.warn('SpellCoco: ignored a malformed game state');return null;}   // v67.2: validate BEFORE retiring the live game
         // Reconciliation replaces the object, but explicit dismissals belong to
@@ -5189,12 +5289,16 @@ class Game{
         const g=Object.create(Game.prototype);
         g.timerInterval=null;g.timeLeft=st.timeLeft||0;g.cocoTimerActive=!!st.cocoTimerActive;
         g.round=st.round;g.turnIndex=st.turnIndex;g.startIndex=(typeof st.startIndex==='number')?st.startIndex:0;g.selection=[];
-        g.pendingSwap=false;g.isDragging=false;g.lastSwap=null;g.over=!!st.over;   // v58: restore the over flag (v62: +undo window resets)
+        g.pendingSwap=false;g.isDragging=false;g.lastSwap=null;g.over=!!st.over;
         g.id=cleanGameId(st.id);   // v71: null for pre-v71 saves/rooms
-        g.players=st.players;
+        g.players=st.players;g._cocoChatter=st.chatter||0;
         g.tiles=st.tiles.map((td,i)=>{const t=new Tile(i,Math.floor(i/5),i%5,td.char);t.multiplier=td.mult;t.hasGem=td.gem;return t});
         (st.sel||[]).forEach(id=>{if(g.tiles[id]){g.tiles[id].isSelected=true;g.selection.push(id)}});
         g.lastTurn=st.lastTurn||null;g.turns=mergeTurns([],st.turns,g.lastTurn);g.adoptTurnLog(st,false);   // v74/v75
+        if(undo&&g.myTurn&&NET.mode!=='join'&&(NET.async||lsGet(UNDO_SLOT,null)===undo.token)){
+            g.lastSwap=undo;g._paidSwapCost=undo.cost;
+            if(!NET.async)g._undoStamp=undo.token;
+        }
         NET.quiet=true;g.updateUI();NET.quiet=false;
         g.setupTouchDrag();
         g.cocoPending=false;g.cocoPendingFor=(st.cocoPendingFor==null?null:st.cocoPendingFor);
@@ -5214,6 +5318,7 @@ class Game{
         }
     }
     applyState(st,liveTiles=false){
+        const undo=this.lastSwap&&st?.id===this.id&&st.undoV1?.token===this.lastSwap.token?readSwapWindow(st):null;
         st=sanitizeNetState(st);   // v67: same rule as fromState — never trust the wire
         if(!validPlayableState(st)){console.warn('SpellCoco: ignored a malformed state push');return;}   // v67.2: keep the current board rather than crash
         if(st.over||st.turnIndex!==this.turnIndex||st.round!==this.round){
@@ -5221,7 +5326,7 @@ class Game{
             clearTimeout(this._expireTimer);this._expireTimer=null;
         }
         if(st.over)this.over=true;   // v58: an ending can arrive by state push too
-        this.lastSwap=null;   // v62: an incoming board replaces ours — undo window closes
+        this.lastSwap=null;
         // v73: selections no longer ride full states, so a same-turn push (a Coco
         // Attack landing mid-word) must not wipe the word being spelled here.
         const board=ts=>ts.map(t=>t.char+(t.multiplier||t.mult||'')+((t.hasGem||t.gem)?'*':'')).join(),
@@ -5231,14 +5336,15 @@ class Game{
             this.round===st.round&&board(this.tiles)===board(st.tiles))this.playSelectionChange(st.sel);
         if(st.id){if(this.id!==st.id)cocoSayReset();this.id=st.id;}
         this.round=st.round;this.turnIndex=st.turnIndex;if(typeof st.startIndex==='number')this.startIndex=st.startIndex;
-        this.players=st.players;
+        this.players=st.players;this._cocoChatter=st.chatter;
         this.cocoTimerActive=st.cocoTimerActive;this.timeLeft=st.timeLeft;this.cocoPendingFor=(st.cocoPendingFor==null?null:st.cocoPendingFor);
         this.tiles=st.tiles.map((td,i)=>{const t=new Tile(i,Math.floor(i/5),i%5,td.char);t.multiplier=td.mult;t.hasGem=td.gem;return t});
         const keep=(NET.mode==='join'&&this.myTurn)||sameTurn;
         const sel=keep?this.selection:(st.sel||[]);
         this.selection=[];
         sel.forEach(id=>{if(this.tiles[id]){this.tiles[id].isSelected=true;this.selection.push(id)}});
-        this.lastTurn=st.lastTurn||null;this.turns=mergeTurns(this.turns,st.turns,this.lastTurn);this.adoptTurnLog(st,sameTurn);   // v74/v75
+        if(sameTurn&&undo&&this.myTurn&&!this.over)this.lastSwap=undo;
+        this.lastTurn=st.lastTurn||null;this.turns=mergeTurns(this.turns,st.turns,this.lastTurn);this.adoptTurnLog(st,sameTurn&&!this.lastSwap);   // v74/v75
         NET.quiet=true;this.updateUI();NET.quiet=false;
         this.activate();
     }
@@ -5440,7 +5546,7 @@ class Game{
         const listen=(type,fn)=>{grid.addEventListener(type,fn);this._gridListeners.push([type,fn])};
         listen('keydown',e=>this.handleGridKey(e));
         // Keyboard/assistive activation has detail 0; pointer input stays single-fired.
-        listen('click',e=>{if(this._dead||this.over||e.detail!==0||Date.now()-(this._kbAt||0)<400)return;const t=e.target.closest('.tile');if(t)this.handleTileClick(Number(t.dataset.id))});
+        listen('click',e=>{if(this._dead||this.over||e.detail!==0||e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents||Date.now()-(this._kbAt||0)<400)return;const t=e.target.closest('.tile');if(t)this.handleTileClick(Number(t.dataset.id))});
         const gt=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;const t=el.closest('.tile');return t?parseInt(t.dataset.id):null};
         // v62: swap-target taps are handled RIGHT HERE in pointerdown. The old
         // path early-returned and waited for a `click`, which iOS Safari doesn't
@@ -5548,7 +5654,7 @@ class Game{
         // v62: track how often each player leans on a word (fuels Coco's
         // pet-word teasing). Device-local, 4+ letters only, pruned at 400.
         if(r.word.length>=4&&p&&!p.isCoco){
-            STATS.wc=STATS.wc||{};const wm=STATS.wc[p.name]=STATS.wc[p.name]||{};
+            STATS.wc=STATS.wc||{};const wm=STATS.wc[p.name]=Object.hasOwn(STATS.wc,p.name)?STATS.wc[p.name]:{};
             wm[r.word]=(wm[r.word]||0)+1;
             const ks=Object.keys(wm);if(ks.length>400)for(const k of ks)if(wm[k]<2)delete wm[k];
             lsSet('spellcoco.stats',STATS);
@@ -5562,6 +5668,7 @@ class Game{
             const reactDelay=fxEta();   // v63: after the FX queue drains (word / best / swap-ceiling toasts)
             const line=cocoReactionFor(p,r,this);
             if(line){
+                window._lastPersonalityAt=Date.now();   // reserve the slot even while overlays hold the bubble
                 this.aiLater(()=>cocoSpeak(line),reactDelay,false);
                 NET.send({type:'fx',bubble:line,bubbleDelay:reactDelay});   // v51 fx channel
             }
@@ -5652,6 +5759,7 @@ class Game{
     }
 
     endGame(){
+        this.lastSwap=null;
         if(this.timerInterval)clearInterval(this.timerInterval);
         this.timerInterval=null;
         clearTimeout(this._expireTimer);this._expireTimer=null;
@@ -5662,6 +5770,7 @@ class Game{
         // closing state pushed to the server stays seat-accurate.
         const ranked=[...this.players].sort((a,b)=>b.score-a.score);
         lsDel('spellcoco.save');
+        if(!NET.async)lsDel(UNDO_SLOT);
         if(!NET.async)recordStatsOnce(ranked,this.id);
         if(NET.async){
             const ending=NET.sendMove(this.serialize());   // closing push (over:true) — v64: tracked until acked
@@ -5697,7 +5806,7 @@ class Game{
                     Words: <strong>${p.wordsPlayed.length}</strong> ·
                     Treats earned: <strong>${p.totalGems}</strong> ·
                     Treat bonus: <strong>+${p.gemBonus}</strong>
-                    ${best?` · Best: <strong class="definable" onclick="defineWord('${best.word}')">${best.word}</strong> (${best.score})`:''}
+                    ${best?` · Best: <button type="button" aria-label="Define ${best.word}" class="definable" onclick="defineWord('${best.word}')">${best.word}</button> (${best.score})`:''}
                     ${eff!==null?` · Played-word efficiency: <strong>${eff}%</strong> of best possible`:''}
                 </div>`;
 
@@ -5713,11 +5822,11 @@ class Game{
                     const isBest=best&&w===best;
                     const multLabel=w.wordMult>1?` ×${w.wordMult}W`:'';
                     const longLabel=w.longBonus>0?` +${w.longBonus} long`:'';
-                    const bestLabel=w.best?(w.best.score>w.score?` · <span class="best-word-meta">board best: <span class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</span> (${w.best.score})</span>`:` · <span class="best-word-meta">🏆 best possible</span>`):'';
-                    const swapLabel=w.swapBest?` · <span class="best-word-meta">🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <span class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</span> (${w.swapBest.score})</span>`:'';
+                    const bestLabel=w.best?(w.best.score>w.score?` · <span class="best-word-meta">board best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})</span>`:` · <span class="best-word-meta">🏆 best possible</span>`):'';
+                    const swapLabel=w.swapBest?` · <span class="best-word-meta">🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})</span>`:'';
                     html+=`<div class="recap-word-row">
                         <div class="recap-word-main">
-                            <span class="recap-word-name definable${isBest?' best':''}" onclick="defineWord('${w.word}')">${isBest?'⭐ ':''}${w.word}</span>
+                            <button type="button" aria-label="Define ${w.word}" class="recap-word-name definable${isBest?' best':''}" onclick="defineWord('${w.word}')">${isBest?'⭐ ':''}${w.word}</button>
                             <span class="recap-word-score">+${w.score}</span>
                         </div>
                         <div class="recap-word-meta">${w.gemCount}${TICON}${multLabel}${longLabel}${bestLabel}${swapLabel}</div>
@@ -5794,19 +5903,26 @@ class Game{
     }
     applyUndoSwap(msg){
         const s=this.lastSwap;
-        if(!s)return false;
+        if(!s||this._dead||this.over||!this.myTurn||NET.mode==='join'||this.pendingSwap
+            ||s.by!==this.turnIndex||s.round!==this.round||s.gid!==this.id)return false;
         const t=this.tiles[s.tileId];
-        if(!t||t.char!==s.to){this.lastSwap=null;return false}
+        // Recovered receipts must match the saved match's configured price.
+        // Once accepted, v77 still refunds the actual debit even if settings change.
+        if(!t||t.char!==s.to||(this.id&&!readSwapWindow(this.serialize(),this._paidSwapCost))
+            ||(this._undoStamp&&this._undoStamp!==lsGet(UNDO_SLOT,null))){
+            this.lastSwap=null;document.getElementById('btn-undo-swap').classList.add('hidden');return false;
+        }
+        this.lastSwap=null;
         if(this.selection.length)this.clearSelection();
-        t.char=s.from;t.baseValue=s.fromVal;
+        t.char=s.from;t.baseValue=LETTERS[s.from].val;
         this.logStep({k:'undo',id:s.tileId,from:s.to,to:s.from,b:boardCode(this.tiles)});   // v74
-        const p=this.players[s.by],paid=Number.isInteger(s.cost)?s.cost:CONFIG.costs.swap;
+        const p=this.players[s.by],paid=s.cost;
         if(p){
             p.gems+=paid;   // v77: undo is FREE — exactly what the swap cost comes back (it never pushed past the cap)
             const log=p.abilityLog[this.round];
             if(log){log.swaps=Math.max(0,(log.swaps||0)-1);log.gemsSpent=Math.max(0,(log.gemsSpent||0)-paid)}
         }
-        this.lastSwap=null;this._durableSwap=true;
+        this._durableSwap=true;
         this.showToast(msg||`↩ Swap undone — ${s.to} back to ${s.from}, ${paid}${TICON} back`);
         SFX.swap();this.updateUI();
         return true;
@@ -5846,9 +5962,17 @@ class Game{
         if(Date.now()-(this._swapModalAt||0)<350)return;   // v62: ghost-tap guard — the touch that OPENED the picker can't also pick
         if(NET.mode==='join'){document.getElementById('modal-swap').classList.add('hidden');this.pendingSwap=false;NET.send({type:'act',kind:'swap',tileId:this.swapTargetId,ch:ch});return}
         const p=this.currentPlayer;if(p.gems<CONFIG.costs.swap){this.note('Not enough treats!');SFX.invalid();this.pendingSwap=false;document.getElementById('modal-swap').classList.add('hidden');this.updateUI();return}p.gems-=CONFIG.costs.swap;this.logAbility(p,'swap',CONFIG.costs.swap);const t=this.tiles[this.swapTargetId];
-        // v62: remember the swap so it can be UNDONE (consent-based) this turn
+        // Only the most recent paid swap can be undone. Use an independent
+        // nonce so recovery never advances the gameplay random sequence.
         this._durableSwap=true;
-        this.lastSwap={tileId:this.swapTargetId,from:t.char,fromVal:t.baseValue,to:ch,by:this.turnIndex,round:this.round,cost:CONFIG.costs.swap};
+        // Assign an identity to an id-less legacy local game only when it
+        // receives its first modern Swap. Never infer one for a room.
+        if(!this.id&&NET.mode==='local'&&!NET.async)this.id=swapToken();
+        const log=p.abilityLog[this.round],cost=CONFIG.costs.swap;
+        this._paidSwapCost=cost;
+        this.lastSwap={token:swapToken(),gid:this.id,by:this.turnIndex,round:this.round,opener:this.startIndex,player:p.id,owner:p.name,score:p.score,
+            tileId:this.swapTargetId,from:t.char,to:ch,before:boardCode(this.tiles),cost,gems:p.gems+cost,
+            spent:log.gemsSpent-cost,swaps:log.swaps,hints:log.hints,times:log.times};
         t.char=ch;t.baseValue=LETTERS[ch].val;this.logStep({k:'swap',id:this.swapTargetId,from:this.lastSwap.from,to:ch,b:boardCode(this.tiles)});document.getElementById('modal-swap').classList.add('hidden');this.pendingSwap=false;this.showToast(`Swapped to ${ch}!`);SFX.swap();this.updateUI();this.focusTile(this.swapTargetId)}
 
     cocoAttack(){
@@ -5890,6 +6014,7 @@ class Game{
         this.timerInterval=null;
         const tick=()=>{
             this.timeLeft=Math.max(0,this.timeLeft-1);this.updateTimerDisplay();
+            if(this.timeLeft===0)this.lastSwap=null;
             if(NET.async){if(this.turnIndex===NET.myIndex)NET.sendMove(this.serialize());}   // v68: sequenced like every other push
             else if(NET.mode==='host')NET.send({type:'timer',on:true,t:this.timeLeft});
             if(!NET.async)saveGameState();
@@ -5971,12 +6096,12 @@ class Game{
                     if(w.wordMult>1)extras.push(multLabel[w.wordMult===2?'2W':'3W']);
                     if(w.longBonus>0)extras.push(`+${w.longBonus} long`);
                     if(w.gemCount>0)extras.push(`${w.gemCount}${TICON}`);
-                    if(w.best)extras.push(w.best.score>w.score?(this.over?`⭐ best: <span class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</span> (${w.best.score})`:`⭐ best possible: ${w.best.score} pts`):'🏆 best possible');
+                    if(w.best)extras.push(w.best.score>w.score?(this.over?`⭐ best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})`:`⭐ best possible: ${w.best.score} pts`):'🏆 best possible');
                     // v48: swap ceiling — word + letters only post-game (no-spoiler rule)
-                    if(w.swapBest)extras.push(this.over?`🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <span class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</span> (${w.swapBest.score})`:`🔄 with a swap: ${w.swapBest.score} pts`);
+                    if(w.swapBest)extras.push(this.over?`🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})`:`🔄 with a swap: ${w.swapBest.score} pts`);
                     html+=`<div class="history-word-row">
                         <div>
-                            <div class="history-word definable" onclick="defineWord('${w.word}')">${w.word}</div>
+                            <button type="button" aria-label="Define ${w.word}" class="history-word definable" onclick="defineWord('${w.word}')">${w.word}</button>
                             ${extras.length?`<div class="history-meta">${extras.join(' · ')}</div>`:''}
                         </div>
                         <span class="history-score">+${w.score}</span>
@@ -6037,6 +6162,7 @@ class Game{
         order.forEach((i,slot)=>{
             const p=this.players[i];
             const d=document.createElement('div');
+            d.dataset.seat=i;
             d.className=`player-card${i===this.turnIndex?' active':''}`;
             const mood=p.isCoco&&p.mood&&COCO_MOODS[p.mood]?COCO_MOODS[p.mood]:null;
             // v65: no P1/P2 chip (left card IS first player), no "▸ history"
@@ -6048,9 +6174,8 @@ class Game{
                 const[st,lab]=netDotState(i===NET.myIndex);
                 dot=`<span class="pdot ${st}" data-pi="${i}" role="img" title="${lab}" aria-label="${p.name} — ${lab}"></span>`;
             }
-            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><div class="player-score">${p.score}</div><div class="player-gems">${TICON} ${p.gems} / ${CONFIG.maxGems}</div>${p.lastWord?`<div class="player-lastword">${p.lastWord}</div>`:''}`;
+            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><span class="turn-tag">${i===this.turnIndex?'▸ Turn':''}</span><div class="player-score">${p.score}<span class="sr-only"> points</span></div><div class="player-gems">${TICON} ${p.gems} / ${CONFIG.maxGems}<span class="sr-only"> treats</span></div><div class="player-lastword">${p.lastWord||''}</div><span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
             d.setAttribute('role','button');d.tabIndex=0;
-            d.setAttribute('aria-label',`${p.name}, ${p.score} points, plays ${slot===0?'first':'second'} — view word history`);
             d.onclick=()=>this.showPlayerHistory(i);
             d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.showPlayerHistory(i)}};
             pList.appendChild(d);
@@ -6069,12 +6194,13 @@ class Game{
             let el=old;
             if(!old||tile.isNew||old._rk!==k){el=tile.render(last);el._rk=k;if(old)grid.replaceChild(el,old);else grid.appendChild(el)}
             el.tabIndex=tile.id===(this._gridFocus||0)?0:-1;
+            if(tile.isSelected)el.dataset.path=this.selection.indexOf(i)+1;else delete el.dataset.path;
         });
         if(Number.isInteger(focused))this.focusTile(focused);
         const calc=this.calculateCurrentScore();
         const wd=document.getElementById('word-display'),sp=document.getElementById('score-preview');
         if(calc.word){
-            wd.innerText=calc.word;wd.className=calc.isValid?'valid':'invalid';
+            wd.innerText=calc.word;wd.className=calc.isValid?'valid':'';
             srAnnounceTurn(this);
             if(!this.myTurn){
                 // v101: someone else's word in progress (Coco padding across the board
@@ -6088,15 +6214,19 @@ class Game{
                 sp.innerHTML=`${calc.score} points`+(calc.gemCount>0?` + ${calc.gemCount}${TICON}`:'')+(calc.longBonus>0?` (incl. +${calc.longBonus} long word)`:'');
                 sp.style.color='var(--coco-eyes-hi)';
             } else {
-                sp.innerHTML=`Not in dictionary — would be ${calc.score} pts <button class="add-word-btn" onclick="addWordFromGame()">＋ add word</button>`;
-                sp.style.color='var(--red)';
+                sp.innerHTML=calc.word.length===1?'':`${calc.score} pts if accepted`+
+                    (calc.word.length<=15?' <button class="add-word-btn" onclick="addWordFromGame()">＋ add word</button>':'');
+                sp.style.color='var(--ink-soft)';
             }
         }else{wd.innerText=this.pendingSwap?'Tap a tile to swap':(solo&&!this.myTurn?'🐾 Coco is hunting for a word…':'Tap letters to spell');wd.className='empty';sp.innerText='';srAnnounceTurn(this)}
+        if(calc.word.length>9)wd.classList.add(calc.word.length>15?'very-long':'long');
+        if(calc.word.length>15)wd.scrollLeft=wd.scrollWidth;
         const myTurn=this.myTurn;
         const submit=document.getElementById('btn-submit');
         const canCheck=cloudAssistOn()&&/^[A-Z]{2,15}$/.test(calc.word);
         submit.disabled=this.over||!myTurn||!!this.cloudPending||(!calc.isValid&&!canCheck);
         submit.innerText=this.cloudPending?'Checking…':'Submit';
+        submit.setAttribute('aria-label',!myTurn||!calc.word?'Submit':`Submit ${calc.word}${calc.isValid?', '+calc.score+' points, '+calc.gemCount+' treats':''}`);
         document.getElementById('btn-clear').disabled=this.selection.length===0||!myTurn;
         const p=this.currentPlayer;
         document.getElementById('btn-shuffle').disabled=!myTurn||this.pendingSwap||p.gems<CONFIG.costs.shuffle;
@@ -6186,7 +6316,7 @@ class Game{
         const area=document.getElementById('word-area');
         if(!area){this.showToast(m);return}
         const old=area.querySelector('.inline-note');if(old)old.remove();
-        const d=document.createElement('div');d.className='inline-note';d.innerHTML=m;
+        const d=document.createElement('div');d.className='inline-note';d.setAttribute('role','status');d.innerHTML=m;
         area.appendChild(d);setTimeout(()=>d.remove(),2100);
     }
     // v63: the score float defers past an active overlay fade too (it used to
@@ -6361,7 +6491,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v102';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v103';   // single source of truth for the on-screen build label — bump every release
 
 // v60: 🔤 Letter Values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
@@ -6415,10 +6545,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     // A guest's Start arrives over the network. Unlock audio on their lobby gesture.
     const soundToggle=document.getElementById('sound-toggle');
     soundEnabled=soundToggle.checked;
-    soundToggle.addEventListener('change',()=>{
-        soundEnabled=soundToggle.checked;
-        if(soundEnabled)initAudio();else updateAudioPrompt();
-    });
+    Comfort.init();
+    setupDialogs();
+    soundToggle.addEventListener('change',()=>Comfort.sound(soundToggle.checked));
     renderSeatPickers();
     renderOnlineSide();
     renderStatsBox();
@@ -6454,10 +6583,10 @@ function renderCustomTiers() {
         row.innerHTML = `
             <span class="lw-tier-label">${t.len}+ letters</span>
             <span style="font-size:0.85rem;color:var(--ink-dim);">→ +</span>
-            <input type="number" class="lw-tier-num" value="${t.bonus}" min="1" max="100"
+            <input type="number" class="lw-tier-num" aria-label="Bonus for ${t.len} letters" value="${t.bonus}" min="1" max="100"
                 onchange="updateCustomTier(${i},'bonus',this.value)">
             <span style="font-size:0.85rem;color:var(--ink-dim);">pts</span>
-            ${customTiers.length > 1 ? `<button class="lw-tier-remove" onclick="removeCustomTier(${i})">✕</button>` : ''}
+            ${customTiers.length > 1 ? `<button class="lw-tier-remove" aria-label="Remove ${t.len} letter bonus" onclick="removeCustomTier(${i})">✕</button>` : ''}
         `;
         list.appendChild(row);
     });
@@ -6685,14 +6814,15 @@ function replayRender(){
         t.isSelected=sel.includes(i);
         t.isNew=f.fresh===true||(Array.isArray(f.fresh)&&f.fresh.includes(i));
         const el=t.render(i===last);el.tabIndex=-1;
+        if(t.isSelected)el.dataset.path=sel.indexOf(i)+1;
         if(f.mark&&f.mark.includes(i))el.classList.add('replay-mark');
         grid.appendChild(el);
     }
     const cap=document.getElementById('replay-caption');
-    cap.textContent=f.cap;cap.setAttribute('aria-busy',f.sub?'true':'false');   // spelled-out letters aren't announced one by one
+    cap.textContent=f.cap;cap.setAttribute('aria-busy',f.sub&&REPLAY.playing?'true':'false');   // spelled-out letters aren't announced one by one
     const n=REPLAY.frames.length,end=REPLAY.i>=n-1;
     const majors=REPLAY.frames.filter(x=>!x.sub).length,at=REPLAY.frames.slice(0,REPLAY.i).filter(x=>!x.sub).length+1;
-    document.getElementById('replay-progress').textContent=`Step ${at} of ${majors}`;
+    document.getElementById('replay-progress').textContent=Comfort.reduced()?`Step ${REPLAY.i+1} of ${n}`:`Step ${at} of ${majors}`;
     document.getElementById('replay-prev').disabled=REPLAY.i===0;
     document.getElementById('replay-next').disabled=end;
     document.getElementById('replay-play').textContent=REPLAY.playing?'❚❚ Pause':(end?'↻ Watch again':'▶ Play');
@@ -6720,7 +6850,7 @@ function openReplay(turn){
     const lt=turn||(game&&game.lastTurn);if(!lt||!game)return;
     if(game.replayBlocked()){game.note('⏱ Replays wait until your Coco Attack clock stops');return}   // a button drawn before the attack landed
     const who=game.players[lt.by];
-    REPLAY.frames=replayFrames(lt,game.players);REPLAY.i=0;REPLAY.playing=REPLAY.frames.length>1;
+    REPLAY.frames=replayFrames(lt,game.players);REPLAY.i=0;REPLAY.playing=!Comfort.reduced()&&REPLAY.frames.length>1;
     REPLAY.from=document.activeElement;
     if(replayKey(lt)===replayKey(game.lastTurn)){game._replaySeen=replayKey(lt);game.updateReplayButton()}
     document.getElementById('replay-heading').textContent=`Replay — ${who?who.name:'Player'}'s turn`;
@@ -6737,7 +6867,7 @@ function replayToggle(){
 function replayStep(d){
     REPLAY.playing=false;
     let i=REPLAY.i+d;
-    while(i>0&&i<REPLAY.frames.length-1&&REPLAY.frames[i].sub)i+=d;
+    while(!Comfort.reduced()&&i>0&&i<REPLAY.frames.length-1&&REPLAY.frames[i].sub)i+=d;
     REPLAY.i=Math.max(0,Math.min(REPLAY.frames.length-1,i));
     replayRender();replaySchedule();
     const a=document.activeElement;if(a&&a.disabled)document.getElementById('replay-play').focus();   // ◀/▶ just disabled itself
@@ -6761,14 +6891,14 @@ function handleReplayKey(e){
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
 function handleSwapKey(e){
-    if(e.key==='Escape'){e.preventDefault();closeSwapModal();return}
+    if(e.key==='Escape'){e.preventDefault();closeSwapModal(true);return}
     if(e.key!=='Tab')return;
     const buttons=[...document.getElementById('modal-swap').querySelectorAll('button')];
     const first=buttons[0],last=buttons[buttons.length-1];
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
-function closeSwapModal(){if(game&&Date.now()-(game._swapModalAt||0)<350)return;document.getElementById('modal-swap').classList.add('hidden');if(game){game.pendingSwap=false;game.updateUI();game.focusTile(game.swapTargetId)}}
+function closeSwapModal(keyboard=false){if(!keyboard&&game&&Date.now()-(game._swapModalAt||0)<350)return;document.getElementById('modal-swap').classList.add('hidden');if(game){game.pendingSwap=false;game.updateUI();game.focusTile(game.swapTargetId)}}
 function closeShuffleConfirm(){document.getElementById('modal-shuffle-confirm').classList.add('hidden')}
 function confirmShuffle(){document.getElementById('modal-shuffle-confirm').classList.add('hidden');if(game&&NET.mode==='join'){NET.send({type:'act',kind:'shuffle'});return}if(game){if(!game.myTurn||game.over)return;const p=game.currentPlayer;if(p.gems<CONFIG.costs.shuffle){game.showToast('Not enough treats!');SFX.invalid();return}p.gems-=CONFIG.costs.shuffle;game.logAbility(p,'shuffle',CONFIG.costs.shuffle);game.clearSelection();game.shuffleBoard();game.showToast('Board shuffled!');SFX.shuffle();game.updateUI()}}
 function closeZoomiesConfirm(){document.getElementById('modal-zoomies-confirm').classList.add('hidden')}

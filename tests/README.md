@@ -52,3 +52,15 @@ deliberately excluded from the regression-test glob. The tested revision is
 `106203a463eefc8254c631fc240614c452896b91`. Keyboard access was audited separately
 in the browser. `SPELLCOCO_TEST_ROOT` can also point the regression suite at
 another source checkout for comparisons.
+
+## Local review builds
+
+Run `node tools/parity.mjs` for the controlled gameplay comparison with v102.
+An optional list of local Git refs tests each snapshot in sequence.
+
+Follow [the loopback preview instructions](../tools/preview/README.md) first.
+The browser scripts use Playwright and a fresh context for every player.
+Install Playwright and @axe-core/playwright into a separate test directory
+and set NODE_PATH to its node_modules folder. With the preview running, use
+`PORT=4173 AXE=1 node tools/browser/play.cjs`. Set SHOTS to a directory for
+screenshots and CHROME=1 to compare installed Chrome to bundled Chromium.

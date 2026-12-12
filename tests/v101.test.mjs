@@ -44,7 +44,7 @@ test('your own invalid word still offers add word, and it works', () => {
   c.load(state(), 'NET.mode="local";CONFIG.solo=null;buildTrie(["EEE"])');
   select(c, [0, 1]);
   const p = preview(c);
-  assert.equal(p.word, 'invalid'); assert.match(p.html, /Not in dictionary[^]*add-word-btn/);
+  assert.equal(p.word, ''); assert.doesNotMatch(p.html, /Not in dictionary/); assert.match(p.html, /add-word-btn/);
   c.run('addWordFromGame()');
   assert.equal(c.run('localCustomWords.includes("EE")'), true);
 });

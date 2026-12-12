@@ -230,11 +230,15 @@ test('queued merges retain event identity even when their original event window 
   assert.equal(c.run('COCO_SAY.q.length'),0);c.fireDelay(280);assert.equal(c.run('COCO_SAY.showing'),false);
 });
 
-test('v102 build label, page engine and service-worker engine agree',()=>{
-  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-  assert.match(html,/const APP_VERSION='v102'/);assert.match(html,/<script src="engine.js\?v=v102">/);assert.match(sw,/'engine.js\?v=v102'/);
-  const changelog=readFileSync(new URL('../CHANGELOG.md',import.meta.url),'utf8');
-  assert.equal(changelog.match(/SPELLCOCO v\d+/)[0],'SPELLCOCO v102');
+test('release label, local shell assets, cache and newest changelog entry agree',()=>{
+  const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  const html=read('index.html'),sw=read('sw.js'),version=html.match(/const APP_VERSION='(v\d+)'/)[1];
+  assert.equal(read('CHANGELOG.md').match(/^SPELLCOCO (v\d+)/m)[1],version);
+  assert.ok(sw.includes(`'spellcoco-${version}'`));
+  assert.ok(html.includes(`src="engine.js?v=${version}"`));
+  for(const [,name,v] of html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))\?v=([^"]+)"/g)){
+    assert.equal(v,version,name);assert.ok(read(name));assert.ok(sw.includes(`'${name}?v=${v}'`),name);
+  }
 });
 
 test('a rejected rematch adopts the winning match even when a local action is pending',()=>{
