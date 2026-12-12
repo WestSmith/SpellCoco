@@ -48,11 +48,11 @@
     border:3px solid transparent;border-radius:22px;
     background:linear-gradient(155deg,#211339,#171232) padding-box,var(--flag-gradient) border-box;
 }
-#challenge-grid {container-type:inline-size;gap:clamp(5px,1vmin,8px);user-select:none}
+#challenge-grid {--gutter:clamp(5px,1vmin,8px);user-select:none}
 #challenge-grid:not(.show-steps),#challenge-grid:not(.show-steps) .tile {touch-action:pinch-zoom}
 #challenge-grid .tile {font-size:clamp(18px,10.5cqw,45px)}
-#challenge-grid .tile-value {font-size:clamp(12px,5cqw,20px);padding:0 3px}
-#challenge-grid .tile-multiplier {font-size:clamp(10px,3.65cqw,15px);padding:2px 3px}
+#challenge-grid .tile-value {font-size:clamp(12px,5cqw,20px)}
+#challenge-grid .tile-multiplier {font-size:clamp(10px,3.65cqw,15px)}
 #challenge-grid .tile-gem {width:clamp(13px,5.5cqw,21px);height:clamp(12px,5cqw,20px);top:2px;right:2px}
 #challenge-grid .tile[data-path]::after {font-size:clamp(11px,3.6cqw,14px)}
 #challenge-grid .tile:focus-visible {outline:3px solid var(--coco-eyes-hi);outline-offset:1px;z-index:2}

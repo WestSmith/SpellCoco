@@ -124,7 +124,10 @@ function assertBubbleLayout(html){
   assert.match(html,/\.coco-bubble::after\{\s*content:'';position:absolute;top:-31px;width:26px;height:33px;[^}]*data:image\/svg\+xml/);
   assert.match(css,/width:fit-content;min-width:192px;max-width:min\(34ch,calc\(100% - 16px\)\)/);
   assert.match(html,/\.coco-bubble.from-right\{left:auto;right:8px\}/);
-  const mobile=html.match(/@media\(max-width:839px\)\{\s*\/\* Grow upward[^]*?\n        \}/)?.[0];
+  // There is a fractional interval between 839px and 840px at browser zoom.
+  assert.match(html,/@media not all and \(min-width:840px\)\{\s*\.side-panel\{display:contents\}/);
+  assert.match(html,/const _dictMQ=window.matchMedia\('\(min-width:840px\)'\)/);
+  const mobile=html.match(/@media not all and \(min-width:840px\)\{\s*\/\* Grow upward[^]*?\n        \}/)?.[0];
   assert.ok(mobile,'single-column speech override uses the layout breakpoint');
   assert.match(mobile,/\.coco-bubble\{top:auto;bottom:0;max-width:min\(40ch,calc\(100% - 16px\)\)\}/);
   assert.match(mobile,/\.coco-bubble::after\{top:calc\(100% - 2px\);height:27px\}/);

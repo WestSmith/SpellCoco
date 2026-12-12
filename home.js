@@ -8,6 +8,9 @@ const Home = (() => {
         if(!document.querySelector('#welcome')) return;
         ready=true;
         el('pet-home').innerHTML=COCO_LOUNGE;
+        // The platform paw emoji can be almost black on the night sky.
+        // Use the two familiar ginger prints from the game.
+        el('tribute-paws').innerHTML=COCO_PAW.repeat(2);
         el('pet-home').onclick=()=>{
             const cat=el('pet-home');
             if(cat.classList.contains('purring'))return;

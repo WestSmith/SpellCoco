@@ -17,20 +17,59 @@ button.definable:hover {color:var(--gold-hi);text-decoration:underline}
 .preferences input[type=range] {max-width:58%;accent-color:var(--pink-hi);height:32px}
 .preferences button {margin-top:6px;width:100%;max-width:none;min-height:44px}
 .prefs-hint {margin:6px auto 14px}
-.player-card,.player-card:hover {opacity:1;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;min-width:0}
-.player-name,.player-lastword {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.player-lastword {grid-column:1/-1;min-height:1.1em;margin:0;font-size:.88rem}
-.turn-tag {font-weight:700;color:var(--coco-cream);font-size:.82rem;letter-spacing:.01em;text-align:right}
-.player-gems {margin:0;white-space:nowrap;padding:2px 7px;text-align:center}
+/* Keep the original rem-based names, scores and treat balances. The
+   balances can move below a four-digit score instead of getting smaller. */
+.player-bar {container:scores / inline-size}
+.player-card,.player-card:hover {
+    opacity:1;display:grid;align-items:center;align-content:start;grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 5px;min-width:0;padding-inline:min(2.1cqw,12px)
+}
+.player-name,.player-lastword {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0}
+.turn-tag {font-weight:700;color:var(--coco-cream);font-size:.85rem;letter-spacing:0;text-align:right}
+.player-totals {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 3px}
 .player-score {font-variant-numeric:tabular-nums}
-#word-area {height:4.55rem;min-height:4.55rem;justify-content:space-around;container-type:inline-size}
-#word-display {line-height:1.15;max-width:100%;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;letter-spacing:.09em;min-height:0;flex-shrink:0}
-#word-display.long {font-size:clamp(1rem,5.9cqw,1.8rem);letter-spacing:.03em}
-#word-display.very-long {font-size:clamp(1rem,3.7cqw,1.3rem);letter-spacing:0}
-#word-display.empty {white-space:normal}
-#score-preview {margin:0;line-height:1.15;font-size:clamp(.94rem,4.6cqw,1.04rem)}
+.player-gems {margin:0;white-space:nowrap;padding:2px 5px;text-align:center;letter-spacing:0;word-spacing:-.08em}
+.player-lastword {grid-column:1/-1;min-height:1.2em;line-height:1.2;margin:0;font-size:.88rem}
+@container scores (max-width:21.5rem){
+    .player-card {padding-inline:6px}
+    .player-gems {padding-inline:3px}
+}
+@media (min-width:620px) {
+    @container scores (max-width:23.8rem){
+        .player-totals {flex-direction:column;align-items:flex-start}
+    }
+}
+@container scores (max-width:18.4rem){
+    .player-totals {flex-direction:column;align-items:flex-start}
+}
+@container scores (max-width:16rem){
+    .player-card {grid-template-columns:minmax(0,1fr)}
+    .turn-tag {text-align:left;min-height:1.16em;line-height:1.16}
+    .player-gems {word-spacing:-.13em}
+}
+@container scores (max-width:11.5rem){
+    .player-card {padding-inline:4px}
+    .player-gems {font-size:.85rem;padding-inline:1px}
+    .player-score {font-size:1.65rem}
+}
+/* Reserve a steady spelling line for a turn, allowing very long words,
+   larger font settings and the dictionary action to reflow vertically. */
+.action-zone {--spelling-height:4.55rem;--zone-pad:14px}
+#word-area {min-height:var(--spelling-height);justify-content:space-around;container-type:inline-size;overflow:visible}
+#word-display {line-height:1.1;max-width:100%;overflow-wrap:anywhere;letter-spacing:.07em;min-height:0;flex-shrink:0}
+#word-display.long {font-size:clamp(1rem,6.2cqw,1.8rem);letter-spacing:.03em}
+#word-display.very-long {font-size:clamp(1rem,4.45cqw,1.3rem);letter-spacing:0}
+#word-display.empty {text-wrap:balance}
+#score-preview {margin:0;line-height:1.15;font-size:clamp(.95rem,5.2cqw,1.05rem);max-width:100%;overflow-wrap:anywhere}
 #score-preview:empty {display:none}
 #score-preview .add-word-btn {min-height:32px;margin:0 0 0 6px;padding:4px 9px;color:var(--purple-hi);font-size:.95rem;vertical-align:middle}
+#score-preview .ticon,.player-gems .ticon {font-size:inherit}
+/* A recovered swap is easy to find even when abilities sit below the fold. */
+.action-zone:has(#word-display.empty):has(#btn-undo-swap:not(.hidden)) #word-display {visibility:hidden}
+.action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {
+    position:absolute;top:calc(var(--zone-pad) + var(--spelling-height)/2);left:50%;transform:translate(-50%,-50%);
+    color:var(--gold-hi);border-color:currentColor;min-height:44px;z-index:1
+}
 .inline-note {background:var(--bg-panel);bottom:0;padding:5px 0}
 .action-buttons button {min-height:44px}
 .action-zone .btn-replay {order:8;margin:0}
@@ -47,159 +86,173 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
 .strong-ink .player-gems {border-color:currentColor}
 .strong-ink .tile {outline:1px solid #fff}
 .strong-ink .tile:focus-visible {outline:4px solid var(--gold-hi)}
-@media (max-width:839px) {
-    #app {gap:6px}
+/* Use the same boundary as placeDictChecker, including fractional widths
+   produced by a browser zoom change. The board keeps its v102 footprint.
+   The dictionary can scroll below it without taking space from the tiles. */
+@media (min-width:840px) {
+    .grid-panel {min-width:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--purple) transparent;padding:10px 6px 16px;margin-top:-10px;max-height:calc(100dvh - 20px)}
+    .grid-panel>*,.side-panel>* {flex-shrink:0}
+    #app {--board-size:min(560px,max(88vmin,min(22.5rem,100dvh - 40px)))}
+    .grid-frame,.grid-panel .dict-checker {max-width:var(--board-size)}
+    .side-panel {
+        /* Use the space beside the board for enlarged type before stacking
+           balances. Reserve 42px for the column gap, padding and scrollbar. */
+        width:clamp(320px,min(25rem,100% - var(--board-size) - 42px),556px);
+        max-height:calc(100dvh - 40px);container:sidebar / inline-size
+    }
+    #round-indicator {font-size:min(8.6cqw,clamp(1.12rem,2.1vw,1.43rem));letter-spacing:.085em}
+}
+@media (min-width:840px) and (max-width:1120px) {
+    #app {padding-inline:calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right));gap:12px}
+}
+@media (min-width:840px) and (max-height:675px) {
+    #app {padding-block:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-bottom))}
+    .side-panel {gap:5px;max-height:calc(100dvh - 20px)}
+    .grid-panel {max-height:100dvh}
+    .grid-frame {padding:min(1.5vw,12px)}
+    header {padding-block:0 4px}
+    .round-indicator-row {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:0;padding:3px 0}
+    .round-pips {margin:0;gap:5px}
+    .round-indicator-row {flex-direction:row}
+    @container sidebar (max-width:18rem){
+        .round-pips {display:none}
+    }
+    .player-card {padding-block:7px 5px}
+    .player-lastword {display:none}
+    .action-zone {padding:7px 11px 11px;gap:7px;--zone-pad:9px;--spelling-height:3.95rem}
+}
+@media (min-width:840px) and (max-height:540px) {
+    .side-panel {gap:4px}
+    header .mark-sm {width:44px;height:44px}
+    .round-indicator-row {padding-block:1px}
+    .player-card {padding-block:6px 4px}
+}
+@media not all and (min-width:840px) {
+    #app {gap:6px;container:duel / inline-size}
     .side-panel> :is(#ingame-room,#ingame-rejoin,#unlock-audio,#push-row) {order:9}
-    .round-indicator-row {display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:2px 0;flex-direction:row}
+    .round-indicator-row {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:0;padding:2px 0;flex-direction:row}
+    #round-indicator {font-size:min(8.6cqw,clamp(1rem,5vw,1.1rem));letter-spacing:.1em}
     .round-pips {margin:0;gap:5px}
     .player-bar {gap:6px}
-    .player-card {padding:7px 9px 5px;gap:1px 4px}
-    .player-name {letter-spacing:0}
-    .player-gems {padding:1px 5px}
-    .action-zone {padding:5px 10px 10px;margin-top:3px;gap:7px}
-    .grid-frame {max-width:min(560px,88vw)}
+    .player-card {padding-block:7px 5px;gap:1px 4px}
+    .player-gems {padding-block:1px}
+    .action-zone {padding:5px 10px 10px;margin-top:3px;gap:7px;--zone-pad:7px}
+    .grid-frame {max-width:min(560px,max(88vw,17.5rem),max(88vmin,min(21rem,100dvh - 14px),min(20rem,340px)))}
     .dict-checker-input {font-size:1rem;min-width:0}
     .dict-checker-row {flex-wrap:wrap}
     .player-bar-wrap {margin-bottom:44px}
     header {padding:0 4px 5px}
+    @media (max-height:750px) {
+        .logo small,.player-lastword {display:none}
+        .mark-sm {width:36px;height:36px}
+        .player-card {padding-block:6px 4px}
+        header {padding-bottom:1px}
+        #app {gap:4px}
+        .action-zone {--spelling-height:4rem}
+        .player-bar-wrap {margin-bottom:45px}
+    }
+    @media (max-width:359px) {
+        .header-right,.sound-controls {gap:1px}
+        .round-pips {display:none}
+    }
+    @media (max-width:420px) and (max-height:650px) {
+        .logo,.round-pips {display:none}
+        .round-indicator-row {position:absolute;top:calc(18px + env(safe-area-inset-top));left:56px}
+        #round-indicator {letter-spacing:.035em;font-size:clamp(.85rem,4.3vw,1rem)}
+        header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .mark-sm {visibility:hidden}
+        @container duel (max-width:17.6rem){
+            .round-indicator-row {position:static}
+            #round-indicator {font-size:min(1rem,8.8cqw)}
+            header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .mark-sm {visibility:visible}
+        }
+        header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) ~ .round-indicator-row {position:static}
+        header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) .mark-sm {visibility:visible}
+        header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) ~ .round-indicator-row {left:14px}
+        #app {padding-top:calc(3px + env(safe-area-inset-top));gap:3px}
+        .player-score {font-size:1.62rem}
+        .action-zone {--spelling-height:3.9rem;gap:6px;margin-top:2px}
+        .player-bar-wrap {margin-bottom:40px}
+        .coco-lounge {width:104px;height:44px;bottom:-52px;left:calc(100% - 112px)}
+        .coco-bubble.from-right::after {right:96px}
+        .coco-bubble.from-left::after {left:96px}
+    }
+    @media (min-width:640px) and (min-height:320px) and (max-height:500px) and (orientation:landscape) {
+        body {height:100dvh;overflow:hidden}
+        #app {height:100%;min-height:0;max-width:none;flex-direction:row;align-items:flex-start;
+            padding-block:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom));gap:12px}
+        .side-panel {container:sidebar / inline-size;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;overflow:auto;max-height:100%;padding:2px 5px 8px}
+        .side-panel>* {flex-shrink:0}
+        .grid-panel {width:min(100dvh - 20px,52%);align-self:center;max-height:100%;overflow:auto;align-items:flex-start;padding:4px 1px}
+        .grid-frame {max-width:100%;padding:9px}
+        .player-bar-wrap {margin-bottom:36px}
+        .coco-lounge {width:105px;height:44px;bottom:-47px;left:calc(100% - 110px)}
+        .coco-bubble.from-right::after {right:96px}
+        .coco-bubble.from-left::after {left:96px}
+        .action-zone {margin-top:0}
+        .round-indicator-row {position:static}
+        @media (max-height:395px) {
+            .round-indicator-row {padding:0}
+            .round-pips {display:none}
+            .side-panel {gap:3px}
+        }
+    }
 }
-@media (max-width:839px) and (max-height:750px) {
-    .logo small,.player-lastword {display:none}
-    .mark-sm {width:36px;height:36px}
-    .player-card {padding:6px 8px 4px}
-    .player-score {font-size:1.55rem}
-    header {padding-bottom:1px}
-    #app {gap:4px}
-    #word-area {height:4rem;min-height:4rem}
-    .player-bar-wrap {margin-bottom:46px}
+/* Give the clock and connection priority. Volume is also in Comfort. */
+header {container:game-head / inline-size}
+header .header-right {flex-shrink:0}
+header .logo-row {gap:6px;flex:1;margin-right:6px}
+header .logo small {overflow-wrap:anywhere}
+header .logo {min-width:0;font-size:clamp(19px,6.8cqw,1.95rem)}
+header .volume-slider {width:clamp(36px,100cqw - 296px,72px)}
+header #timer-display {font-size:clamp(1.3rem,6.7cqw,1.65rem)}
+header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {display:none}
+@container game-head (max-width:360px) {
+    header .logo small {display:none}
+    header .mark-sm {width:40px;height:40px}
+    header .header-right,header .sound-controls {gap:3px}
 }
-@media (max-width:359px) {
-    .player-gems {font-size:.85rem;padding:1px 4px}
-    .header-right,.sound-controls {gap:1px}
-    .round-pips {display:none}
+@container game-head (max-width:460px) {
+    header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .logo small {display:none}
+    header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) .logo {display:none}
 }
-@media (min-width:840px) {
-    .grid-panel {min-width:0;overflow-y:auto;max-height:calc(100dvh - 40px);padding:0 6px 12px}
-    .grid-panel>* {flex-shrink:0}
-    .side-panel>* {flex-shrink:0}
-    .grid-frame {max-width:min(560px,max(320px,calc(100dvh - 178px)))}
+@container game-head (max-width:18rem) {
+    header .logo small {display:none}
 }
-/* Keep numerals and bonuses in the corners, clear of the letter's strokes. */
-.tile-value {padding:0 .14em;font-size:.52em;bottom:3%;right:3%}
-.tile-multiplier {padding:.15em .35em}
-@media(max-width:500px) {
-    .tile-value {font-size:.49em;bottom:2%;right:2%}
-    .tile-gem {top:2px;right:2px}
+@container game-head (max-width:332px) {
+    header .volume-slider {display:none}
+    header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .logo {display:none}
 }
-@media(max-width:360px) {
-    .tile-value {font-size:.44em}
-    .tile-multiplier {font-size:.67rem}
+@container game-head (max-width:260px) {
+    header .logo {display:none}
 }
-@media(max-width:420px) and (max-height:620px) {
-    .logo,.round-pips {display:none}
-    .round-indicator-row {position:absolute;top:calc(18px + env(safe-area-inset-top));left:56px}
-    #round-indicator {letter-spacing:.09em;font-size:.91rem}
-    #app {padding-top:calc(3px + env(safe-area-inset-top))}
-    #word-area {height:3.6rem;min-height:3.6rem}
-    .player-bar-wrap {margin-bottom:40px}
-    .coco-lounge {width:104px;height:44px;bottom:-52px;left:calc(100% - 112px)}
-    .coco-bubble.from-right::after {right:96px}
-    .coco-bubble.from-left::after {left:96px}
+/* Each row needs space for a top badge, the letter and a bottom value.
+   Use four line heights per row at the smallest annotation size. A browser
+   minimum font setting grows all five rows together. Otherwise the board
+   stays square. Keep v102's rem/vmin letter sizes up to the grid's limit. */
+:where(.grid) {--gutter:clamp(5px,1vw,9px)}
+.grid {
+    container-type:inline-size;gap:var(--gutter);
+    font-size:9px;line-height:1;min-height:calc(20lh + 4 * var(--gutter))
 }
-.player-lastword {line-height:1.2;min-height:1.2em}
-.strong-ink .action-buttons .btn-submit {padding-block:8px}
-/* A recovered swap is easy to find even when abilities sit below the fold. */
-.action-zone:has(#word-display.empty):has(#btn-undo-swap:not(.hidden)) #word-display {visibility:hidden}
-.action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {
-    position:absolute;top:calc(14px + 2.275rem - 22px);left:50%;transform:translateX(-50%);
-    color:var(--gold-hi);border-color:currentColor;white-space:nowrap;min-height:44px;z-index:1
+.grid .tile>span:first-child {position:relative;right:4.5%;line-height:1;letter-spacing:0}
+.grid .tile-value {font-size:.52em;padding:0 .1em;bottom:1.8%;right:1.3%;letter-spacing:0}
+.grid .tile-multiplier {line-height:1;padding:.085em .12em;letter-spacing:0}
+.grid .tile[data-path]::after {
+    line-height:1.02;min-width:1.08em;left:0;bottom:-.5px;padding:0 .08em;letter-spacing:0
 }
-@media(max-width:839px) {
-    .action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {top:calc(7px + 2rem - 22px)}
+#grid {font-size:11px}
+#grid .tile {
+    font-size:min(12.5cqw,clamp(1.9rem,max(7.3vmin,9.8cqw),3.2rem));
+    --badge-type:min(4.1cqw,clamp(.72rem,2.6vmin,.95rem))
 }
-.player-bar {container-type:inline-size}
-.player-card .player-name {grid-column:1/-1;grid-row:1}
-.player-card.active .player-name {padding-right:3em}
-.turn-tag {grid-row:1;grid-column:1/-1;justify-self:end}
-.player-card .player-gems {justify-self:end}
-@container (max-width:20rem) {
-    .player-card {padding-inline:6px;gap:3px}
-    .player-card .player-name {font-size:clamp(16px,5.7cqw,1rem)}
-    .player-card .player-gems {font-size:clamp(14px,4.8cqw,1rem);padding-inline:3px;letter-spacing:0}
-    .player-card .player-score {font-size:clamp(24px,7.8cqw,1.75rem)}
-    .player-card .turn-tag {font-size:clamp(14px,4.8cqw,.9rem)}
+@container (max-width:380px) {
+    .grid .tile:has(.tile-gem) .bonus-times {display:none}
 }
-#grid {container-type:inline-size}
-#grid .tile {font-size:clamp(30.4px, min(11cqw,1.9rem + 2vw), 3.2rem)}
-#grid .tile-value {font-size:min(.5em,4.9cqw)}
-#grid .tile-multiplier {font-size:clamp(11px,4cqw,15px)}
-@media(max-width:839px) {
-    .round-indicator-row {flex-wrap:wrap;gap:4px 12px}
-    #round-indicator {font-size:clamp(16px,5vw,1.1rem);white-space:nowrap}
-    .header-right {flex-shrink:0}
-    #timer-display {font-size:min(1.4rem,6.6vw)}
-    header:has(#timer-display:not(.hidden)) .logo small {display:none}
-}
-@media(max-width:420px) and (max-height:620px) {
-    #round-indicator {letter-spacing:.035em;font-size:clamp(12px,4.3vw,1rem)}
-    header:has(#timer-display:not(.hidden)) .mark-sm {visibility:hidden}
-    header:has(#timer-display:not(.hidden)) ~ .round-indicator-row {left:14px}
-}
-@media(min-width:610px) and (max-width:839px) and (max-height:500px) and (orientation:landscape) {
-    body {height:100dvh;overflow:hidden}
-    #app {height:100%;min-height:0;max-width:none;flex-direction:row;align-items:flex-start;
-        padding-block:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom));gap:12px}
-    .side-panel {display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;overflow:auto;max-height:100%;padding:2px 5px 8px}
-    .side-panel>* {flex-shrink:0}
-    .grid-panel {width:clamp(273px,calc(100dvh - 24px),50%);align-self:center;max-height:100%;overflow:auto;align-items:flex-start;padding:4px 1px}
-    .grid-frame {max-width:100%}
-    .player-bar-wrap {margin-bottom:36px}
-    .coco-lounge {width:105px;height:44px;bottom:-47px;left:calc(100% - 110px)}
-    .coco-bubble.from-right::after {right:96px}
-    .coco-bubble.from-left::after {left:96px}
-    .action-zone {margin-top:0}
-    .round-indicator-row {position:static}
-}
-/* Each card shares a row with a second score, even at large text sizes.
-   Size these four labels against the pair, with room for four digits. */
-.player-bar .player-card {padding-inline:min(2.1cqw,12px);column-gap:3px}
-.player-bar .player-name {font-size:clamp(15px,5.2cqw,1.12rem)}
-.player-bar .turn-tag {font-size:clamp(13px,4.1cqw,.9rem)}
-.player-bar .player-score {font-size:clamp(21px,7.05cqw,2rem)}
-.player-bar .player-gems {font-size:clamp(13px,4.25cqw,1.04rem);padding-inline:1.1cqw;letter-spacing:0}
-.player-bar .player-lastword {font-size:min(4.2cqw,.93rem)}
-header {container-type:inline-size}
-header .btn-icon {font-size:clamp(20px,6cqw,24px);padding:5px}
-header .logo {font-size:clamp(20px,6.4cqw,1.95rem)}
-header .logo-row {flex:0 1 auto}
-header #timer-display {font-size:clamp(20px,6.7cqw,1.65rem)}
-@container (max-width:365px){
-    header:has(#timer-display:not(.hidden)) .logo small {display:none}
-    header:has(#timer-display:not(.hidden)) .volume-slider {display:none}
-    header:has(#timer-display:not(.hidden)) .logo {font-size:5.6cqw}
-    header .header-right {gap:3px}
-}
-@container (max-width:300px){
-    header:has(#timer-display:not(.hidden)) .logo {display:none}
-    .player-bar .player-gems {padding-inline:1px;font-size:12.5px}
-}
-#word-area {overflow:visible}
-#word-area #score-preview {font-size:clamp(15px,5.2cqw,1.04rem)}
-#word-display.long {font-size:clamp(16px,6.2cqw,1.7rem);white-space:normal;overflow-wrap:anywhere}
-#word-display.very-long {font-size:clamp(15px,4.45cqw,1.18rem);line-height:1.05}
-#word-display:not(.empty):not(.long) {font-size:clamp(24px,9.3cqw,2.2rem)}
-#word-area .add-word-btn {font-size:clamp(15px,5cqw,1rem)}
-#score-preview .ticon,.player-gems .ticon {font-size:inherit}
-@media(min-width:840px){.header-right {flex-shrink:0}}
-#word-area {--spelling-height:min(4.55rem,86px);height:var(--spelling-height);min-height:var(--spelling-height)}
-.action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {top:25px}
-@media(max-width:839px) {
-    .action-zone:has(#word-display.empty) #btn-undo-swap:not(.hidden) {top:17px}
-}
-@media(max-width:839px) and (max-height:750px) {#word-area {--spelling-height:min(4rem,82px)}}
-@media(max-width:420px) and (max-height:620px) {#word-area {--spelling-height:min(3.6rem,82px)}}
-@media(min-width:840px) {#round-indicator {font-size:clamp(18px,2.1vw,23px)}}
-
+#grid .tile>span:first-child {right:6.4%}
+#grid .tile-value {font-size:min(.62em,6.15cqw)}
+#grid .tile-multiplier {font-size:var(--badge-type);padding-inline:.2em}
+#grid .tile-gem {width:min(5.3cqw,clamp(16px,3.9vmin,24px));height:auto;aspect-ratio:24/22;top:1.25%;right:1.25%}
+#grid .tile[data-path]::after {font-size:min(4.12cqw,clamp(.68rem,2.6vmin,.91rem))}
 .coco-bubble.edge-speech {
     position:fixed;inset:8px auto auto 50%;transform:translateX(-50%);z-index:95;
     width:min(94vw,440px);max-width:none;max-height:calc(100dvh - 16px);

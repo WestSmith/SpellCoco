@@ -31,6 +31,10 @@
 #pet-home.purring svg {animation:cocoPurr 1.5s ease}
 #pet-home .eyes-open,#pet-home.purring .eyes-closed {display:none}
 #pet-home.purring .eyes-open {display:block}
+.tribute-tail {white-space:nowrap}
+#tribute-paws {display:inline-flex;vertical-align:middle;transform:translateY(-.08em) rotate(-14deg)}
+#tribute-paws svg {width:1.02em;height:1.02em}
+#tribute-paws svg+svg {transform:translate(-.13em,-.19em) rotate(26deg)}
 .home-brand .coco-tribute {color:var(--coco-cream);font-size:clamp(.91rem,3.8vw,1rem);margin:6px auto 0;text-wrap:balance}
 #home-actions,#friend-routes {display:grid;gap:12px;margin:0 0 10px}
 .route {

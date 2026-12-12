@@ -261,7 +261,7 @@
                 border-radius:12px;
             }
         }
-        @media(max-width:839px){
+        @media not all and (min-width:840px){
             .side-panel{display:contents}
             .grid-panel{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
             header{order:1}.round-indicator-row{order:2}.player-bar-wrap{order:3}
@@ -365,7 +365,7 @@
         /* v62: the header must SHRINK, not clip — the 🌐 pill was getting cut
            off at the panel edge. Slider goes flexible, logo row may compress. */
         .header-right{display:flex;align-items:center;gap:6px;min-width:0;flex-shrink:1}
-        @media(max-width:839px){
+        @media not all and (min-width:840px){
             .volume-slider{display:none}
         }
 
@@ -714,10 +714,10 @@
         .replay-content{width:420px}
         .replay-heading{margin:0}
         .replay-sub{font-size:0.92rem;color:var(--ink-soft);margin:2px 0 12px}
-        .replay-grid{width:min(100%,330px);margin:0 auto;gap:clamp(4px,1.2vw,7px)}
-        .replay-grid .tile{font-size:clamp(1.25rem,6vw,2rem);cursor:default;pointer-events:none}
-        .replay-grid .tile-multiplier{font-size:clamp(0.62rem,2.2vw,0.8rem);padding:2px 6px}
-        .replay-grid .tile-gem{width:clamp(12px,3.2vw,18px);height:clamp(11px,3vw,17px)}
+        .replay-grid{width:min(100%,330px);margin:0 auto;--gutter:clamp(4px,1.2vw,7px)}
+        .replay-grid .tile{font-size:min(11cqw,clamp(1.25rem,6vw,2rem));cursor:default;pointer-events:none}
+        .replay-grid .tile-multiplier{font-size:min(4.1cqw,clamp(0.62rem,2.2vw,0.8rem))}
+        .replay-grid .tile-gem{width:min(5.4cqw,18px);height:auto;aspect-ratio:24/22;top:1.3%;right:1.3%}
         .replay-grid .tile.replay-mark{outline:3px solid var(--gold-hi);outline-offset:2px;animation:pop 0.35s cubic-bezier(0.175,0.885,0.32,1.275)}
         .replay-caption{min-height:2.8em;margin-top:14px;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.4}
         .replay-progress{font-size:0.85rem;color:var(--ink-soft);margin:2px 0 10px}
@@ -761,7 +761,7 @@
         }
         .coco-lounge svg{width:100%;height:100%}
         .coco-lounge.side-left{left:8px;transform:scaleX(-1)}
-        @media(max-width:839px){
+        @media not all and (min-width:840px){
             .player-bar-wrap{margin-bottom:42px}
             .action-zone{margin-top:10px}
             /* v44: bottom:-58px = his belly overlaps the grid frame's top
@@ -1324,7 +1324,7 @@
         }
         .coco-bubble.from-right::after{right:138px;transform:scaleX(-1)}
         .coco-bubble.from-left::after{left:138px}
-        @media(max-width:839px){
+        @media not all and (min-width:840px){
             /* Grow upward over the cards; the downward tail points at Coco's cheek. */
             .coco-bubble{top:auto;bottom:0;max-width:min(40ch,calc(100% - 16px))}
             .coco-bubble::after{top:calc(100% - 2px);height:27px}
@@ -1635,7 +1635,7 @@
         .mark-sm{width:56px;height:56px;}
         .mark-md{display:block;width:48px;height:48px;margin:0 auto 6px;}
         .mark-lg{display:block;width:66px;height:66px;margin:0 auto 8px;}
-        @media(max-width:839px){.mark-sm{width:44px;height:44px;}}
+        @media not all and (min-width:840px){.mark-sm{width:44px;height:44px;}}
         .definable{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
         .definable:hover{opacity:0.8;}
         /* v34→v45: keep modals inside the viewport. 92vw ignored .modal's side
@@ -1668,7 +1668,7 @@
            the square grid overflowed its flex slot, drew over the action zone,
            and everything below the fold was unreachable. Keith's high-zoom
            setups hit the same media query, so this helps him too. */
-        @media(max-width:839px){
+        @media not all and (min-width:840px){
             body{
                 height:auto;min-height:100vh;min-height:100dvh;
                 overflow-y:auto;overflow-x:hidden;
@@ -1767,7 +1767,7 @@
             <div class="ability-bar">
                 <button class="btn-ability" id="btn-shuffle" onclick="game.useAbility('shuffle')">Shuffle <span class="cost">1<span class="ticon"></span></span></button>
                 <button class="btn-ability" id="btn-swap" onclick="game.useAbility('swap')">Swap <span class="cost">3<span class="ticon"></span></span></button>
-                <button class="btn-ability" id="btn-hint" onclick="game.useAbility('hint')">Hint <span class="cost" id="hint-cost-label">2<span class="ticon"></span></span></button>
+                <button class="btn-ability" id="btn-hint" onclick="game.useAbility('hint')">Hint <span class="cost">2<span class="ticon"></span></span></button>
                 <button class="btn-ability" id="btn-time" hidden onclick="game.useAbility('time')">+15s <span class="cost">1<span class="ticon"></span></span></button>
                 <button class="btn-cancel-swap hidden" id="btn-cancel-swap" onclick="game.cancelSwap()">Cancel swap</button>
                 <!-- v62/v77: instant, free undo — same turn, before a word is played -->
@@ -1780,7 +1780,7 @@
                     <div class="coco-title" id="zoomies-title">Coco Zoomies!</div>
                     <div class="coco-desc">Reroll every letter on the board</div>
                 </div>
-                <button class="btn-coco" id="btn-zoomies" onclick="game.useAbility('zoomies')">4<span class="ticon"></span> ZOOM!</button>
+                <button class="btn-coco" id="btn-zoomies" onclick="game.useAbility('zoomies')">Zoom! <span class="cost">4<span class="ticon"></span></span></button>
             </div>
             <div class="coco-row" id="coco-zone">
                 <span class="coco-paw-slot" id="coco-paw-slot"></span>
@@ -1788,7 +1788,7 @@
                     <div class="coco-title" id="coco-attack-title">Coco Attack!</div>
                     <div class="coco-desc" id="coco-attack-desc">Force opponent's timer: 35s</div>
                 </div>
-                <button class="btn-coco" id="btn-coco" onclick="game.cocoAttack()">4<span class="ticon"></span> GO!</button>
+                <button class="btn-coco" id="btn-coco" onclick="game.cocoAttack()">Go! <span class="cost">4<span class="ticon"></span></span></button>
             </div>
         </div>
 
@@ -1826,7 +1826,7 @@
         <div class="home-brand">
             <button type="button" id="pet-home" aria-label="Pet Coco to hear his purr" title="Pet Coco"></button>
             <h1 id="welcome-title">SpellCoco</h1>
-            <p class="coco-tribute">in loving memory of Coco, the very best cat 🐾</p>
+            <p class="coco-tribute">in loving memory of Coco, the very best <span class="tribute-tail">cat <span id="tribute-paws" aria-hidden="true">🐾</span></span></p>
         </div>
         <div id="resume-banner" class="resume-banner hidden">
             <div id="resume-desc"></div>
@@ -2407,6 +2407,15 @@ let CONFIG = {
 function fisherYates(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 
 const TICON='<span class="ticon" role="img" aria-label="treat"></span>';
+// A visible price and a spoken price, including games resumed with custom costs.
+// Keep the label node in place during a turn, even while the board is redrawn.
+function showPrice(id,label,cost,description=''){
+    const button=document.getElementById(id);
+    const speech=`${label} ${cost} treat${cost===1?'':'s'}${description?', '+description:''}`;
+    if(button.getAttribute('aria-label')===speech)return;
+    button.setAttribute('aria-label',speech);
+    button.innerHTML=`${escHtml(String(label))} <span class="cost">${escHtml(String(cost))}<span class="ticon"></span></span>`;
+}
 
 // ===================== v33: storage helpers =====================
 function lsGet(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch(e){return fb}}
@@ -5256,7 +5265,25 @@ class Tile{
     static ML={'DL':'×2L','TL':'×3L','2W':'×2W','3W':'×3W'};
     // v73: everything render() draws — an unchanged key means the button on screen can stay
     renderKey(isLast){return this.char+'|'+this.baseValue+'|'+(this.multiplier||'')+'|'+(this.hasGem?1:0)+'|'+(this.isSelected?(isLast?'L':'P'):'')}
-    render(isLast){const el=document.createElement('button');el.type='button';el.setAttribute('aria-pressed',String(this.isSelected));let cls='tile';if(this.isSelected)cls+=isLast?' selected':' path-tile';if(this.isNew)cls+=' new-tile';el.className=cls;el.dataset.id=this.id;let h=`<span>${this.char}</span><span class="tile-value">${this.baseValue}</span><span class="sr-only"> ${this.baseValue===1?'point':'points'}</span>`;if(this.multiplier)h+=`<span class="tile-multiplier mod-${this.multiplier}">${Tile.ML[this.multiplier]}</span>`;if(this.hasGem)h+=`<span class="tile-gem"></span><span class="sr-only">, treat</span>`;h+=`<span class="sr-only">, row ${this.r+1}, column ${this.c+1}</span>`;el.innerHTML=h;if(this.isNew)this.isNew=false;return el}
+    render(isLast){
+        const el=document.createElement('button');
+        el.type='button';el.setAttribute('aria-pressed',String(this.isSelected));
+        let cls='tile';
+        if(this.isSelected)cls+=isLast?' selected':' path-tile';
+        if(this.isNew)cls+=' new-tile';
+        el.className=cls;el.dataset.id=this.id;
+        let h=`<span>${this.char}</span><span class="tile-value">${this.baseValue}</span><span class="sr-only"> ${this.baseValue===1?'point':'points'}</span>`;
+        if(Object.hasOwn(Tile.ML,this.multiplier)){
+            const label=Tile.ML[this.multiplier];
+            const spoken=(label[1]==='2'?'double':'triple')+(label[2]==='L'?' letter':' word');
+            h+=`<span class="tile-multiplier mod-${this.multiplier}" aria-hidden="true"><span class="bonus-times">×</span>${label.slice(1)}</span>`;
+            h+=`<span class="sr-only">, ${spoken}</span>`;
+        }
+        if(this.hasGem)h+='<span class="tile-gem"></span><span class="sr-only">, treat</span>';
+        h+=`<span class="sr-only">, row ${this.r+1}, column ${this.c+1}</span>`;
+        el.innerHTML=h;this.isNew=false;
+        return el
+    }
 }
 
 // Game
@@ -6237,7 +6264,7 @@ class Game{
                 const[st,lab]=netDotState(i===NET.myIndex);
                 dot=`<span class="pdot ${st}" data-pi="${i}" role="img" title="${lab}" aria-label="${p.name} — ${lab}"></span>`;
             }
-            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><span class="turn-tag">${i===this.turnIndex?'▸ Turn':''}</span><div class="player-score">${p.score}<span class="sr-only"> points</span></div><div class="player-gems">${TICON} ${p.gems} / ${CONFIG.maxGems}<span class="sr-only"> treats</span></div><div class="player-lastword">${p.lastWord||''}</div><span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
+            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><span class="turn-tag">${i===this.turnIndex?'▸ Turn':''}</span><div class="player-totals"><div class="player-score">${p.score}<span class="sr-only"> points</span></div><div class="player-gems"><span class="ticon" aria-hidden="true"></span> ${p.gems}<span aria-hidden="true">/</span><span class="sr-only"> of </span>${CONFIG.maxGems}<span class="sr-only"> treats</span></div></div><div class="player-lastword">${p.lastWord||''}</div><span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
             d.setAttribute('role','button');d.tabIndex=0;
             d.onclick=()=>this.showPlayerHistory(i);
             d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.showPlayerHistory(i)}};
@@ -6309,7 +6336,11 @@ class Game{
         const cocoBtn=document.getElementById('btn-coco');const np=this.nonActivePlayer;
         cocoBtn.disabled=np.gems<CONFIG.cocoAttackCost||this.cocoTimerActive||(NET.mode!=='local'&&this.turnIndex===NET.myIndex);
         document.getElementById('zoomies-title').innerText=`${p.name}'s Zoomies!`;
-        document.getElementById('btn-zoomies').innerHTML=`${CONFIG.costs.zoomies||4}${TICON} ZOOM!`;
+        showPrice('btn-shuffle','Shuffle',CONFIG.costs.shuffle);
+        showPrice('btn-swap','Swap',CONFIG.costs.swap);
+        showPrice('btn-hint','Hint',CONFIG.costs.hint||2);
+        showPrice('btn-time','+'+CONFIG.bonusTime+'s',CONFIG.costs.time,'Add '+CONFIG.bonusTime+' seconds');
+        showPrice('btn-zoomies','Zoom!',CONFIG.costs.zoomies||4,'Coco Zoomies');
         document.getElementById('coco-attack-title').innerText=`${np.name}'s Coco Attack!`;
         document.getElementById('coco-attack-desc').innerText=`Force opponent's timer: ${CONFIG.cocoAttackTime}s`;
         if(keyboardAction&&(active.disabled||active.classList.contains('hidden'))&&!this.over
@@ -6335,7 +6366,7 @@ class Game{
                 this._loungeTimer=setTimeout(()=>lounge.classList.toggle('side-left',wantLeft),1600);
             }
         }
-        cocoBtn.innerHTML=`${CONFIG.cocoAttackCost}${TICON} GO!`;
+        showPrice('btn-coco','Go!',CONFIG.cocoAttackCost,'Coco Attack');
         document.getElementById('coco-zone').classList.toggle('coco-timer-active',this.cocoTimerActive);
         // v40.2: online, each device only shows the move that's YOURS to make —
         // active player gets Zoomies, opponent gets Coco Attack. Local shows both.
@@ -6580,13 +6611,23 @@ function populateLetterRef(){
 const _dictMQ=window.matchMedia('(min-width:840px)');
 function placeDictChecker(){
     const d=document.querySelector('.dict-checker');if(!d)return;
-    if(_dictMQ.matches){
-        const gp=document.querySelector('.grid-panel');
-        if(d.parentElement!==gp){gp.appendChild(d);}
-        if(!placeDictChecker._opened){d.open=true;placeDictChecker._opened=true;}
-    }else{
-        const sp=document.querySelector('.side-panel'),lw=document.getElementById('lw-ref');
-        if(d.parentElement!==sp){sp.insertBefore(d,lw);}
+    const wide=_dictMQ.matches,parent=document.querySelector(wide?'.grid-panel':'.side-panel');
+    if(wide&&!placeDictChecker._opened){d.open=true;placeDictChecker._opened=true}
+    if(d.parentElement===parent)return;
+    // Page zoom can move a focused dictionary between columns. Keep the
+    // insertion point, including a backwards selection, where the player left it.
+    const active=document.activeElement,editing=active&&d.contains(active);
+    const range=editing&&active.selectionStart!=null
+        ?[active.selectionStart,active.selectionEnd,active.selectionDirection]:null;
+    const before=wide?null:document.getElementById('lw-ref');
+    if(parent.moveBefore&&d.isConnected)parent.moveBefore(d,before);
+    else parent.insertBefore(d,before);
+    if(editing&&!d.closest('[inert]')){
+        if(document.activeElement!==active)active.focus({preventScroll:true});
+        if(range)active.setSelectionRange(...range);
+        requestAnimationFrame(()=>{
+            if(document.activeElement===active)active.scrollIntoView({block:'center',inline:'nearest'});
+        });
     }
 }
 if(_dictMQ.addEventListener)_dictMQ.addEventListener('change',placeDictChecker);
@@ -6750,7 +6791,6 @@ function launchGame(){
 
     const hc=parseInt(document.getElementById('cfg-hint-cost').value)||2;
     CONFIG.costs.hint=Math.max(1,Math.min(10,hc));
-    document.getElementById('hint-cost-label').innerHTML=CONFIG.costs.hint+'<span class="ticon"></span>';
 
     const zc=parseInt(document.getElementById('cfg-zoomies-cost').value)||4;
     CONFIG.costs.zoomies=Math.max(1,Math.min(10,zc));

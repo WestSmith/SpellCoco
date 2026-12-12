@@ -7,6 +7,9 @@ SPELLCOCO v106.1 — A familiar place to play
 - Players and rules sit together on larger screens. Start stays close on phones.
 - Home shows the saved players and scoring preset. Game setup keeps the shortcut, its current contents and its controls together.
 - Coco shows his own three moods. Actions and settings share shapes, lettering, icons and focus treatment across the game.
+- The board again uses the space available in short browser windows. Text can grow in both scorecards, the spelling area and the Home menu. The dictionary remains below the board on desktop.
+- Zooming between one and two columns keeps the dictionary cursor. At high minimum font sizes, rows grow together to keep the bonus, path number and points clear of each letter.
+- Ability buttons announce the current treat price, including custom prices on a resumed game.
 
 SPELLCOCO v106 — Our games, by invitation
 

@@ -156,7 +156,7 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
 }
 #app header .btn-icon:hover {color:var(--honey);background:#362e74}
 #app header #btn-mute[aria-pressed=true] {color:var(--selected-text);border-color:#cc709e;background:#441e47}
-header .logo small {white-space:nowrap;letter-spacing:.125em}
+header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margin-top:3px}
 .action-zone {
     container-type:inline-size;border-color:var(--control-edge);background:linear-gradient(152deg,#211950,#14103c);
     --control:#29225e
@@ -175,7 +175,7 @@ header .logo small {white-space:nowrap;letter-spacing:.125em}
     font-size:1rem;line-height:1.17;--icon-size:1.12em;white-space:nowrap
 }
 .ability-bar button.btn-ability:enabled::before,#btn-replay-final::before {color:#b2caff}
-.btn-ability .cost {display:inline-flex;align-items:center;gap:2px;color:inherit;line-height:1;letter-spacing:0}
+:is(.btn-ability,.btn-coco) .cost {display:inline-flex;align-items:center;gap:2px;color:inherit;line-height:1;letter-spacing:0}
 .btn-ability .cost .ticon {margin:0}
 .ability-bar .btn-cancel-swap {grid-column:1/-1;padding:8px;min-height:44px}
 #btn-swap.active-swap {background:var(--selected);border-color:var(--selected-edge);color:var(--selected-text)}
@@ -186,9 +186,9 @@ header .logo small {white-space:nowrap;letter-spacing:.125em}
 .coco-row {gap:9px}
 .coco-row :is(.coco-paw-slot,.coco-zoom-slot) {width:min(13cqw,48px)}
 .coco-row .coco-title {font:600 1.04rem/1.22 var(--rounded);color:var(--honey);letter-spacing:0;overflow-wrap:anywhere}
-.coco-row .coco-desc {font-size:.93rem;line-height:1.25}
+.coco-row .coco-desc {font-size:.93rem;line-height:1.25;overflow-wrap:anywhere}
 .coco-row .btn-coco {
-    width:6.5rem;max-width:46%;padding:7px 4px;font-size:1rem;overflow-wrap:anywhere;
+    width:6.5rem;max-width:46%;padding:7px 4px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:1rem;overflow-wrap:anywhere;
     background:#442549;color:var(--honey);border-color:#e7a86e;box-shadow:0 3px 0 #784656
 }
 .action-zone .coco-hairline {background:var(--rule);margin:4px 0 2px}

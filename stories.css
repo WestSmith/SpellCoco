@@ -55,10 +55,10 @@
 #pick-points {margin:8px 0 14px;font-size:1.2rem;font-weight:700;color:var(--gold-hi)}
 #pick-caption {font-size:1.1rem;line-height:1.42;color:var(--ink-soft);text-wrap:pretty;min-height:4.3em}
 .pick-frame {grid-area:board;padding:12px 12px 16px;border-radius:20px;border:3px solid transparent;background:linear-gradient(165deg,#261444,#161632) padding-box,var(--flag-gradient) border-box}
-#pick-board {container-type:inline-size;gap:6px}
+#pick-board {--gutter:6px}
 #pick-board .tile {cursor:default;font-size:clamp(24px,10.7cqw,42px)}
 #pick-board .tile-value {font-size:clamp(12px,4.9cqw,19px)}
-#pick-board .tile-multiplier {font-size:clamp(10px,3.7cqw,14px);padding:2px 3px}
+#pick-board .tile-multiplier {font-size:clamp(10px,3.7cqw,14px)}
 #pick-board .tile-gem {width:clamp(14px,5.6cqw,20px);height:clamp(13px,5.2cqw,19px);top:2px;right:2px}
 #pick-board .tile[data-path]::after {font-size:clamp(11px,3.8cqw,15px)}
 #pick-board .fresh-letter {outline:3px solid var(--purple-hi);outline-offset:-3px}
@@ -88,7 +88,7 @@
     #pick-quip {font-size:.91rem;padding:8px 11px}
     #pick-pet {bottom:-16px}
     .pick-frame {max-width:100%;width:min(100%,max(275px,47dvh));justify-self:center;padding:9px 9px 13px}
-    #pick-board {gap:5px}
+    #pick-board {--gutter:5px}
     .pick-summary {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;justify-content:space-between;padding:0 2px}
     #pick-word {font-size:clamp(1.3rem,7.2cqw,1.7rem)}
     #pick-points {margin:0;font-size:1rem}
@@ -138,11 +138,11 @@
     #pick-pet {width:26%;min-height:34px;bottom:-11px}
     .pick-coach {min-height:48px}
     #pick-quip {font-size:.84rem;padding:6px 8px}
-    #pick-board {gap:4px}
+    #pick-board {--gutter:4px}
     #pick-board .tile-gem {width:11px;height:11px;top:1px;right:1px}
     #pick-board .tile-value {font-size:11px}
     #pick-board .tile[data-path]::after {font-size:10px}
-    #pick-board .tile-multiplier {font-size:9px;padding:1px}
+    #pick-board .tile-multiplier {font-size:9px}
     #pick-points {font-size:.9rem}
     #pick-round {font-size:.66rem;letter-spacing:.04em}
     .pick-tabs {padding:2px}
