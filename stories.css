@@ -19,7 +19,8 @@
 .view-play {padding:6px 10px;color:var(--ink);background:var(--bg-elevated);font-size:.94rem;border:1px solid var(--purple-hi)}
 #open-favourites {color:var(--purple-hi)}
 #modal-favourites {z-index:150}
-#modal-favourites header {container-type:normal;padding:0}
+#modal-favourites header {container-type:normal;padding:0;flex-wrap:wrap}
+#modal-favourites header button {margin-left:auto;white-space:nowrap}
 #modal-favourites header::before {display:none}
 #saved-list {display:grid;gap:12px}
 #saved-list button {overflow-wrap:anywhere}
@@ -151,4 +152,24 @@
     #pick-word {font-size:1.2rem}
     .pick-controls button,.pick-options button {min-height:40px;padding:5px 8px}
     #pick-caption {font-size:.9rem}
+}
+
+/* The reader's text size and the room beside the board both matter.
+   Keep controls together and give the letter count its own line before
+   the counter or the player's name turns into a column of letters. */
+#modal-pick :is(.story-head,.pick-tabs,.pick-controls,.pick-options) {
+    container:story-row / inline-size;
+    flex-wrap:wrap;
+}
+#pick-round {text-wrap:balance}
+.story-head > div:first-child {flex:1 1 42%}
+@container story-row (max-width:14em) {
+    .story-head > div:first-child,.pick-tabs button {flex:1 1 100%}
+    #modal-pick .pick-links {flex:1 1 100%;flex-direction:row;justify-content:space-between}
+    #modal-pick #pick-round {letter-spacing:.02em}
+    .pick-tabs button {padding-block:6px}
+    #pick-progress {order:-1;flex:1 1 100%}
+    #pick-play {flex:1}
+    #pick-compare,.pick-options #pick-save {flex:1 1 100%}
+    #pick-compare.absent {display:none}
 }

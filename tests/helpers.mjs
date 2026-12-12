@@ -96,3 +96,9 @@ export function client(fetchImpl) {
     key(key, extra = {}) { const e = { target: doc.activeElement, key, preventDefault() { this.prevented = true; }, ...extra }; ctx.keyEvent = e; run('game.handleGridKey(keyEvent)'); return e; }
   };
 }
+
+// A storage / ACK fixture, independent of the live pair handshake. Explicitly
+// model its positive household decision for the v71–v102 counter tests, including
+// their historical, ID-less receipts. Keep all quota limits and write assertions.
+// v106-history and browser tests exercise the decision itself, without this stub.
+export const approvedHousehold = 'Records.regular=()=>true;';

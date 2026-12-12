@@ -1,9 +1,10 @@
 // Run against tools/preview.mjs with PORT=<preview port> node tools/browser/matches.cjs.
 // Naturally dealt matches only. The solver picks a path, then a person could
 // make every move below with the same buttons. No fixture, clock or RNG edits.
-const { chromium } = require('playwright');
+const engine=process.env.ENGINE||'chromium';
+const driver=require('playwright')[engine];
 const { assert, url, screen, load, shot, run, audit, frames } = require('./helpers.cjs');
-const options = process.env.CHROME ? {channel:'chrome'} : {};
+const options = engine==='chromium'&&process.env.CHROME ? {channel:'chrome'} : {};
 
 async function welcome(page) {
     await load(page);
@@ -19,7 +20,8 @@ async function position(page) {
         board:boardCode(game.tiles), turns:game.turns, over:game.over,
         players:game.players.map(p=>({
             name:p.name, score:p.score, treats:p.gems, earned:p.totalGems, bonus:p.gemBonus||0,
-            words:p.wordsPlayed.map(w=>({word:w.word, round:w.round, score:w.score, gems:w.gemCount, best:w.best}))
+            words:p.wordsPlayed.map(w=>({word:w.word, round:w.round, score:w.score, gems:w.gemCount,
+                best:game.over?w.best:w.best?.score??w.bestScore??null, swap:game.over?w.swapBest:w.swapBest?.score??w.swapScore??null}))
         }))
     }));
 }
@@ -84,7 +86,21 @@ async function duplicate(pages, wires, state) {
     const sender=state.turns.at(-1).by, receiver=1-sender;
     const sent=frames.findLast(m=>m.op==='move' && m.state.id===state.id && m.state.turns.length===state.turns.length);
     const received=wires[receiver].lastState;
-    assert.deepEqual(received.state,sent.state);
+    const visible=await pages[sender].evaluate(m=>livePacket(m).state,sent);
+    assert.deepEqual(await pages[receiver].evaluate(m=>livePacket(m).state,received),visible);
+    for(const p of received.state.players)for(const w of p.wordsPlayed){
+        if(!state.over){
+            assert(!w.best||w.best.word===w.word&&!w.best.ids);
+            assert(!w.swapBest);
+        }else{
+            const source=frames.find(m=>m.op==='move'&&m.state.id===state.id&&
+                m.state.players[p.id].wordsPlayed.some(t=>t.round===w.round));
+            const original=source?.state.players[p.id].wordsPlayed.find(t=>t.round===w.round);
+            assert(original);
+            assert.deepEqual(w.best,original.best);
+            assert.deepEqual(w.swapBest,original.swapBest);
+        }
+    }
     assert.equal(received.rev,state.rev);
     const stats=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('spellcoco.stats')));
     const before=await Promise.all(pages.map(stats));
@@ -223,7 +239,8 @@ async function online(first, second) {
         }
     }
     for(const [i,p] of pages.entries()) {
-        assert.deepEqual(await p.evaluate(()=>[STATS.games,STATS.recordedGames.length]),[0,1]);
+        await p.evaluate(id=>{window.testMatch=id},state.id);
+        assert.deepEqual(await p.evaluate(()=>[STATS.games,Records.pairs().length,!!lsGet('spellcoco.gover.'+NET.code+'.'+window.testMatch,null)]),[0,0,true]);
         await review(p,state,i?'guest':'host');
     }
     await guest.click('#btn-rematch');
@@ -232,7 +249,7 @@ async function online(first, second) {
     assert.deepEqual(fresh.players.map(p=>p.score),[0,0]);
     for(const p of pages) {
         assert.equal(await p.isVisible('#modal-gameover'),false);
-        assert.deepEqual(await p.evaluate(()=>[STATS.games,STATS.recordedGames.length]),[0,1]);
+        assert.deepEqual(await p.evaluate(()=>[STATS.games,Records.pairs().length,!!lsGet('spellcoco.gover.'+NET.code+'.'+window.testMatch,null)]),[0,0,true]);
     }
     console.log('Online rematch · new shared game, one receipt per device');
 }
@@ -261,8 +278,9 @@ async function solo(browser) {
     console.log('Solo rematch · one game against Coco');
 }
 
-run(async first=>{
-    const second=await chromium.launch(options);
+module.exports={play,aligned,review,position};
+if(require.main===module)run(async first=>{
+    const second=await driver.launch(options);
     try {
         const results=await Promise.allSettled([online(first,second),solo(first)]);
         for(const result of results) if(result.status==='rejected')console.error(result.reason);

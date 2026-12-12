@@ -1,5 +1,6 @@
+import { approvedHousehold } from './helpers.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {client,state,room,socket,plain} from './helpers.mjs';
-const online=seat=>`NET.async=true;NET.mode="host";UI_MODE="host";NET.code=NET.gameCode="ROOM1";NET.myName=ONLINE_SIDE.type="${seat?'Shawn':'Keith'}";NET.seat=NET.myIndex=${seat};NET.rev=0;NET.caps={livesel:true};CONFIG.rounds=1;`;
+const online=seat=>approvedHousehold+`NET.async=true;NET.mode="host";UI_MODE="host";NET.code=NET.gameCode="ROOM1";NET.myName=ONLINE_SIDE.type="${seat?'Shawn':'Keith'}";NET.seat=NET.myIndex=${seat};NET.rev=0;NET.caps={livesel:true};CONFIG.rounds=1;`;
 const deliver=(c,m)=>{c.ctx.reply=plain(m);c.run('asyncOnMessage(reply)')};
 const initial=()=>{const s={...state(),id:'match00002',turnIndex:1};[...'CAT'].forEach((ch,i)=>s.tiles[i].char=ch);return s};
 test('cached stream-less client can end its turn after a Swap ack is lost and its socket reconnects',async()=>{

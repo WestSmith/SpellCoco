@@ -1,4 +1,5 @@
-const {chromium} = require('playwright');
+const engine = process.env.ENGINE || 'chromium';
+const driver = require('playwright')[engine];
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,7 +8,7 @@ const out = process.env.SHOTS;
 const errors = [], frames = [];
 async function screen(browser, width=1280, height=800, options={}) {
     const mobile = width < 600;
-    const ctx = await browser.newContext({viewport:{width,height}, reducedMotion:'reduce', isMobile:mobile, hasTouch:mobile, ...options});
+    const ctx = await browser.newContext({viewport:{width,height}, reducedMotion:'reduce', isMobile:engine!=='firefox'&&mobile, hasTouch:mobile, ...options});
     const p = await ctx.newPage();p.setDefaultTimeout(7000);
     p.context().on('request',r=>{
         if (!r.url().startsWith('http://127.0.0.1:') && !/^(blob|data):/.test(r.url())) errors.push(r.url());
@@ -46,10 +47,11 @@ async function audit(p) {
     const {AxeBuilder} = require('@axe-core/playwright');
     const {violations}=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
     console.log('axe',JSON.stringify(violations.map(v=>[v.id,v.nodes.length,v.nodes.slice(0,4).map(n=>[n.target,n.failureSummary])])));
+    if(violations.length)errors.push('Accessibility scan failed: '+violations.map(v=>v.id).join(', '));
     return violations;
 }
 async function run(test, options={}) {
-    const b=await chromium.launch(options);
+    const b=await driver.launch(engine==='chromium'?{...(process.env.CHROME?{channel:'chrome'}:{}),...options}:{});
     try {await test(b);assert.deepEqual(errors,[]); console.log('Passed in', b.version(), '·',frames.length,'frames · no external requests or push');}
     finally {await b.close();}
 }

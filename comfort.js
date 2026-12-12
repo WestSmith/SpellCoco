@@ -77,6 +77,13 @@ function setupDialogs() {
     const visible = e => !!e?.getClientRects().length && !e.disabled && !e.closest('[inert]');
     const stops = d => [...d.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
         .filter(e => e.tabIndex >= 0 && visible(e));
+    // WebKit doesn't focus a pointer-activated button by default. Remember
+    // the actual control before its click handler opens or closes a dialog.
+    document.addEventListener('click', e => {
+        const control=e.target?.closest?.('button,[role=button]');
+        if (control && control!==document.activeElement && !control.matches('.tile') &&
+            !control.closest('[inert]') && !control.disabled) control.focus({preventScroll:true});
+    },true);
     let top = null;
     const openers = new Map();
     function sync() {
@@ -129,9 +136,11 @@ function setupDialogs() {
         const list = stops(top);
         if (!list.length) { e.preventDefault(); top.focus(); return; }
         const i = list.indexOf(document.activeElement);
-        if (i < 0 || (e.shiftKey ? i === 0 : i === list.length - 1)) {
-            e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus();
-        }
+        // Safari can skip buttons during native Tab navigation. A modal
+        // always follows its own visible controls in document order.
+        e.preventDefault();
+        const next=i<0?(e.shiftKey?list.length-1:0):(i+(e.shiftKey?-1:1)+list.length)%list.length;
+        list[next].focus();
     });
     sync();
 }

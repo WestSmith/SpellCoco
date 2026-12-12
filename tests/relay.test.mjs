@@ -13,14 +13,15 @@ test('reserved server messages cannot be relayed by a seated client', async () =
 
 test('supported side messages relay; malformed, unknown, and seatless messages do not', async () => {
   const { r, sockets: [a, b] } = room();
-  const allowed = [{ type: 'customs', words: ['COCO'] }, { type: 'stats', stats: { games: 1 } },
-    { type: 'side', host: 'Keith' }, { type: 'fx', toast: 'Hello' },
-    ...['wordreq', 'wordok', 'wordno', 'addword'].map(type => ({ type, w: 'COCO' })),
+  const allowed = [{ type: 'side', host: 'Keith' }, { type: 'fx', toast: 'Hello' },
+    { type: 'wordreq', w: 'COCO' },
     { type: 'undoreq', from: 'A', to: 'B' }, { type: 'undook' }, { type: 'undono' }];
   for (const m of allowed) await r.onMessage(b, JSON.stringify(m));
   assert.deepEqual(a.messages, allowed);
   a.messages.length = 0;
   for (const m of [{ type: 'state', state: state(1) }, { type: 'start' }, { type: 'customs', words: ["CAN'T"] },
+    { type: 'customs', words: ['COCO'] }, { type: 'stats', stats: { games: 1 } },
+    ...['wordok','wordno','addword'].map(type => ({ type, w: 'COCO' })),
     { type: 'wordreq', w: ['AB'] }, { type: 'stats', stats: [] }, { type: 'undoreq', from: ['A'], to: 'B' }]) {
     await r.onMessage(b, JSON.stringify(m));
   }

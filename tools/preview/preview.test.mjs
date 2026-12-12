@@ -54,6 +54,11 @@ test('both origins serve isolated game assets and reject cross-origin peers', { 
     assert.match(html, /function pushSupported\(\)\{return false\}/);
     assert.match(html, /fonts\/fonts\.css/);
     assert.ok((await fetch(url + 'fonts/fonts.css')).ok);
+    const backup = await fetch(url + 'backup.html');
+    assert.equal(backup.status, 200);
+    assert.match(backup.headers.get('content-security-policy'), /connect-src 'none'/);
+    assert.doesNotMatch(await backup.text(), /https?:|unsafe-inline/);
+    for (const asset of ['backup.js', 'backup.css']) assert.ok((await fetch(url + asset)).ok);
     for (const block of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(block[1]);
     const sw = await (await fetch(url + 'sw.js')).text();
     assert.match(sw, /addEventListener\('install'/);
@@ -62,7 +67,7 @@ test('both origins serve isolated game assets and reject cross-origin peers', { 
     assert.equal((await fetch(url, { method: 'POST' })).status, 405);
     assert.equal((await fetch(url, { headers: { Origin: 'null' } })).status, 403);
     for (const path of ['.git/config', 'worker/src/index.js', 'tools/preview.mjs',
-      'README.md', 'room-ABCD.json', 'tests/client.test.mjs', '%2Fetc%2Fpasswd']) {
+      'README.md', 'room-ABCD.json', 'diagnostics.html', 'tests/client.test.mjs', '%2Fetc%2Fpasswd']) {
       assert.equal((await fetch(url + path)).status, 404, path);
     }
     const stranger = new WebSocket(wsOrigin + '/r/ABCD', { origin: 'null' });

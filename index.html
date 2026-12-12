@@ -1994,10 +1994,12 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v105">
-    <link rel="stylesheet" href="home.css?v=v105">
-    <link rel="stylesheet" href="practice.css?v=v105">
-    <link rel="stylesheet" href="stories.css?v=v105">
+    <link rel="stylesheet" href="play.css?v=v106">
+    <link rel="stylesheet" href="home.css?v=v106">
+    <link rel="stylesheet" href="practice.css?v=v106">
+    <link rel="stylesheet" href="stories.css?v=v106">
+    <link rel="stylesheet" href="history.css?v=v106">
+    <link rel="stylesheet" href="challenge.css?v=v106">
 </head>
 <body>
 
@@ -2033,6 +2035,7 @@
             <button class="ir-btn" onclick="copyRejoinLink(this)">🔗 Send rejoin link</button>
         </div>
         <!-- v62: per-device turn alerts (Web Push; iPhone needs Add to Home Screen) -->
+        <button class="pair-link hidden" id="pair-game" onclick="Partners.open()">Pair history &amp; sharing</button>
         <div id="push-row" class="ingame-room hidden" onclick="togglePush()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePush()}" role="button" tabindex="0" aria-label="Toggle turn notifications"></div>
         <div class="round-indicator-row">
             <div id="round-indicator">✦ ROUND 1 / 5 ✦</div>
@@ -2055,7 +2058,7 @@
             </div>
             <div class="action-buttons">
                 <button class="btn-clear" id="btn-clear" onclick="game.clearSelection()">Clear</button>
-                <button class="btn-submit" id="btn-submit" onclick="game.submitWord()">Submit</button>
+                <button class="btn-submit" id="btn-submit" aria-keyshortcuts="Control+Enter Meta+Enter" title="Submit (Ctrl or Command + Enter)" onclick="game.submitWord()">Submit</button>
             </div>
             <div class="ability-bar">
                 <button class="btn-ability" id="btn-shuffle" onclick="game.useAbility('shuffle')">🔀 Shuffle <span class="cost">1<span class="ticon"></span></span></button>
@@ -2109,7 +2112,7 @@
     </div>
 
     <div class="grid-panel">
-        <div class="grid-frame"><div class="grid" id="grid" role="group" aria-label="Letter board" aria-describedby="board-keys"></div><span id="board-keys" class="sr-only">Arrow keys move between tiles. Enter or Space selects a letter. Backspace removes the last letter. Escape clears the word.</span></div>
+        <div class="grid-frame"><div class="grid" id="grid" role="group" aria-label="Letter board" aria-describedby="board-keys"></div><span id="board-keys" class="sr-only">Arrow keys move between tiles. Enter or Space selects a letter. Backspace removes the last letter. Escape clears the word. Control or Command plus Enter submits.</span></div>
     </div>
 </main>
 
@@ -2140,6 +2143,7 @@
         <button id="open-favourites" class="quiet-link hidden" onclick="Stories.library()">★ Favourites</button>
         <nav class="home-footer" aria-label="Game options">
             <button id="open-setup" onclick="Home.mode('local',true)">Game setup</button>
+            <button id="open-album" onclick="Album.open()">History</button>
             <button id="home-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">Comfort</button>
         </nav>
         <p class="app-version-start"><span class="app-version"></span></p>
@@ -2275,6 +2279,7 @@
         <button type="button" id="lobby-unlock-audio" class="ingame-room hidden" onclick="initAudio()">🔊 Tap to enable game sound</button>
         <button class="btn-start" onclick="startGame()">⚡ Start Game</button>
 
+        <button type="button" id="pair-lobby" class="quiet-link pair-link" onclick="Partners.open()">Pair history &amp; sharing</button>
         <button class="quiet-link" id="customize" onclick="Home.expand()">All players &amp; settings</button>
         <div class="settings-stack">
         <button class="quiet-link" id="pin-setup" onclick="Home.pin()">✦ Save as our usual game</button>
@@ -2437,12 +2442,65 @@
             <button class="btn-start" id="btn-rematch" onclick="startRematch()">🔄 Rematch</button>
             <button class="btn-clear" id="finish-home" onclick="Home.leave()">Home</button>
         </div>
+        <div id="pair-recap" class="hidden">
+            <span id="pair-score"></span>
+            <button class="quiet-link" id="pair-after" onclick="Partners.open()">Keep a history together</button>
+            <p id="pair-warning" role="status"></p>
+            <button class="quiet-link hidden" id="pair-retry" onclick="Partners.retry()">Retry saving result</button>
+        </div>
         <button id="pick-offer" class="hidden" onclick="Stories.watch()">
             <span><span class="eyebrow">Coco’s pick</span><strong id="pick-pair"></strong><span id="pick-intro"></span></span>
             <span class="watch-symbol" aria-hidden="true">▶</span>
         </button>
         <button type="button" class="btn-replay hidden" id="btn-replay-final" onclick="openReplay()">▶ Replay the final turn</button>
         <div class="recap-section" id="recap-section"></div>
+    </div>
+</div>
+
+<div class="modal hidden" id="modal-partners">
+    <div class="modal-content book-panel">
+        <div class="book-title">
+            <h2 id="pair-heading">Pair history</h2>
+            <button data-close class="quiet-link" id="pair-close" onclick="Partners.close()">Close</button>
+        </div>
+        <p id="pair-intro"></p>
+        <div id="pair-settings">
+            <div id="pair-choices">
+                <label for="pair-select" class="book-label">Which history?</label>
+                <select id="pair-select"></select>
+                <label class="book-tick hidden" id="pair-reverse-row"><input type="checkbox" id="pair-reverse"><span id="pair-reverse-label">Switch sides</span></label>
+                <label class="book-tick hidden" id="pair-classic-row"><input type="checkbox" id="pair-classic"><span>Add our games to the Keith &amp; Shawn record on this device <small>Both people must choose this. Earlier totals stay here.</small></span></label>
+            </div>
+            <div id="pair-local">
+                <p class="book-info" id="pair-slots"></p>
+                <fieldset id="pair-yes">
+                    <legend>Take turns to agree</legend>
+                    <label class="book-tick"><input type="checkbox" id="pair-a"><span id="pair-name-a"></span></label>
+                    <label class="book-tick"><input type="checkbox" id="pair-b"><span id="pair-name-b"></span></label>
+                    <label class="book-tick hidden" id="pair-remember-row"><input type="checkbox" id="pair-remember">Remember this choice for these two profiles on this device</label>
+                </fieldset>
+                <button id="pair-apply" class="book-button" onclick="Partners.apply()" disabled>Keep our history</button>
+            </div>
+            <div id="pair-online">
+                <label class="book-tick"><input type="checkbox" id="pair-history"><span>Keep our history <small>Exchange this pair’s match IDs and final scores. Boards and word counts stay here.</small></span></label>
+                <label class="book-tick"><input type="checkbox" id="pair-words"><span>Share my added words <small id="pair-word-count"></small></span></label>
+                <p class="book-info">Both people choose separately. Sharing stops on disconnect. A game you’ve paired can still finish while you’re apart.</p>
+            </div>
+        </div>
+        <button id="pair-forget" class="quiet-link hidden" onclick="Partners.optOut()">Stop keeping this game</button>
+        <p id="pair-state" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+</div>
+
+<div class="modal hidden" id="modal-album">
+    <div class="modal-content book-panel">
+        <div class="book-title">
+            <h2>Our games</h2>
+            <button data-close class="quiet-link" id="album-close" onclick="Album.close()">Close</button>
+        </div>
+        <p class="book-info">Private to this browser. Choose a pair to revisit a game.</p>
+        <div id="album-content"></div>
+        <div class="book-footer"><a href="./backup.html" id="backup-link">Back up or restore this device</a></div>
     </div>
 </div>
 
@@ -2461,7 +2519,10 @@
   <div class="modal-content story-sheet" id="story-sheet">
     <div class="story-head">
         <div><div class="eyebrow" id="pick-round"></div><h2 id="pick-heading">Coco’s pick</h2></div>
-        <button data-close id="pick-close" class="quiet-link" onclick="Stories.close()">Close</button>
+        <div class="pick-links">
+            <button type="button" id="pick-share" class="quiet-link" onclick="Stories.share()">Challenge</button>
+            <button data-close id="pick-close" class="quiet-link" onclick="Stories.close()">Close</button>
+        </div>
     </div>
     <div class="pick-coach">
         <button id="pick-pet" type="button" title="Pet Coco" aria-label="Pet Coco for a purr"></button>
@@ -2589,12 +2650,15 @@
         <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v105"></script>
-<script src="comfort.js?v=v105"></script>
-<script src="home.js?v=v105"></script>
-<script src="practice.js?v=v105"></script>
-<script src="picks.js?v=v105"></script>
-<script src="stories.js?v=v105"></script>
+<script src="engine.js?v=v106"></script>
+<script src="comfort.js?v=v106"></script>
+<script src="home.js?v=v106"></script>
+<script src="practice.js?v=v106"></script>
+<script src="picks.js?v=v106"></script>
+<script src="stories.js?v=v106"></script>
+<script src="history.js?v=v106"></script>
+<script src="partners.js?v=v106"></script>
+<script src="challenge.js?v=v106"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -2661,7 +2725,7 @@ function statsRecordLine(){
 function renderStatsBox(){
     const el=document.getElementById('stats-box');if(!el)return;
     const cocoGames=STATS.coco&&STATS.coco.games;
-    if(!STATS.games&&!cocoGames){el.classList.add('hidden');return}
+    if((UI_MODE==='host'||UI_MODE==='join')||(!STATS.games&&!cocoGames)){el.classList.add('hidden');return}
     el.classList.remove('hidden');
     let h='';
     if(STATS.games){
@@ -3020,7 +3084,11 @@ const NET={
     },
     guestName:null,oppName:null, // v42: joiner's declared name (host side) / opponent's announced name
     open(){return this.transport==='relay' ? !!(this.ws&&this.ws.readyState===1&&this.connected) : !!(this.conn&&this.conn.open)},
-    send(m){if(this.transport==='relay'){
+    send(m){
+        // A direct peer or an older relay cannot withhold unplayed solutions.
+        // Strip those locally without changing our own save or retry buffer.
+        if(m?.state&&!m.state.over&&(!this.async||!this.caps?.sealed))m=livePacket(m);
+        if(this.transport==='relay'){
         if(this.ws&&this.ws.readyState===1){try{this.ws.send(JSON.stringify(m))}catch(e){}}
         else if(this.async&&m&&m.type==='__a'&&m.op==='move'&&game&&!game.over&&!this._offNote){
             // v58: socket is down mid-move — reassure; the welcome resync replays it
@@ -3066,12 +3134,12 @@ const NET={
         let gn=null;
         if(game&&this.myIndex>=0&&game.players[1-this.myIndex])gn=game.players[1-this.myIndex].name;
         if(this.async){this.gameCode=this.code;this.clearPending();clearEndingMarker();this._regTurn=null;const sm={type:'__a',op:'newgame',state:game.serialize(),config:CONFIG,q:++this.moveSeq,stream:this.streamId()};if(Number.isInteger(this.rev))sm.base=this.rev;this.localSeq=sm.q;this.pendingStart={m:sm,q:sm.q,code:this.code,at:Date.now()};this.saveStart();this.send(sm);showInGameRoom();regTurnSync();return}
-        this.send({type:'start',config:CONFIG,state:game.serialize(),customs:localCustomWords,guestName:gn});
+        this.send({type:'start',config:CONFIG,state:game.serialize(),guestName:gn});
     },
     // v69.1: drop the socket but keep the room identity, so a later netNudge can
     // knock again (used on the busy/full welcome paths, which can happen mid-game).
-    disconnect(){if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.connected=false;this.__busyTries=0;this.__rehello=false;this.__reseat=false;/*v70: the next knock gets the full recovery ladder again*/hbStop();updateNetDots();},
-    cleanup(){this.endingMoves.clear();this.pendingMove=null;this.pendingStart=null;this.localSeq=0;/*v64: never re-push into a different room*/if(this.peer){try{this.peer.destroy()}catch(e){}}this.peer=null;this.conn=null;if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.reconnectTries=0;this.transport=this.useRelay?'relay':'p2p';this.everConnected=false;this.connected=false;/*v68: leave the async room for real — a stale async flag/code hijacked later local games (netNudge reconnect, sendMove, saveGameState skip, cocoAttack, stats key)*/this.async=false;this.code='';this.gameCode='';this.seat=null;this.myIndex=-1;this.rev=null;this.moveStream=null;/*v71: revisions are per room*/this.caps=null;hbStop();}
+    disconnect(){Partners.reset();if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.connected=false;this.__busyTries=0;this.__rehello=false;this.__reseat=false;/*v70: the next knock gets the full recovery ladder again*/hbStop();updateNetDots();},
+    cleanup(){Partners.reset();Records.leave();this.endingMoves.clear();this.pendingMove=null;this.pendingStart=null;this.localSeq=0;/*v64: never re-push into a different room*/if(this.peer){try{this.peer.destroy()}catch(e){}}this.peer=null;this.conn=null;if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.reconnectTries=0;this.transport=this.useRelay?'relay':'p2p';this.everConnected=false;this.connected=false;/*v68: leave the async room for real — a stale async flag/code hijacked later local games (netNudge reconnect, sendMove, saveGameState skip, cocoAttack, stats key)*/this.async=false;this.code='';this.gameCode='';this.seat=null;this.myIndex=-1;this.rev=null;this.moveStream=null;/*v71: revisions are per room*/this.caps=null;hbStop();}
 };
 function randomCode(n,a){const b=new Uint8Array(1);let c='';while(c.length<n){crypto.getRandomValues(b);if(b[0]<256-256%a.length)c+=a[b[0]%a.length]}return c}
 function genCode(){return randomCode(4,'ABCDEFGHJKMNPQRSTUVWXYZ23456789')}
@@ -3177,8 +3245,6 @@ function hostRelayOpen(){
     document.getElementById('host-status').innerText='✓ Opponent connected! Press Start when ready.';
     NET.setPill('🌐','ok','Online: connected');
     NET.send({type:'side',host:NET.myName});
-    NET.send({type:'customs',words:localCustomWords});
-    NET.send({type:'stats',stats:STATS});
     if(game&&!game.over)NET.sendStart();
     else if(NET.pendingResume){
         const sv=NET.pendingResume;NET.pendingResume=null;
@@ -3187,6 +3253,7 @@ function hostRelayOpen(){
         document.getElementById('modal-start').classList.add('hidden');
         document.getElementById('coco-zone').classList.toggle('hidden',!CONFIG.cocoAttackEnabled);
         game=Game.fromState(sv.state);
+    if(game)Partners.resume(game);
         if(!game){document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2: corrupt save — don't crash
         NET.myIndex=game.players.findIndex(pl=>pl.name===NET.myName);
         game.activate();
@@ -3195,19 +3262,17 @@ function hostRelayOpen(){
     }
 }
 function hostRelayPeerLeft(){
-    NET.oppPresent=false;updateNetDots();   // v65: red dot — no popup
+    Partners.reset();NET.oppPresent=false;updateNetDots();   // v65: red dot — no popup
     if(!(game&&!game.over))document.getElementById('host-status').innerText='Opponent left — waiting for someone to join…';
 }
 // Guest side: host present.
 function guestRelayOpen(){
     document.getElementById('join-status').innerText='✓ Connected! Waiting for host to start…';
     NET.setPill('🌐','ok','Online: connected');
-    NET.send({type:'customs',words:localCustomWords});
-    NET.send({type:'stats',stats:STATS});
     announceSide();
 }
 function guestRelayPeerLeft(){
-    NET.oppPresent=false;updateNetDots();   // v65: red dot — no popup
+    Partners.reset();NET.oppPresent=false;updateNetDots();   // v65: red dot — no popup
 }
 
 // ===================== v50: async game-server transport =====================
@@ -3230,7 +3295,7 @@ function devId(){
         return d;
     }catch(e){return NET._dev||(NET._dev=Math.random().toString(36).slice(2,11)+Date.now().toString(36));}
 }
-function sendHello(){NET.send({type:'__a',op:'hello',name:NET.myName,dev:devId()});}
+function sendHello(){NET.send({type:'__a',op:'hello',name:NET.myName,dev:devId(),bond:1});}
 
 function hostGameAsync(){
     const code=genLongCode();NET.code=code;
@@ -3258,12 +3323,13 @@ function asyncEnter(code){
     connectAsync(code);
 }
 function connectAsync(code){
+    Partners.reset();
     let ws;try{ws=new WebSocket(ASYNC_URL+'/r/'+code);}catch(e){asyncFail();return}
     NET.ws=ws;
     ws.onopen=()=>{if(NET.ws!==ws)return;clearTimeout(NET.reconnectTimer);NET.reconnectTimer=null;NET.everConnected=true;NET.reconnectTries=0;
         NET.setPill('🌐','ok','Online: connected');sendHello();hbStart();};
     ws.onmessage=(ev)=>{if(NET.ws!==ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m&&m.type==='__a')asyncOnMessage(m);else if(m&&m.type==='fx')asyncFx(m);else asyncOnData(m);};
-    ws.onclose=()=>{if(NET.ws!==ws)return;NET.connected=false;hbStop();
+    ws.onclose=()=>{if(NET.ws!==ws)return;NET.connected=false;Partners.reset();hbStop();
         NET.reconnectTries=(NET.reconnectTries||0)+1;
         // v58: even the FIRST connection gets a few retries before we give up
         if(!NET.everConnected){
@@ -3324,8 +3390,38 @@ function asyncSamePosition(state){
     const st=sanitizeNetState({...state}),local=sanitizeNetState(game.serialize());
     if(!validPlayableState(st)||st.over||(st.id&&local.id&&st.id!==local.id))return false;
     if(st.cocoTimerActive&&st.timeLeft<local.timeLeft)return false;   // a newer authoritative countdown must still reconcile
+    // Live snapshots carry score ceilings but never unplayed paths.
+    for(const s of [st,local])s.players=livePacket({state:s}).state.players;
     return ['round','turnIndex','startIndex','players','tiles','cocoTimerActive','cocoPendingFor','tl','lastTurn','turns','undoV1']
         .every(k=>JSON.stringify(st[k])===JSON.stringify(local[k]));
+}
+// A closing receipt can arrive with the recap already open. Fill in only
+// matching plays. Do not disturb focus, expansion states or replay controls.
+function revealSolutions(s){
+    if(!game?.over||!s?.over||!s.id||game.id!==s.id||!Array.isArray(s.players))return;
+    const players=cleanPlayers(s.players);
+    let changed=false;
+    for(const p of game.players){
+        const source=players.find(u=>u.id===p.id&&u.name===p.name);
+        if(!source)continue;
+        p.wordsPlayed.forEach((w,i)=>{
+            const src=source.wordsPlayed[i];
+            if(!src||src.round!==w.round||src.word!==w.word||src.score!==w.score)return;
+            const sameWordPath=src.best?.ids&&!w.best?.ids&&src.best.word===w.best?.word&&src.best.score===w.best?.score;
+            if(src.best&&(!w.best||sameWordPath)){w.best=src.best;delete w.bestScore;changed=true}
+            if(src.swapBest&&!w.swapBest){w.swapBest=src.swapBest;delete w.swapScore;changed=true}
+        });
+    }
+    if(!changed||!document.querySelector('#modal-gameover:not(.hidden)'))return;
+    const section=document.getElementById('recap-section'),focus=document.activeElement;
+    const expanded=Array.from(section.querySelectorAll('details'),d=>d.open);
+    const targets=()=>Array.from(section.querySelectorAll('summary,button')).filter(b=>!b.closest('.best-word-meta'));
+    const index=section.contains(focus)?targets().indexOf(focus):-1;
+    const top=section.scrollTop;
+    game.renderRecap([...game.players].sort((a,b)=>b.score-a.score));
+    section.querySelectorAll('details').forEach((d,i)=>{if(i<expanded.length)d.open=expanded[i]});
+    if(index>=0)targets()[index]?.focus({preventScroll:true});
+    section.scrollTop=top;
 }
 function asyncOnMessage(m){
     // A delayed duplicate welcome must not resurrect a paid swap after its refund.
@@ -3343,6 +3439,7 @@ function asyncOnMessage(m){
         const accepted=m.op==='moveok'?ending.state:(m.receipt&&m.receipt.id===ending.state.id?m.receipt:(m.state&&m.state.over&&(!ending.state.id||m.state.id===ending.state.id)?m.state:null));
         // Free a redundant pending copy before saving stats, but keep the ending
         // retryable on failure. Storage errors must not block reply reconciliation.
+        if(accepted&&m.state?.id===ending.state.id)revealSolutions(m.state);
         if(accepted){ending.receipt=statsReceipt(accepted);NET.saveEndings();if(NET.pendingMove&&NET.pendingMove.q!==m.q)NET.savePending()}
         if(accepted&&NET.pendingMove&&NET.pendingMove.q===m.q)NET.clearPending();
         // Recap-only cached clients leave the preceding live players in state.
@@ -3373,7 +3470,7 @@ function asyncOnMessage(m){
             }
             // A start retry can return the original board after ANY newer local
             // push (including untracked Shuffle), or after a newer room revision.
-            if(NET.pendingStart&&m.q!=null&&m.q>=NET.pendingStart.q){NET.clearStart();if(m.state&&!older&&(m.q===NET.localSeq||m.state.over))asyncLoadGame(m.state);}
+            if(NET.pendingStart&&m.q!=null&&m.q>=NET.pendingStart.q){NET.clearStart();if(!ending&&m.state&&!older&&(m.q===NET.localSeq||m.state.over))asyncLoadGame(m.state);}
             break}
         case 'state':
             NET.clearStart();NET.noteRev(m.rev);
@@ -3385,7 +3482,7 @@ function asyncOnMessage(m){
             break;
         case 'newgame':NET.clearStart();NET.noteRev(m.rev);asyncLoadGame(m.state,m.config);break;
         case 'gameover':{NET.noteRev(m.rev);if(game)game.over=true;const gp=cleanPlayers(m.players);recordStatsOnce(gp,cleanGameId(m.gid)||(game&&game.id));regTurnSync();renderGameOver(gp);break}   // v67.1: scrub before the recap innerHTML
-        case 'peer':if(m.present){asyncSyncWords();NET.send({type:'stats',stats:STATS});}asyncPeer(m);break;   // v71: the all-time record now travels the async relay too
+        case 'peer':if(!m.present)Partners.reset();asyncPeer(m);break;
         case 'reject':{
             // v64: seatless socket (server restarted / we never re-helloed) —
             // re-introduce ourselves; the welcome re-pushes any pending move.
@@ -3459,21 +3556,65 @@ function reconcileStats(stored){
     const receipts=statsReceipts(stored&&stored.recordedGames);
     STATS.recordedGames=[...new Set([...statsReceipts(STATS.recordedGames).filter(k=>!unsavedStats.has(k)),...receipts])];
     mergeStats(stored,false);
+    // Private counters may be newer in another tab. Never ingest them
+    // through mergeStats(), whose historical inputs included network data.
+    if(stored?.wc&&typeof stored.wc==='object'&&!Array.isArray(stored.wc)){
+        const merged={...stored.wc,...STATS.wc};
+        for(const n of ['Keith','Shawn']){
+            if(!stored.wc[n])continue;
+            const list={...stored.wc[n],...STATS.wc?.[n]};
+            for(const [w,count] of Object.entries(stored.wc[n]))if(Number.isSafeInteger(count)&&count>0&&count>(list[w]||0))list[w]=count;
+            merged[n]=list;
+        }
+        STATS.wc=merged;
+    }
     for(const [key,players] of unsavedStats){
         if(receipts.includes(key)){unsavedStats.delete(key);continue}
         STATS.recordedGames.push(key);recordGameStats(players,false);
     }
     STATS.recordedGames=STATS.recordedGames.slice(-100);
 }
+// Legacy counters are only for an explicitly bound household or local solo.
+// Guest matches get the old room receipt for cached clients, but no record.
 function recordStatsOnce(ranked,gid){
-    if(NET.async&&NET.code){
-        const k='spellcoco.gover.'+NET.code;
+    const solo=NET.mode==='local'&&!NET.async&&ranked.some(p=>p.isCoco);
+    const classic=Records.regular(gid);
+    const done=Records.counted(gid);
+    if(!Records.acknowledge(gid,ranked))return Records.defer(gid);
+    if(!done){
+        if(solo||classic){
+            if(!recordApprovedStats(ranked,gid))return Records.defer(gid);
+            Records.mark(gid);
+        }else if(NET.async&&NET.code){
+            const key='spellcoco.gover.'+NET.code;
+            const id=cleanGameId(gid);
+            // Old clients recognise a truthy per-match marker. Distinguish
+            // our private, as-yet uncounted guest result from their counters
+            // so two people can still opt in from this completed recap.
+            const marker=key+'.'+id,prev=lsGet(key,null);
+            if(id&&prev!==id&&prev!==1&&!lsGet(marker,null)
+                &&!statsReceipts(lsGet('spellcoco.stats',null)?.recordedGames).includes(marker))lsSet(marker,'guest106');
+            if(!game||game.id===id)lsSet(key,id||1);
+        }
+    }
+    Records.confirm(gid);
+    if(game?.id===gid&&game.over)Partners.recap(game);
+    return true;
+}
+function recordApprovedStats(ranked,gid){
+    const online=!!(NET.async&&NET.code);
+    // Local matches use the same atomic counter + receipt path. Failure
+    // to mark an album row can never turn a retry into a second win.
+    if(online||(cleanGameId(gid)&&Records.binding(gid))){
+        const k='spellcoco.gover.'+(online?NET.code:'LOCALV106');
         const tag=cleanGameId(gid)||1,prev=lsGet(k,null),matchKey=k+'.'+tag;
         const stored=lsGet('spellcoco.stats',null);
         reconcileStats(stored);
         // Older cached clients only wrote these separate markers (including 1
         // for id-less matches). Continue honoring them for compatibility.
-        if((prev&&(prev===tag||prev===1||tag===1))||lsGet(matchKey,null)||statsReceipts(stored&&stored.recordedGames).includes(matchKey))return true;
+        const marker=lsGet(matchKey,null);
+        const late=marker==='guest106'&&Records.regular(gid);
+        if((!late&&((prev&&(prev===tag||prev===1||tag===1))||marker))||statsReceipts(stored&&stored.recordedGames).includes(matchKey))return true;
         if(!STATS.recordedGames.includes(matchKey)){
             unsavedStats.set(matchKey,ranked);STATS.recordedGames.push(matchKey);
             recordGameStats(ranked,false);
@@ -3483,7 +3624,8 @@ function recordStatsOnce(ranked,gid){
         STATS.recordedGames=STATS.recordedGames.slice(-100);
         if(!lsSet('spellcoco.stats',STATS))return false;
         unsavedStats.clear();
-        if(!prev||!game||game.id===tag)lsSet(k,tag);
+        if(late)lsSet(matchKey,1);
+        if(online&&(!prev||!game||game.id===tag))lsSet(k,tag);
         return true;
     }
     return recordGameStats(ranked);
@@ -3520,15 +3662,12 @@ function asyncShowEnding(state){
     regTurnSync();   // v59: mark finished in My Games on every ending path
     renderGameOver(ranked);
 }
-// v54: in async, BOTH players are 'host' and the server simply FORWARDS any
-// non-'__a' message — so the custom-word consent + dictionary sync the old
-// host/guest handlers owned never ran online. Route those here. wordreq =
-// opponent asks to add a word (Allow/Refuse modal); wordok/addword = approved.
+// A guest can propose a single word. Only matching one-use replies are accepted.
 function asyncOnData(m){
     if(!m||typeof m!=='object')return;
+    if(m.type==='bond'){Partners.receive(m);return}
     switch(m.type){
-        case 'customs':mergeRemoteWords(m.words);break;
-        case 'stats':mergeStats(m.stats);break;
+        case 'customs':case 'stats':case 'addword':break; // Private, even on an older relay.
         case 'side':{
             const nm=validPlayerName(m.host||m.guest||'');
             if(nm&&nm!==NET.myName){           // ignore an opponent still sharing our name (they'll auto-correct)
@@ -3537,10 +3676,7 @@ function asyncOnData(m){
             }
             break;
         }
-        case 'wordreq':{const w=cleanNetWord(m.w);if(w)showWordRequest(w);break}
-        case 'wordok':{const w=cleanNetWord(m.w);if(!w)break;addCustomWord(w,true);if(game){game.showToast(`📖 ${oppName()} approved "${w}" — play it!`);quietUI()}break}
-        case 'wordno':{const w=cleanNetWord(m.w);if(w&&game)game.showToast(`🙀 ${oppName()} vetoed "${w}"`);break}
-        case 'addword':{const w=cleanNetWord(m.w);if(!w)break;addCustomWord(w,true);if(game){game.showToast(`📖 ${w} added by ${oppName()}`);quietUI()}break}
+        case 'wordreq':case 'wordok':case 'wordno':Partners.approval(m);break;
         // v77: undo needs no consent. A v76 opponent still asks first, so say
         // yes at once; their undo then arrives with their next state push.
         case 'undoreq':NET.send({type:'undook'});break;
@@ -3553,10 +3689,9 @@ function asyncOnData(m){
 // change the board, and a push from the non-active player just gets rejected
 // (which used to surface as a baffling "not your turn" toast).
 function quietUI(){if(!game)return;NET.quiet=true;try{game.updateUI()}finally{NET.quiet=false}}
-function asyncSyncWords(){if(localCustomWords&&localCustomWords.length)NET.send({type:'customs',words:localCustomWords});}
 function asyncWelcome(m){
     // v73: what this relay deployment supports (older relays send no caps)
-    if(!m.busy)NET.caps=Array.isArray(m.caps)?{livesel:m.caps.includes('livesel')}:null;
+    if(!m.busy)NET.caps=Array.isArray(m.caps)?{livesel:m.caps.includes('livesel'),sealed:m.caps.includes('sealed')}:null;
     // v67: seat names come from the other device's hello — strip anything
     // that isn't name-shaped before they reach pills, cards, or toasts.
     if(m&&Array.isArray(m.names))m.names=m.names.map(n=>n?cleanNameStr(n):n);
@@ -3625,8 +3760,6 @@ function asyncWelcome(m){
         rememberId(NET.code,m.names[m.seat]);
     }
     announceSide();   // v55: tell the peer our FINAL identity so they can lock too
-    asyncSyncWords();   // v54: share custom words on connect (consent + dictionary sync)
-    NET.send({type:'stats',stats:STATS});   // v71: the all-time record never crossed the async relay (only the dormant P2P/legacy paths sent it)
     NET.restoreStart();
     NET.restorePending();   // v71: a move from a previous page load that never got acked
     NET.restoreEndings();
@@ -3703,6 +3836,7 @@ function asyncLoadGame(state,config,pending=false){
     if(!game){console.warn('SpellCoco: malformed room state — not loading');document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2
     NET.myIndex=NET.seat;
     NET.gameCode=NET.code;   // v58: this game object belongs to THIS room
+    Partners.start(game);
     game.activate();
     regTurnSync();   // v59: register/refresh this game in My Games right away
     if(game.over){if(pending)renderGameOver(cleanPlayers(state.players).sort((a,b)=>b.score-a.score));else asyncShowEnding(state);return;}   // v58: finished room → recap, not a live board
@@ -4046,7 +4180,7 @@ function asyncFx(m){if(!game)return;if(m.toast)game.showToast(netSafeHtml(m.toas
 let UI_MODE='local'; // v41: 'local' | 'solo' | 'host' | 'join' — NET.mode stays networking-only
 function setMode(m){
     NET.cleanup();UI_MODE=m;
-    Home.changed(m);
+    Home.changed(m);Partners.mode(m);
     NET.mode=(m==='host'||m==='join')?m:'local';NET.setPill('');
     updateAudioPrompt();
     unlockIdentity();ONLINE_TAPPED=false;NET.oppName=null;   // v58: each game locks fresh — don't inherit last game's lock
@@ -4059,6 +4193,7 @@ function setMode(m){
     document.getElementById('online-join-panel').classList.toggle('hidden',m!=='join');
     const sb=document.querySelector('#modal-start .btn-start');
     if(m==='host'||m==='join'){NET.myName=onlineMyName();renderOnlineSide()}
+    renderStatsBox();
     if(m==='join'){sb.innerText='⏳ Waiting for host to start…';sb.disabled=true}
     else{sb.innerText='⚡ Start Game';sb.disabled=false;if(m==='host')hostGame()}
 }
@@ -4143,12 +4278,28 @@ function cleanBestRec(b){
 }
 function cleanSwapRec(s){if(!s||typeof s!=='object')return null;const w=cleanWordStr(s.word);if(!w)return null;return{from:cleanChar(s.from),to:cleanChar(s.to),word:w,score:cleanInt(s.score,99999)}}
 function cleanTileSnap(t){if(!t||typeof t!=='object')return null;return{char:cleanChar(t.char),multiplier:cleanMult(t.multiplier),baseValue:cleanInt(t.baseValue,99),effectiveValue:cleanInt(t.effectiveValue,999),hasGem:!!t.hasGem}}
+function livePacket(m){
+    const project=players=>players.map(p=>({...p,wordsPlayed:(p.wordsPlayed||[]).map(w=>{
+        if(!w?.best&&!w?.swapBest)return w;
+        const copy={...w};
+        if(w.best?.word===w.word&&w.best)copy.best={word:w.word,score:w.best.score};
+        else if(w.best){copy.best=null;copy.bestScore=w.best.score}
+        if(w.swapBest){copy.swapBest=null;copy.swapScore=w.swapBest.score}
+        return copy;
+    })}));
+    const state={...m.state};
+    if(Array.isArray(state.players))state.players=project(state.players);
+    if(Array.isArray(state.finalPlayers))state.finalPlayers=project(state.finalPlayers);
+    return {...m,state};
+}
 function cleanPlayedWord(w){
     if(!w||typeof w!=='object')return null;const word=cleanWordStr(w.word);if(!word)return null;
     return{word:word,score:cleanInt(w.score,99999),round:cleanInt(w.round,99),gemCount:cleanInt(w.gemCount,99),
         wordMult:cleanInt(w.wordMult,9)||1,longBonus:cleanInt(w.longBonus,9999),
         tiles:Array.isArray(w.tiles)?w.tiles.map(cleanTileSnap).filter(Boolean):[],
-        best:cleanBestRec(w.best),swapBest:cleanSwapRec(w.swapBest)};
+        best:cleanBestRec(w.best),swapBest:cleanSwapRec(w.swapBest),
+        ...(!w.best&&Number.isInteger(w.bestScore)?{bestScore:cleanInt(w.bestScore,99999)}:{}),
+        ...(!w.swapBest&&Number.isInteger(w.swapScore)?{swapScore:cleanInt(w.swapScore,99999)}:{})};
 }
 function cleanAbilityLog(al){
     const out={};if(!al||typeof al!=='object')return out;
@@ -4354,11 +4505,11 @@ function cleanPlayers(arr){return Array.isArray(arr)?arr.map(cleanPlayer).filter
 
 function pickSeat(n,t){
     const other=n===1?2:1;
-    SEATS[n].type=t;
+    Records.choose(null);SEATS[n].type=t;
     if(t!=='Guest'&&SEATS[other].type===t)SEATS[other].type=(t==='Keith'?'Shawn':'Keith');
-    renderSeatPickers();saveSettings();
+    renderSeatPickers();saveSettings();Partners.refresh();
 }
-function guestNameChanged(n,input){SEATS[n].guest=sanitizeGuestName(input.value);input.value=SEATS[n].guest;saveSettings()}
+function guestNameChanged(n,input){Records.choose(null);SEATS[n].guest=sanitizeGuestName(input.value);input.value=SEATS[n].guest;saveSettings();Partners.refresh()}
 function pickSoloYou(t){SOLO.you=t;renderSeatPickers();saveSettings()}
 function soloGuestChanged(input){SOLO.guest=sanitizeGuestName(input.value);input.value=SOLO.guest;saveSettings()}
 function pickMood(m){if(COCO_MOODS[m])SOLO.mood=m;renderSeatPickers();saveSettings()}
@@ -4431,8 +4582,6 @@ function _hostGameP2P(){
             document.getElementById('host-status').innerText='✓ Opponent connected! Press Start when ready.';
             NET.setPill('🌐','ok','Online: connected');
             NET.send({type:'side',host:NET.myName});
-            NET.send({type:'customs',words:localCustomWords});
-            NET.send({type:'stats',stats:STATS});
             if(game&&!game.over)NET.sendStart();
             else if(NET.pendingResume){
                 const sv=NET.pendingResume;NET.pendingResume=null;
@@ -4441,6 +4590,7 @@ function _hostGameP2P(){
                 document.getElementById('modal-start').classList.add('hidden');
                 document.getElementById('coco-zone').classList.toggle('hidden',!CONFIG.cocoAttackEnabled);
                 game=Game.fromState(sv.state);
+    if(game)Partners.resume(game);
                 if(!game){document.getElementById('modal-start').classList.remove('hidden');return;}   // v67.2: corrupt save
                 NET.myIndex=game.players.findIndex(pl=>pl.name===NET.myName);
                 game.activate();
@@ -4451,7 +4601,7 @@ function _hostGameP2P(){
         conn.on('data',m=>{if(NET.conn===conn)hostOnData(m)});   // v69.1: a superseded pipe must not keep feeding the host
         conn.on('close',()=>{
             if(NET.conn!==conn)return;   // v68: a superseded connection closing must not mark the live one as gone
-            NET.connected=false;NET.oppPresent=false;NET.setPill('⚠','bad','Online: disconnected');
+            Partners.reset();NET.connected=false;NET.oppPresent=false;NET.setPill('⚠','bad','Online: disconnected');
             if(!(game&&!game.over))document.getElementById('host-status').innerText='Opponent left — waiting for someone to join…';
         });
     });
@@ -4467,21 +4617,17 @@ function _joinGameP2P(){
     peer.on('open',()=>{
         if(NET.peer!==peer)return;
         const conn=peer.connect('spellcoco-'+code,{reliable:true});NET.conn=conn;
-        conn.on('open',()=>{NET.connected=true;NET.oppPresent=true;document.getElementById('join-status').innerText='✓ Connected! Waiting for host to start…';NET.setPill('🌐','ok','Online: connected');NET.send({type:'customs',words:localCustomWords});NET.send({type:'stats',stats:STATS});announceSide()});
+        conn.on('open',()=>{NET.connected=true;NET.oppPresent=true;document.getElementById('join-status').innerText='✓ Connected! Waiting for host to start…';NET.setPill('🌐','ok','Online: connected');announceSide()});
         conn.on('data',m=>guestOnData(m));
-        conn.on('close',()=>{NET.connected=false;NET.oppPresent=false;NET.setPill('⚠','bad','Online: disconnected');document.getElementById('join-status').innerText='⚠ Connection closed'});
+        conn.on('close',()=>{Partners.reset();NET.connected=false;NET.oppPresent=false;NET.setPill('⚠','bad','Online: disconnected');document.getElementById('join-status').innerText='⚠ Connection closed'});
     });
 }
 function hostOnData(m){
     if(!m||typeof m!=='object')return;
     switch(m.type){
-        case 'customs':mergeRemoteWords(m.words);break;
-        case 'stats':mergeStats(m.stats);break;
+        case 'customs':case 'stats':case 'addword':break; // Private, even on an older relay.
         case 'side':{if(typeof m.guest==='string'){NET.guestName=validPlayerName(m.guest);NET.oppName=NET.guestName;const el=document.getElementById('host-opp-side');if(el)el.innerText=`Opponent is playing as ${NET.guestName}`;}break}
-        case 'wordreq':{const w=cleanNetWord(m.w);if(w)showWordRequest(w);break}
-        case 'wordok':{const w=cleanNetWord(m.w);if(!w)break;addCustomWord(w,true);if(game){game.showToast(`📖 ${oppName()} approved "${w}" — play it!`);game.updateUI()}break}
-        case 'wordno':{const w=cleanNetWord(m.w);if(w&&game)game.showToast(`🙀 ${oppName()} vetoed "${w}"`);break}
-        case 'addword':{const w=cleanNetWord(m.w);if(!w)break;addCustomWord(w,true);if(game){game.showToast(`📖 ${w} added by opponent`);game.updateUI()}break}
+        case 'wordreq':case 'wordok':case 'wordno':Partners.approval(m);break;
         case 'sel':if(game&&game.turnIndex!==NET.myIndex){NET.quiet=true;try{game.applySelection(m.ids,true)}finally{NET.quiet=false}}break;   // v67.4: try/finally so a bad payload can't leave NET.quiet stuck (would stop later sync)
         case 'act':if(game)game.handleRemoteAction(m);break;
     }
@@ -4501,23 +4647,18 @@ function guestOnData(m){
             }
             announceSide();
             break}
-        case 'customs':mergeRemoteWords(m.words);break;
-        case 'stats':mergeStats(m.stats);break;
-        case 'wordreq':{const w=cleanNetWord(m.w);if(w)showWordRequest(w);break}
-        case 'wordok':{const w=cleanNetWord(m.w);if(!w)break;addCustomWord(w,true);if(game){game.showToast(`📖 ${oppName()} approved "${w}" — play it!`);game.updateUI()}break}
-        case 'wordno':{const w=cleanNetWord(m.w);if(w&&game)game.showToast(`🙀 ${oppName()} vetoed "${w}"`);break}
-        case 'addword':{const w=cleanNetWord(m.w);if(!w)break;addCustomWord(w,true);if(game)game.updateUI();break}
+        case 'customs':case 'stats':case 'addword':break; // Private, even on an older relay.
+        case 'wordreq':case 'wordok':case 'wordno':Partners.approval(m);break;
         case 'start':guestStart(m);break;
         case 'state':if(game)game.applyState(m.state,true);break;
         case 'timer':if(game){game.cocoTimerActive=m.on;game.timeLeft=m.t;game.updateTimerDisplay()}break;
         case 'fx':if(game){if(m.toast)game.showToast(netSafeHtml(m.toast),true,cleanScoreEvent(m.event));if(m.overlay)game.showRoundOverlay(netSafeHtml(m.overlay.t),netSafeHtml(m.overlay.s),true);if(m.celebrate)game.showCelebration(netSafeHtml(m.celebrate),true,cleanScoreEvent(m.event));if(m.coco)game.showCocoOverlay(true);if(m.bubble&&game){window._lastPersonalityAt=Date.now();game.aiLater(()=>cocoSpeak(m.bubble),cleanInt(m.bubbleDelay,20000)||3400,false)}if(m.sfx&&Object.prototype.hasOwnProperty.call(SFX,m.sfx)&&typeof SFX[m.sfx]==='function')SFX[m.sfx]()}break;
-        case 'gameover':{if(game){game.over=true;game.lastTurn=cleanTurnLog(m.lastTurn,true);game.turns=mergeTurns(game.turns,cleanTurns(m.turns),game.lastTurn)}const gp=cleanPlayers(m.players);recordGameStats(gp);renderGameOver(gp);break}   // v67.1: scrub before the recap innerHTML; v74: the sealed final turn
+        case 'gameover':{if(game){game.over=true;game.lastTurn=cleanTurnLog(m.lastTurn,true);game.turns=mergeTurns(game.turns,cleanTurns(m.turns),game.lastTurn)}const gp=cleanPlayers(m.players);recordStatsOnce(gp,game?.id);renderGameOver(gp);break}   // v67.1: scrub before the recap innerHTML; v74: the sealed final turn
     }
 }
 function guestStart(m){
     CONFIG=normalizeConfig(m.config);CONFIG.solo=null;   // v69.1: never from the wire
     if(typeof m.guestName==='string'&&m.guestName)NET.myName=validPlayerName(m.guestName); // v42: final (deduped) identity
-    mergeRemoteWords(m.customs);
     soundEnabled=document.getElementById('sound-toggle').checked;
     document.getElementById('btn-mute').innerText=soundEnabled?'🔊':'🔇';
     document.getElementById('btn-mute').classList.toggle('active',soundEnabled);
@@ -4539,9 +4680,15 @@ function normalizeConfig(c){return sanitizeConfig(c)}   // v67.1: full type vali
 // copy of the slot (or another tab) can't spend a refund a second time.
 const UNDO_SLOT='spellcoco.undo.v1';
 function swapToken(){return randomCode(24,'abcdefghijklmnopqrstuvwxyz0123456789')}
+// Once this tab has actually saved or resumed a local match, do not let
+// stale play overwrite another tab's newer turn, replacement or finish.
+function currentLocalSave(g){
+    if(NET.async||NET.mode!=='local'||g?._saveCopy===undefined)return true;
+    try{return localStorage.getItem('spellcoco.save')===g._saveCopy}catch{return false}
+}
 function saveGameState(){
     if(NET.mode==='join'||NET.async||!game||game.over)return;
-    if(game._undoStamp&&game._undoStamp!==lsGet(UNDO_SLOT,null)){
+    if(!currentLocalSave(game)||(game._undoStamp&&game._undoStamp!==lsGet(UNDO_SLOT,null))){
         game.lastSwap=null;
         document.getElementById('btn-undo-swap').classList.add('hidden');
         if(!game._staleSave)game.note('Another tab changed the saved game. Reload to resume the latest turn.');
@@ -4550,7 +4697,11 @@ function saveGameState(){
     }
     const state=game.serialize();
     if(state.undoV1)state.undoV1.token=swapToken();
-    const ok=lsSet('spellcoco.save',{config:CONFIG,state,ts:Date.now(),online:NET.mode==='host',hostName:NET.myName});
+    const data={config:CONFIG,state,ts:Date.now(),online:NET.mode==='host',hostName:NET.myName};
+    const ok=lsSet('spellcoco.save',data);
+    if(ok)game._saveCopy=JSON.stringify(data);
+    else if(!game._saveFailed)game.note('This turn couldn’t be saved. Keep this page open and check free space.');
+    game._saveFailed=!ok;
     if(ok&&state.undoV1&&lsSet(UNDO_SLOT,state.undoV1.token)){
         game._undoStamp=game.lastSwap.token=state.undoV1.token;
     }else{
@@ -4569,6 +4720,7 @@ function checkSavedGame(){
         (sv.online?'<br><span style="color:var(--ink-dim);font-size:0.85rem;">Resuming re-opens your room — it continues when your opponent rejoins.</span>':'');
 }
 function resumeSavedGame(){
+    const raw=Home.rawSave();
     const sv=lsGet('spellcoco.save',null);if(!sv)return;
     if(!sv.online&&NET.async)setMode('local');
     if(sv.online){
@@ -4588,6 +4740,7 @@ function resumeSavedGame(){
     document.getElementById('modal-start').classList.add('hidden');
     document.getElementById('coco-zone').classList.toggle('hidden',!CONFIG.cocoAttackEnabled);
     game=Game.fromState(sv.state);
+    if(game){game._saveCopy=raw;Partners.resume(game)}
     if(!game){document.getElementById('modal-start').classList.remove('hidden');document.getElementById('resume-desc').textContent='This save could not be opened. It is still on this device.';return;}   // v67.2: corrupt local save
     game.activate();
     game.showRoundOverlay(`Round ${game.round}`,`${game.currentPlayer.name}'s turn — welcome back!`);
@@ -4896,7 +5049,7 @@ function cocoReactionFor(p,r,g){
     const w=r.word,n=p&&p.name;
     if(w&&n&&!p.isCoco){
         const seeded=Array.isArray(COCO_PET_SEEDS[n])&&COCO_PET_SEEDS[n].indexOf(w)>=0;
-        const cnt=(STATS.wc&&STATS.wc[n]&&STATS.wc[n][w])||0;
+        const cnt=Records.count(g,p,w);
         if((seeded||cnt>=3)&&personalityDraw()<0.45){
             const pool=Array.isArray(COCO_TEASE[n])?COCO_TEASE[n]:COCO_TEASE.generic;
             return pool[Math.floor(personalityDraw()*pool.length)].replace('{W}',w);
@@ -4952,6 +5105,7 @@ function _cocoPump(){
     const wait=Math.max(FX.overlayUntil,FX.loungeUntil)-Date.now();
     if(wait>0){_cocoSchedule(wait+250);return}
     if(COCO_SAY.showing){   // let the current bubble land, then blink-swap
+        if(document.activeElement===document.getElementById('coco-bubble'))return; // blur resumes the queue
         const upFor=Date.now()-COCO_SAY.openAt;
         const minimum=COCO_MIN_SHOW*Comfort.speech();
         if(upFor<minimum){_cocoSchedule(minimum-upFor);return}
@@ -4969,18 +5123,44 @@ function _cocoRender(bub){
     b.classList.toggle('from-left',onLeft);
     b.classList.toggle('from-right',!onLeft);
     b.classList.remove('hidden');
+    if(b.innerText)b.setAttribute('aria-label',b.innerText+' · Dismiss Coco’s message');
+    positionSpeech(b,lounge);
     lounge.classList.add('speaking');
     COCO_SAY.current=bub;
     COCO_SAY.showing=true;COCO_SAY.openAt=Date.now();
     clearTimeout(COCO_SAY.hideTimer);
-    COCO_SAY.hideTimer=setTimeout(()=>{
+    const expire=()=>{
+        if(document.activeElement===b)return;
         _cocoHide(COCO_SAY.q.length>0);
         if(COCO_SAY.q.length)_cocoSchedule(COCO_BLINK);
-    },(3800+(bub.lines.length-1)*1200)*Comfort.speech());
+    };
+    b.onfocus=()=>{clearTimeout(COCO_SAY.hideTimer);COCO_SAY.hideTimer=null};
+    b.onblur=()=>{
+        if(!COCO_SAY.showing||COCO_SAY.current!==bub)return;
+        clearTimeout(COCO_SAY.hideTimer);
+        COCO_SAY.hideTimer=setTimeout(expire,900);
+        if(COCO_SAY.q.length)_cocoSchedule(900);
+    };
+    COCO_SAY.hideTimer=setTimeout(expire,(3800+(bub.lines.length-1)*1200)*Comfort.speech());
 }
+// Keep the familiar cheek tail whenever there is space. When zoom or a
+// partially scrolled page leaves no room, place a readable card on the
+// opposite edge of the viewport, clear of Coco's face.
+function positionSpeech(b,lounge){
+    b.classList.remove('edge-speech','speech-bottom');
+    const r=b.getBoundingClientRect(),h=window.innerHeight;
+    if(!(r.top<4||r.bottom>h-4))return;
+    const face=lounge.getBoundingClientRect();
+    b.classList.add('edge-speech');
+    b.classList.toggle('speech-bottom',face.top+face.height/2<h/2);
+    b.scrollTop=0;
+}
+window.addEventListener('resize',()=>{
+    if(COCO_SAY.showing)positionSpeech(document.getElementById('coco-bubble'),document.getElementById('coco-lounge'));
+});
 function _cocoHide(more){
     const b=document.getElementById('coco-bubble'),lounge=document.getElementById('coco-lounge');
-    if(b)b.classList.add('hidden');
+    if(b){b.onblur=null;b.onfocus=null;b.classList.add('hidden')}
     if(lounge&&!more)lounge.classList.remove('speaking');   // eyes stay open mid-blink
     COCO_SAY.showing=false;
 }
@@ -5109,7 +5289,7 @@ const BUILT_IN_WORDS=["THE","AND","FOR","ARE","BUT","NOT","YOU","ALL","ANY","CAN
 let trie=WordEngine.Trie.fromWords(BUILT_IN_WORDS),trieBuilt=false;
 let baseWordCount=trie.words;
 let dictFileLoaded=false;
-let customWords=[];
+let customWords=[],privateBase=false,privateExtras=false;
 const remoteWords=new Set();   // added by the opponent this session (not saved locally)
 function buildTrie(ws){trie=WordEngine.Trie.fromWords(ws);trieBuilt=true}
 function addExtraWords(t){for(const list of [customWords,localCustomWords,remoteWords])for(const w of list)t.insert(w,WordEngine.EXTRA)}
@@ -5135,7 +5315,6 @@ function addCustomWord(w,fromNet){
     lsSet('spellcoco.customWords',localCustomWords);
     trie.insert(w,WordEngine.EXTRA);
     renderCustomWordList();
-    if(!fromNet&&NET.mode!=='local'&&NET.open())NET.send({type:'addword',w:w});
     return true;
 }
 function removeCustomWord(w){
@@ -5171,7 +5350,7 @@ function proposeWord(w){
     w=String(w||'').trim().toUpperCase();
     if(!/^[A-Z]{2,15}$/.test(w))return;
     if(isValidWord(w)){if(game)game.showToast(`${w} is already a valid word!`);return}
-    NET.send({type:'wordreq',w:w});
+    Partners.propose(w);
     const msg=`📨 Asked ${oppName()} to allow "${w}"…`;
     if(game)game.showToast(msg);
     else{const st=document.getElementById('custom-status');st.innerText=msg;st.style.color='var(--ink-dim)'}
@@ -5180,13 +5359,13 @@ function showWordRequest(w){
     if(typeof w!=='string'||! /^[A-Z]{2,15}$/.test(w))return;
     NET.pendingWordReq=w;
     document.getElementById('wordreq-text').innerHTML=
-        `<strong>${escHtml(oppName())}</strong> wants to add <button type="button" aria-label="Define ${w}" class="definable" onclick="defineWord('${w}')">${w}</button> to your shared dictionary.<br><span style="font-size:0.82rem;color:var(--ink-dim);">(tap the word to look it up first)</span>`;
+        `<strong>${escHtml(oppName())}</strong> wants to add <button type="button" aria-label="Define ${w}" class="definable" onclick="defineWord('${w}')">${w}</button> to both dictionaries.<br><span style="font-size:0.82rem;color:var(--ink-dim);">(tap the word to look it up first)</span>`;
     document.getElementById('modal-wordreq').classList.remove('hidden');
 }
 function answerWordRequest(ok){
     document.getElementById('modal-wordreq').classList.add('hidden');
     const w=NET.pendingWordReq;NET.pendingWordReq=null;
-    if(!w)return;
+    if(!w||!Partners.canAnswer(w))return;
     if(ok){
         addCustomWord(w,true);
         NET.send({type:'wordok',w:w});
@@ -5256,7 +5435,7 @@ function buildBaseIndex(text,onReady){
     watchdog=setTimeout(local,15000);   // a worker that never answers mustn't strand the full list
     try{w.postMessage({text:text,max:25})}catch(e){local()}
 }
-function loadDictionary(input){const f=input.files[0];if(!f)return;const r=new FileReader;r.onload=e=>processDictionaryText(e.target.result);r.readAsText(f)}
+function loadDictionary(input){const f=input.files[0];if(!f)return;const r=new FileReader;r.onload=e=>{if(processDictionaryText(e.target.result))privateBase=true};r.readAsText(f)}
 function processDictionaryText(text){
     const ds=document.getElementById('dict-status');
     if(!hasUsableWords(text)){ds.innerText='No usable words — use 2–25 letters, A–Z only';return false}
@@ -5270,7 +5449,7 @@ function loadCustomWords(input){
     const f=input.files[0];if(!f)return;
     const r=new FileReader;
     r.onload=e=>{
-        customWords=parseWordList(e.target.result,15);
+        privateExtras=true;customWords=parseWordList(e.target.result,15);
         const stat=document.getElementById('custom-status');
         stat.innerText=`✓ ${customWords.length} custom word${customWords.length!==1?'s':''}`;
         stat.style.color='var(--pink-hi)';
@@ -5644,12 +5823,15 @@ class Game{
         this.replenishGems();
     }
 
-    focusTile(id){
+    focusTile(id,navigate=false){
         if(!Number.isInteger(id)||id<0||id>=25)return;
         this._gridFocus=id;
         const grid=document.getElementById('grid');
         grid.querySelectorAll('.tile').forEach(el=>el.tabIndex=Number(el.dataset.id)===id?0:-1);
-        const el=grid.querySelector(`[data-id="${id}"]`);if(el)el.focus({preventScroll:true});
+        const el=grid.querySelector(`[data-id="${id}"]`);if(el){
+            el.focus({preventScroll:true});
+            if(navigate)el.scrollIntoView?.({block:'nearest',inline:'nearest'});
+        }
     }
     handleGridKey(e){
         if(this._dead||this.over)return;
@@ -5657,8 +5839,13 @@ class Game{
         const id=Number(tile.dataset.id);if(!Number.isInteger(id))return;
         const row=Math.floor(id/5),col=id%5;
         const next={ArrowLeft:col>0?id-1:id,ArrowRight:col<4?id+1:id,ArrowUp:row>0?id-5:id,ArrowDown:row<4?id+5:id,Home:row*5,End:row*5+4};
-        if(Object.prototype.hasOwnProperty.call(next,e.key)){e.preventDefault();this.focusTile(next[e.key]);return}
+        if(Object.prototype.hasOwnProperty.call(next,e.key)){e.preventDefault();this.focusTile(next[e.key],true);return}
         if(!this.myTurn)return;
+        if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+            e.preventDefault();
+            if(!e.repeat&&!this.pendingSwap&&!document.getElementById('btn-submit').disabled)this.submitWord();
+            return;
+        }
         if(e.key==='Enter'||e.key===' '){e.preventDefault();this._kbAt=Date.now();if(!e.repeat)this.handleTileClick(id)}   // v71: _kbAt lets the click listener drop the keyup-synthesized click that Space can still produce
         else if(e.key==='Escape'){e.preventDefault();if(this.pendingSwap)this.cancelSwap();else this.clearSelection()}
         else if(e.key==='Backspace'){e.preventDefault();if(this.selection.length)this.handleTileClick(this.selection[this.selection.length-1])}
@@ -5752,8 +5939,8 @@ class Game{
             gemCount:r.gemCount, longBonus:r.longBonus, wordMult:r.wordMult,
             tiles:r.tileData,
             // An identical path is already in the turn log. Keep compact outboxes viable.
-            best:best?{word:best.word,score:best.score,...(best.ids&&best.ids.join()!==this.selection.join()?{ids:best.ids.slice()}:{})}:null,
-            swapBest:swapBest
+            best:best&&Partners.safeAlternative(best.word,r.word)?{word:best.word,score:best.score,...(best.ids&&best.ids.join()!==this.selection.join()?{ids:best.ids.slice()}:{})}:null,
+            swapBest:swapBest&&Partners.safeAlternative(swapBest.word,r.word)?swapBest:null
         });
 
         // v76: the long-word bonus rides in the same Coco bubble, right under
@@ -5777,7 +5964,8 @@ class Game{
         if(swapBest)this.showToast(`🔄 With a swap: ${swapBest.score} pts was possible`,false,event);
         // v62: track how often each player leans on a word (fuels Coco's
         // pet-word teasing). Device-local, 4+ letters only, pruned at 400.
-        if(r.word.length>=4&&p&&!p.isCoco){
+        if(r.word.length>=4&&p&&!p.isCoco&&Records.regular(this.id)){
+            reconcileStats(lsGet('spellcoco.stats',null));
             STATS.wc=STATS.wc||{};const wm=STATS.wc[p.name]=Object.hasOwn(STATS.wc,p.name)?STATS.wc[p.name]:{};
             wm[r.word]=(wm[r.word]||0)+1;
             const ks=Object.keys(wm);if(ks.length>400)for(const k of ks)if(wm[k]<2)delete wm[k];
@@ -5893,8 +6081,10 @@ class Game{
         // v58: rank a COPY for the recap — this.players keeps SEAT order so the
         // closing state pushed to the server stays seat-accurate.
         const ranked=[...this.players].sort((a,b)=>b.score-a.score);
-        if(!NET.async&&(lsGet('spellcoco.save',null)?.state?.id||null)===(this.id||null)){lsDel('spellcoco.save');lsDel(UNDO_SLOT)}
-        if(!NET.async)recordStatsOnce(ranked,this.id);
+        const latest=currentLocalSave(this);
+        if(!NET.async&&latest&&(lsGet('spellcoco.save',null)?.state?.id||null)===(this.id||null)){lsDel('spellcoco.save');lsDel(UNDO_SLOT)}
+        if(!NET.async&&latest)recordStatsOnce(ranked,this.id);
+        if(!latest)this._staleSave=true;
         if(NET.async){
             const ending=NET.sendMove(this.serialize());   // closing push (over:true) — v64: tracked until acked
             NET.send({type:'__a',op:'gameover',players:JSON.parse(JSON.stringify(ranked)),gid:this.id,q:ending.q,base:ending.base,stream:ending.stream,closing:true});   // v71: which match this recap belongs to
@@ -5913,10 +6103,11 @@ class Game{
             ?`🤝 It's a draw at ${winner.score} pts!`
             :`👑 ${winner.name} Wins with ${winner.score} pts!`;
 
-        let html='<div style="text-align:center;font-size:0.92rem;color:var(--ink-soft);margin-bottom:10px;">🏆 '+statsRecordLine()+'</div>';
+        Partners.recap(this);
+        let html='';
         players.forEach((p,pi)=>{
-            const wb=p.wordsPlayed.filter(w=>w.best&&w.best.score>0);
-            const eff=wb.length?Math.round(100*wb.reduce((t,w)=>t+w.score,0)/wb.reduce((t,w)=>t+w.best.score,0)):null;
+            const wb=p.wordsPlayed.filter(w=>(w.best?.score??w.bestScore)>0);
+            const eff=wb.length?Math.round(100*wb.reduce((t,w)=>t+w.score,0)/wb.reduce((t,w)=>t+(w.best?.score??w.bestScore),0)):null;
             const best=p.wordsPlayed.reduce((b,w)=>w.score>(b?.score||0)?w:b,null);
             const rounds={};
             p.wordsPlayed.forEach(w=>{if(!rounds[w.round])rounds[w.round]=[];rounds[w.round].push(w)});
@@ -5946,8 +6137,8 @@ class Game{
                     const isBest=best&&w===best;
                     const multLabel=w.wordMult>1?` ×${w.wordMult}W`:'';
                     const longLabel=w.longBonus>0?` +${w.longBonus} long`:'';
-                    const bestLabel=w.best?(w.best.score>w.score?` · <span class="best-word-meta">board best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})</span>`:` · <span class="best-word-meta">🏆 best possible</span>`):'';
-                    const swapLabel=w.swapBest?` · <span class="best-word-meta">🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})</span>`:'';
+                    const bestLabel=w.best?(w.best.score>w.score?` · <span class="best-word-meta">board best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})</span>`:` · <span class="best-word-meta">🏆 best possible</span>`):w.bestScore?` · <span class="best-word-meta">Best possible ${w.bestScore} pts</span>`:'';
+                    const swapLabel=w.swapBest?` · <span class="best-word-meta">🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})</span>`:w.swapScore?` · <span class="best-word-meta">With a swap ${w.swapScore} pts</span>`:'';
                     html+=`<div class="recap-word-row">
                         <div class="recap-word-main">
                             <button type="button" aria-label="Define ${w.word}" class="recap-word-name definable${isBest?' best':''}" onclick="defineWord('${w.word}')">${isBest?'⭐ ':''}${w.word}</button>
@@ -6033,7 +6224,7 @@ class Game{
         const t=this.tiles[s.tileId];
         // Recovered receipts must match the saved match's configured price.
         // Once accepted, v77 still refunds the actual debit even if settings change.
-        if(!t||t.char!==s.to||(this.id&&!readSwapWindow(this.serialize(),this._paidSwapCost))
+        if(!t||t.char!==s.to||!currentLocalSave(this)||(this.id&&!readSwapWindow(this.serialize(),this._paidSwapCost))
             ||(this._undoStamp&&this._undoStamp!==lsGet(UNDO_SLOT,null))){
             this.lastSwap=null;document.getElementById('btn-undo-swap').classList.add('hidden');return false;
         }
@@ -6222,8 +6413,10 @@ class Game{
                     if(w.longBonus>0)extras.push(`+${w.longBonus} long`);
                     if(w.gemCount>0)extras.push(`${w.gemCount}${TICON}`);
                     if(w.best)extras.push(w.best.score>w.score?(this.over?`⭐ best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})`:`⭐ best possible: ${w.best.score} pts`):'🏆 best possible');
+                    else if(w.bestScore)extras.push(w.bestScore>w.score?`⭐ best possible: ${w.bestScore} pts`:'🏆 best possible');
                     // v48: swap ceiling — word + letters only post-game (no-spoiler rule)
                     if(w.swapBest)extras.push(this.over?`🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})`:`🔄 with a swap: ${w.swapBest.score} pts`);
+                    else if(w.swapScore)extras.push(`🔄 with a swap: ${w.swapScore} pts`);
                     html+=`<div class="history-word-row">
                         <div>
                             <button type="button" aria-label="Define ${w.word}" class="history-word definable" onclick="defineWord('${w.word}')">${w.word}</button>
@@ -6308,6 +6501,7 @@ class Game{
         const grid=document.getElementById('grid');
         const active=document.activeElement;
         const focused=active&&grid.contains(active)?Number(active.dataset.id):null;
+        const keyboardAction=active?.matches?.('.action-zone button:focus-visible');
         if(Number.isInteger(focused))this._gridFocus=focused;
         // v73: only tiles whose look changed are rebuilt (dragging a word used to
         // recreate all 25 buttons per letter). A kept button keeps its focus.
@@ -6373,6 +6567,8 @@ class Game{
         document.getElementById('btn-zoomies').innerHTML=`${CONFIG.costs.zoomies||4}${TICON} ZOOM!`;
         document.getElementById('coco-attack-title').innerText=`${np.name}'s Coco Attack!`;
         document.getElementById('coco-attack-desc').innerText=`Force opponent's timer: ${CONFIG.cocoAttackTime}s`;
+        if(keyboardAction&&(active.disabled||active.classList.contains('hidden'))&&!this.over
+            &&!document.querySelector('.modal:not(.hidden)'))this.focusTile(this._gridFocus||0,true);
         // v40: Coco lounges on the active player's side of the action zone.
         // v47: his side only changes on a turn change, and turn changes always
         // fire showRoundOverlay (fully faded at ~1.6s) — so defer the amble
@@ -6473,7 +6669,7 @@ const FX={overlayUntil:0,loungeUntil:0,queue:[],pump:null};
 // screenshots = the PREVIOUS game's final state). _dead gates every entry
 // point: grid listeners, handleTileClick, submitWord, endTurn, updateUI.
 function retireGame(keepDismissed=false){
-    Stories.stop();
+    Stories.stop();Album.close();Partners.close();
     if(typeof game==='undefined'||!game)return;
     game._dead=true;
     if(game._aiTimers){game._aiTimers.forEach(clearTimeout);game._aiTimers.clear()}
@@ -6587,6 +6783,8 @@ function renderGameOver(players){
     if(game)game.renderRecap(players);
 }
 function startRematch(){
+    if(NET.mode==='local'&&!NET.async&&Home.protectSave('rematch'))return;
+    const previous=game;
     Stories.stop();
     if(NET.mode==='join'){
         NET.send({type:'act',kind:'rematchplz'});
@@ -6611,13 +6809,14 @@ function startRematch(){
        on the server, or the reject's old over-state re-finishes the rematch. */
     NET.quiet=true;
     try{game=new Game(opts);}finally{NET.quiet=false;}
+    Partners.start(game,previous);
     if(NET.mode==='host')NET.sendStart();
     saveGameState();
 }
 
 let game;
 
-const APP_VERSION='v105';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v106';   // single source of truth for the on-screen build label — bump every release
 
 // v60: 🔤 Letter Values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
@@ -6674,6 +6873,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     Comfort.init();
     Home.init();
     Stories.init();
+    Partners.init();
+    Challenge.init();
     Practice.init();
     setupDialogs();
     soundToggle.addEventListener('change',()=>Comfort.sound(soundToggle.checked));
@@ -6858,6 +7059,7 @@ function launchGame(){
        fresh board got instantly re-finished. newgame must be the first message. */
     NET.quiet=true;
     try{game=new Game(opts);}finally{NET.quiet=false;}
+    Partners.start(game);
     /* v40.2: coco-zone visibility is now owned by updateUI (combines
        cocoAttackEnabled with online whose-move-is-it) — no toggle here,
        it would override the constructor's updateUI. */

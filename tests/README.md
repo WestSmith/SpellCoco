@@ -64,3 +64,18 @@ Install Playwright and @axe-core/playwright into a separate test directory
 and set NODE_PATH to its node_modules folder. With the preview running, use
 `PORT=4173 AXE=1 node tools/browser/play.cjs`. Set SHOTS to a directory for
 screenshots and CHROME=1 to compare installed Chrome to bundled Chromium.
+
+## Local review through v106
+
+The v103–v106 cases exercise speech priority, input, paid swaps, practice,
+turn selection for Coco’s Pick, household consent, challenge data, backup
+recovery and the privacy of cached invites. The historical counter and quota
+fixtures use an explicit approved-household decision so they keep testing
+their original storage limits. The history and consent suites exercise the
+real decision, including unapproved connections, revocation, mixed clients
+and repeat delivery. Broad legacy statistics and dictionary exchange is now
+expected to be blocked.
+
+See [browser checks](../tools/browser/README.md) for real sockets, large
+text, controlled refills, naturally dealt games, offline recovery and a return
+to earlier local checkpoints.

@@ -4,7 +4,7 @@ async function layout(b,w,h,text=100){
     await load(p);if(text!==100)await p.addStyleTag({content:`html{font-size:${text}%}`});
     async function capture(name) {
         const overflow=await p.evaluate(()=>[...document.querySelectorAll('.modal:not(.hidden) .modal-content, .modal:not(.hidden) button, .modal:not(.hidden) .setting-row')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0).map(e=>[e.id||e.className,e.scrollWidth-e.clientWidth]));
-        if(overflow.length)console.log(w,name,overflow);
+        assert.deepEqual(overflow,[],w+' '+name);
         await shot(p,`${name}-${w}-${text}`);
     }
     await capture('welcome');

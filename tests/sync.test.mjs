@@ -1,3 +1,4 @@
+import { approvedHousehold } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { room, state, client, plain } from './helpers.mjs';
@@ -115,12 +116,12 @@ test('a stale selection sync is adopted without a scolding note', () => {
   assert.equal(c.run('game.cocoPendingFor'), 0); assert.equal(c.run('noted'), null); assert.equal(c.run('NET.rev'), 2);
 });
 
-test('the all-time record is sent on every async welcome and when the opponent arrives', () => {
+test('private statistics and custom words stay local on both welcome and peer arrival', () => {
   const c = client();
-  c.run(online + 'STATS.games=3;asyncWelcome({seat:0,names:["Keith","Shawn"],state:null,config:null,rev:0})');
-  assert.equal(c.sent.filter(m => m.type === 'stats').length, 1); assert.equal(c.sent.find(m => m.type === 'stats').stats.games, 3);
+  c.run(online + 'STATS.games=3;localCustomWords=["OURWORD"];asyncWelcome({seat:0,names:["Keith","Shawn"],state:null,config:null,rev:0})');
+  assert.equal(c.sent.some(m => ['stats','customs'].includes(m.type)), false);
   c.run('asyncOnMessage({op:"peer",seat:1,name:"Shawn",present:true})');
-  assert.equal(c.sent.filter(m => m.type === 'stats').length, 2);
+  assert.equal(c.sent.some(m => ['stats','customs'].includes(m.type)), false);
 });
 
 test('two different matches in one room both count; the same match counts once', () => {
@@ -128,7 +129,7 @@ test('two different matches in one room both count; the same match counts once',
   const keith = [{ name: 'Keith', score: 20, wordsPlayed: [] }, { name: 'Shawn', score: 10, wordsPlayed: [] }];
   const shawn = [{ name: 'Shawn', score: 30, wordsPlayed: [] }, { name: 'Keith', score: 10, wordsPlayed: [] }];
   c.ctx.keith = keith; c.ctx.shawn = shawn;
-  c.run(online + 'STATS={games:0,draws:0,wins:{Keith:0,Shawn:0}};recordStatsOnce(keith,"match00001");recordStatsOnce(keith,"match00001");recordStatsOnce(shawn,"match00002")');
+  c.run(online + approvedHousehold + 'STATS={games:0,draws:0,wins:{Keith:0,Shawn:0}};recordStatsOnce(keith,"match00001");recordStatsOnce(keith,"match00001");recordStatsOnce(shawn,"match00002")');
   assert.deepEqual(plain(c.run('({g:STATS.games,k:STATS.wins.Keith,s:STATS.wins.Shawn})')), { g: 2, k: 1, s: 1 });
   c.run('recordStatsOnce(shawn,null);recordStatsOnce(keith,"match00003");recordStatsOnce(keith,null)');   // legacy (id-less) endings keep the room-level rule
   assert.deepEqual(plain(c.run('({g:STATS.games,k:STATS.wins.Keith,s:STATS.wins.Shawn})')), { g: 3, k: 2, s: 1 });

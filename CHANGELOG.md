@@ -2,6 +2,13 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v106 — Our games, by invitation
+
+- Live boards keep unplayed alternatives hidden until the recap. Legacy suggestions with an unknown dictionary source show points only.
+- Guests start fresh. Both people choose whether to keep a pair history, separately from sharing personal words. A single word can still be approved during play.
+- Browse a pair’s close finishes, favourite words and saved boards. Try an anonymous finished-board challenge before revealing the play.
+- Keep a password-protected backup on this device and check it before restoring to an empty profile.
+
 SPELLCOCO v105 — Coco’s pick
 
 - After the final turn, revisit the word, the refill and the reply that used it. Step through every letter or play the whole sequence.

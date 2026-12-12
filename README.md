@@ -9,15 +9,22 @@
   <em>In loving memory of Coco — the very best cat. 🐾</em>
 </p>
 
-<p align="center">
-  <strong><a href="https://westsmith.github.io/SpellCoco/">▶ Play now</a></strong> — works on desktop and phone, no install needed.
-</p>
+## Play this version locally
+
+Use the [isolated preview](tools/preview/README.md) with Node 22 or newer. It keeps test rooms on this computer and disables push delivery and external lookups. A plain static server uses the configured live relay.
+
+```sh
+npm ci --prefix tools/preview --ignore-scripts --no-audit --no-fund
+node tools/preview.mjs --port 4173
+```
+
+Open [the local game](http://127.0.0.1:4173/) in a fresh browser profile. Try a practice turn, play Coco or invite a second test browser. Use **Game setup** for all modes, rules and profile choices. You can pin a setup on this device.
 
 ---
 
 ## How to play
 
-Spell words by dragging through adjacent letters on a 5×5 board. Longer words earn escalating bonuses, multiplier tiles stack the points, and **Coco Treats** 🐟 collected along the way fuel your abilities:
+Spell words by dragging through adjacent letters on a 5×5 board. Longer words earn escalating bonuses, multiplier tiles increase your score and the purple crystals hold **Coco Treats**. Earn them as you spell. The table shows the usual costs.
 
 | Ability | Cost | Effect |
 |---|---|---|
@@ -28,23 +35,41 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 | ⏱ +15s | 1 treat | Add time when you're on the clock |
 | 🐱 Coco Attack | 4 treats | Put your opponent on a 35-second timer |
 
-Three ways to play:
+## Three ways to play
 
 - **Local** — pass and play on one device.
-- **Solo** — take on Coco himself. Pick his mood (sleepy, cozy, zoomies) and he plays his own words.
-- **Online** — one player hosts and shares a room code, the other joins from any device. Play live, or take turns hours apart: the room holds the board, and 🔔 turn alerts can ping your phone when it's your move (on iPhone, add the app to your Home Screen first).
+- **Solo** — take on Coco himself. Choose Sleepy, Cozy or Zoomies and he plays his own words.
+- **Online** — one player hosts and shares a room code, the other joins from any device. Take turns live or hours apart. The room holds the board. Supported installations can use turn alerts outside the local preview.
 
 ## Features
 
 - 196k-word dictionary (NWL2023) with a custom word list you can grow in-game
-- Best-possible score feedback after a played word; word reveals and played-word efficiency in the recap
-- ▶ Replay any round from the play history (tap a player's card): watch the swaps, shuffles and word path play back on the board
+- Best-possible score feedback after a played word, then word reveals and efficiency in the recap
+- Replay swaps, shuffles and the word path from any round by opening a player’s card
 - Tap any played word for its definition
-- All-time Keith vs. Shawn win tracker, synced between devices (each counter merges by taking the higher value)
+- Comfort controls for motion, speech duration, sound, contrast and path numbering
+- Coco’s Pick connects a play, the refill and a partner’s reply. Save favourites on this device or preview an anonymous board challenge before copying its link
+- History starts privately. Both players can opt in to a shared score record. The original household and solo totals stay separate
 - Resume unfinished games — local or online; online games are held server-side, so close the tab and come back tomorrow
 - My Online Games list on the start screen shows whose turn it is in every room you're in
 - Installable as an app (Add to Home Screen); after one online visit, local and solo games work offline
 - Bi pride palette with Coco's ginger, cream, and green as the reward colors
+
+## History and sharing
+
+Choose **Pair history** in setup or during a game. For pass and play, both people agree on the same device. Online, each person chooses a new pair or the corresponding saved pair while both are connected. Compare the short code shown before the names. The code helps find the right pair in the menu. It cannot restore a lost history.
+
+After both online players agree, the app exchanges match identifiers and final scores for that pair. Favourite counts, saved boards and old household totals stay on the device. Dictionary sharing is a separate, temporary choice for both players. A recipient can keep a copy. Individual word requests still work. The current relay is needed to block old clients’ automatic sharing messages.
+
+An agreed match stays in its pair through a disconnect. To withdraw together, turn off history while both players are linked. After a disconnect, stopping on one device only affects that device. Reconnect and choose the same saved pair to exchange scores again.
+
+A challenge link includes a finished board, its length bonuses and the played path. The recipient can try it before revealing the word. Anyone who has the link can decode the answer. Preview the word before copying the link.
+
+Use **History → Back up** to save an encrypted copy. Keep the password and any manually loaded dictionary files. Restore into a fresh profile. Preview backups and regular game backups are separate. The room itself lives on its relay.
+
+## Verification
+
+Run `node --test tests/*.test.mjs` and `node tools/parity.mjs`. See the [browser checks](tools/browser/README.md) for accessibility, offline recovery, local multiplayer and rollback.
 
 ## For Coco
 

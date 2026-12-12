@@ -96,7 +96,7 @@ async function check(browser,width,height,large=false) {
     await p.click('#practice-submit');assert.equal(await focused(p),'open-practice');
     assert.deepEqual(await snapshot(p),before);
     await open();
-    if (width<500&&!large) await touchDrag(p,[6,7,11,12]); else await drag(p,[6,7,11,12]);
+    if (width<500&&!large&&browser.browserType().name()==='chromium') await touchDrag(p,[6,7,11,12]); else await drag(p,[6,7,11,12]);
     assert.equal(await word(p),'PURR');
     await p.keyboard.press('Escape');assert.equal(await focused(p),'open-practice');
     assert.deepEqual(await snapshot(p),before);

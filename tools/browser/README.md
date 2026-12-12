@@ -1,0 +1,49 @@
+# Browser checks
+
+Use Node 22 or later. Run from the repository root. These checks use temporary browser contexts, synthetic data and the [loopback preview](../preview/README.md). Never use a production room or a personal browser profile.
+
+## Prepare
+
+```sh
+npm ci --prefix tools/preview --ignore-scripts --no-audit --no-fund
+export LAB="$(mktemp -d)"
+npm install --prefix "$LAB" --no-audit --no-fund playwright@1.56.1 @axe-core/playwright@4.14.1
+"$LAB/node_modules/.bin/playwright" install chromium webkit
+export NODE_PATH="$LAB/node_modules"
+export PORT=4483 LEGACY_PORT=4482 AXE=1 SHOTS="$LAB/images"
+mkdir -p "$LAB/v102" "$LAB/v105" "$LAB/v106"
+git archive safety/v102-main | tar -x -C "$LAB/v102"
+git archive review/v105 | tar -x -C "$LAB/v105"
+git archive review/v106 | tar -x -C "$LAB/v106"
+node tools/preview.mjs --port "$PORT" --data "$LAB/rooms" \
+    --legacy-root "$LAB/v102" --legacy-port "$LEGACY_PORT" &
+preview_pid=$!
+```
+
+The three tags are local review checkpoints. If working in another checkout, use equivalent local archives. Wait until both loopback addresses have appeared.
+
+## Exercise the game
+
+```sh
+for suite in play home comfort keyboard practice stories magnification challenge recovery album pairs matches privacy invite-cache backup
+do
+    node "tools/browser/$suite.cjs" || break
+done
+kill -INT "$preview_pid"
+```
+
+- Set `CHROME=1` for installed Google Chrome or `ENGINE=webkit` for Playwright WebKit. Keep each run’s screenshots in its own `SHOTS` directory. Omit `SHOTS` to skip screenshots. The backup and rollback scripts use Chromium’s network and profile controls.
+- `play` covers the board, touch and nested dialogs. `home` exercises invitations, pinned games and the keyboard at reduced viewport heights. `keyboard` and `magnification` check focus position, text wrapping and navigation. `AXE=1` runs selected WCAG 2.0/2.1 A and AA checks. Automated audits cannot replace people using assistive technology.
+- `practice` and `challenge` use independent boards. `stories` plays the prescribed controlled refill, tests motion and changes the dictionary under a saved replay. `album` checks 1,200 synthetic matches.
+- `matches` plays real deals with a second browser and against Coco, checking turn order, duplicate delivery, recap and rematch. `recovery` interrupts a paid swap before transmission, rejoins and verifies one refund. Its local test also exercises competing tabs.
+- `pairs` tests consent and distinct identities. `privacy` requires the second client to run the earlier archive on the same local relay. `invite-cache` starts and stops its own server, then opens previously unseen invite URLs offline.
+
+## Restore previous versions with disposable copies
+
+```sh
+node --test tools/preview/preview.test.mjs
+node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v105" \
+    --current "$LAB/v106" --work "$LAB/rehearsals"
+```
+
+The rehearsal builds independent profiles, room snapshots and cached shells. It writes a results file below the requested work directory. Use only test data in this directory. Room snapshots and browser profiles can contain test identity material. The game’s password-protected backup does not include the relay’s storage.

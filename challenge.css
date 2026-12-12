@@ -1,0 +1,148 @@
+/* The puzzle is always rendered from its own copy, including the preview. */
+#modal-challenge {
+    z-index:205;container:puzzle / size;
+    padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+            max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+#challenge-sheet {
+    display:grid;align-items:center;gap:16px 26px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);
+    grid-template-areas:"title board" "coach board" "result board" "controls board";
+    width:840px;max-width:100%;max-height:100%;padding:24px;
+    text-align:left;border-radius:24px;border:1px solid #8479b7;
+    background:radial-gradient(ellipse at 8% 18%,#58214a5e,transparent 65%),
+      radial-gradient(circle at 72% 26%,#a8afff66 1px,transparent 1.2px) 0 0/127px 112px,
+      linear-gradient(156deg,#201647,#110e33);
+}
+#modal-challenge[data-mode=preview] #challenge-sheet {
+    grid-template-areas:"title board" "coach board" "preview board" "preview result";
+}
+#modal-challenge[data-mode=error] #challenge-sheet {
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "coach";width:450px;
+}
+.challenge-heading {
+    grid-area:title;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
+}
+#challenge-title {
+    font:650 2rem/1.11 Fredoka,'Atkinson Hyperlegible',sans-serif;color:var(--coco-cream);
+    text-wrap:balance;margin-top:4px;
+}
+#challenge-close {
+    font-size:1rem;color:var(--ink-soft);min-height:44px;flex:none;
+    text-decoration:underline;text-underline-offset:.18em;padding:5px 8px;background:transparent;
+}
+#challenge-close:hover {color:var(--gold-hi)}
+.challenge-coach {grid-area:coach;display:flex;align-items:center;gap:8px}
+.challenge-coach>span {display:block;flex:0 0 21%;max-width:70px;line-height:0}
+.challenge-coach svg {display:block;width:100%;height:auto}
+#challenge-cue {
+    position:relative;flex:1;padding:10px 12px;background:var(--coco-cream);color:var(--tile-ink);
+    text-align:left;font-size:1rem;line-height:1.22;font-weight:700;border-radius:16px;
+}
+#challenge-cue::before {
+    content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);
+    border:8px solid transparent;border-right:10px solid var(--coco-cream);
+}
+#challenge-frame {
+    grid-area:board;justify-self:center;width:100%;padding:12px 12px 16px;
+    border:3px solid transparent;border-radius:22px;
+    background:linear-gradient(155deg,#211339,#171232) padding-box,var(--flag-gradient) border-box;
+}
+#challenge-grid {container-type:inline-size;gap:clamp(5px,1vmin,8px);user-select:none}
+#challenge-grid:not(.show-steps),#challenge-grid:not(.show-steps) .tile {touch-action:pinch-zoom}
+#challenge-grid .tile {font-size:clamp(18px,10.5cqw,45px)}
+#challenge-grid .tile-value {font-size:clamp(12px,5cqw,20px);padding:0 3px}
+#challenge-grid .tile-multiplier {font-size:clamp(10px,3.65cqw,15px);padding:2px 3px}
+#challenge-grid .tile-gem {width:clamp(13px,5.5cqw,21px);height:clamp(12px,5cqw,20px);top:2px;right:2px}
+#challenge-grid .tile[data-path]::after {font-size:clamp(11px,3.6cqw,14px)}
+#challenge-grid .tile:focus-visible {outline:3px solid var(--coco-eyes-hi);outline-offset:1px;z-index:2}
+#challenge-grid .tile[aria-disabled] {cursor:default;pointer-events:none;touch-action:auto}
+#challenge-result {
+    grid-area:result;container-type:inline-size;display:flex;flex-wrap:wrap;justify-content:space-between;
+    gap:6px 12px;align-items:center;line-height:1.13;min-height:3rem;
+}
+#challenge-word {font:650 clamp(1.65rem,10cqw,2.3rem)/1.05 Fredoka,sans-serif;color:white;overflow-wrap:anywhere}
+#challenge-word.waiting {font:italic 1.1rem/1.2 'Atkinson Hyperlegible',sans-serif;color:var(--ink-soft)}
+#challenge-score {display:block;font-size:1.12rem;font-weight:700;color:var(--gold-hi)}
+#challenge-controls {grid-area:controls;display:grid;gap:12px}
+#challenge-attempt,#challenge-compare,.challenge-actions {display:flex;gap:9px;align-items:stretch}
+#challenge-controls button,#challenge-copy {
+    flex:1;min-width:0;max-width:none;min-height:46px;letter-spacing:0;padding:8px;
+    font-size:1rem;line-height:1.15;
+}
+#challenge-submit:enabled,#challenge-copy {
+    color:white;background:linear-gradient(110deg,#b00b5a,#7742b9);
+}
+#challenge-controls button:disabled {
+    opacity:1;background:var(--bg-panel-hi);color:var(--ink-dim);border:1px solid var(--bg-border);box-shadow:none;
+}
+#challenge-compare button,.challenge-actions button {
+    color:var(--ink);border:1px solid #9987c9;border-radius:12px;background:#242258;overflow-wrap:anywhere;
+}
+#challenge-controls #challenge-reveal {border-color:var(--gold-hi);color:var(--gold-hi);background:transparent;flex:1.35}
+#challenge-compare small {display:block;margin-bottom:4px;font-weight:400;font-size:.92rem}
+#challenge-compare button[aria-pressed=true] {
+    background:var(--coco-cream);box-shadow:0 3px 0 var(--purple);color:var(--tile-ink);
+}
+#challenge-preview {grid-area:preview;display:grid;gap:10px;min-width:0}
+#challenge-preview p {font-size:1rem;line-height:1.35}
+#challenge-preview #challenge-rules {font-size:.94rem;color:var(--gold-hi)}
+#challenge-preview label {font-weight:700;margin-top:4px}
+#challenge-link {
+    display:block;min-width:0;width:100%;resize:vertical;background:var(--bg-input);color:var(--ink-soft);
+    font:1rem/1.5 'Atkinson Hyperlegible',sans-serif;border:1px solid #9386cc;border-radius:10px;
+    padding:0 8px;user-select:text;overflow-wrap:anywhere;height:calc(3rem + 2px);
+}
+#challenge-notice {color:var(--coco-eyes-hi);text-align:center}
+#challenge-notice:empty {display:none}
+/* Use the available sheet area, including after rotating or resizing an
+   already open puzzle. WebKit can retain the previous viewport's columns. */
+@container puzzle (max-width:688px) {
+    #modal-challenge:not([data-mode=error]) #challenge-sheet {
+        width:465px;padding:12px;gap:10px;grid-template-columns:minmax(0,1fr);
+        grid-template-areas:"title" "coach" "board" "result" "controls" "preview";
+    }
+    #challenge-title {font-size:1.48rem;margin-top:3px}
+    .challenge-heading {align-items:center}
+    .challenge-coach>span {flex-basis:16%;max-width:56px}
+    #challenge-cue {padding:8px 11px}
+    #challenge-frame {width:min(100%,max(266px,calc(100dvh - 318px)));padding:9px 9px 13px}
+    #challenge-result {gap:4px 8px;min-height:2rem}
+    #challenge-word {font-size:clamp(1.35rem,7.5cqw,1.7rem)}
+    #challenge-score {font-size:1rem}
+    #challenge-controls {gap:10px}
+}
+@container puzzle (max-width:368px) or (max-height:638px) {
+    #modal-challenge:not([data-mode=error]) #challenge-sheet {padding:9px 10px 12px;gap:7px 14px}
+    #challenge-title {font-size:1.3rem}
+    #challenge-cue {font-size:.95rem;padding:7px 9px}
+    #challenge-frame {padding:8px 8px 12px}
+    #challenge-controls button {padding:6px;min-height:44px}
+}
+@container puzzle (max-width:347px) and (max-height:618px) {
+    #challenge-title {font-size:1.11rem;margin-top:2px}
+    #challenge-controls {gap:7px}
+    #challenge-result {min-height:1.8rem}
+    #challenge-compare small {font-size:.88rem;margin-bottom:2px}
+}
+@container puzzle (min-width:528px) and (max-height:518px) and (min-aspect-ratio:5/4) {
+    #modal-challenge[data-mode=play] #challenge-sheet {
+        width:min(820px,100%);grid-template-columns:minmax(0,1fr) min(50%,max(245px,calc(100dvh - 48px)));
+        grid-template-areas:"title board" "coach board" "result board" "controls board";
+        align-items:center;align-content:start;
+    }
+    #challenge-frame {width:100%;position:sticky;top:0;align-self:start}
+    #challenge-result {min-height:1.7rem;gap:3px 8px}
+    #challenge-word {font-size:1.35rem}
+    #challenge-score {font-size:1rem}
+    .challenge-coach>span {flex-basis:16%;max-width:48px}
+    #challenge-controls {gap:8px}
+}
+@supports not (container-type:size) {
+    @media(max-width:700px) {
+        #modal-challenge:not([data-mode=error]) #challenge-sheet {
+            grid-template-columns:minmax(0,1fr);padding:10px;
+            grid-template-areas:"title" "coach" "board" "result" "controls" "preview";
+        }
+    }
+}

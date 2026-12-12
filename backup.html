@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15113f">
+  <meta name="referrer" content="no-referrer">
+  <title>Private backup · SpellCoco</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="backup.css?v=v106">
+  <script defer src="backup.js?v=v106"></script>
+</head>
+<body>
+  <main>
+    <a href="./" id="back-home"><span aria-hidden="true">‹</span> SpellCoco</a>
+    <article aria-labelledby="backup-title">
+      <header>
+        <img src="coco-mark.svg" width="80" height="80" alt="">
+        <div>
+          <h1 id="backup-title">Private backup</h1>
+          <p>Save your games without sending them anywhere.</p>
+        </div>
+      </header>
+      <noscript>Turn on JavaScript to save or restore a backup.</noscript>
+      <div id="actions" hidden>
+        <div role="group" aria-label="Backup options" class="switch">
+          <button id="show-export" aria-controls="export-pane" aria-pressed="true">Save a copy</button>
+          <button id="show-restore" aria-controls="restore-pane" aria-pressed="false">Restore</button>
+        </div>
+        <section id="export-pane" aria-labelledby="show-export">
+          <div class="paper">
+            <h2>On this browser</h2>
+            <p id="backup-summary"></p>
+          </div>
+          <form id="backup-form" novalidate>
+            <label for="backup-password">New backup password</label>
+            <input id="backup-password" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="password-hint" required>
+            <p id="password-hint" class="hint">Use at least 12 characters. Keep this password somewhere safe. It can’t be reset.</p>
+            <label for="backup-confirm">Repeat password</label>
+            <input id="backup-confirm" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" required>
+            <label class="reveal"><input id="show-passwords" type="checkbox"> Show passwords</label>
+            <button id="backup-export" class="primary" type="submit">Download encrypted file</button>
+          </form>
+        </section>
+        <section id="restore-pane" aria-labelledby="show-restore" hidden>
+          <form id="restore-form" novalidate>
+            <p id="restore-hint"></p>
+            <label class="file-pick" for="backup-file">
+              Choose a backup file
+              <input id="backup-file" type="file" aria-describedby="file-hint" required>
+            </label>
+            <p id="selected-file"></p>
+            <p id="file-hint" class="hint">Choose a .spellcoco file you made yourself.</p>
+            <label for="restore-password">Backup password</label>
+            <input id="restore-password" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none" required>
+            <label class="reveal"><input id="show-restore-password" type="checkbox"> Show password</label>
+            <button class="primary" id="inspect-backup" type="submit">Check file</button>
+          </form>
+          <div id="restore-preview" hidden>
+            <div class="paper">
+              <h2 id="preview-title" tabindex="-1">Inside your backup</h2>
+              <p id="backup-date"></p>
+              <p id="restore-summary"></p>
+            </div>
+            <p id="preview-hint"></p>
+            <button class="primary" id="restore-confirm" aria-describedby="preview-hint">Restore to this browser</button>
+            <button class="plain" id="choose-again">Choose another file</button>
+          </div>
+        </section>
+      </div>
+      <div id="restore-done" hidden>
+        <h2 tabindex="-1" id="done-title">Backup restored</h2>
+        <p>Open SpellCoco to continue on this browser. Check turn alerts on this device when you rejoin a room.</p>
+        <a class="primary" href="./">Open SpellCoco</a>
+      </div>
+      <p id="backup-status" role="status"></p>
+      <p id="backup-error" role="alert"></p>
+      <a id="download-again" class="plain" hidden>Download again</a>
+      <details>
+        <summary>What’s in a backup?</summary>
+        <p>Saved games and replays, favourite plays, records, personal words and settings. It also includes private room links, partner connections and turns waiting to sync.</p>
+        <p>Anyone with the file and password could use your room links. Keep them separate.</p>
+        <p>Restoring won’t rewind a shared game. Online rooms keep the latest accepted turn. Notification permissions stay with the browser.</p>
+      </details>
+    </article>
+  </main>
+</body>
+</html>

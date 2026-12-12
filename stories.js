@@ -77,7 +77,7 @@ const Stories = (() => {
         return list;
     }
     function pause(){playing=false;clearTimeout(timer);timer=null}
-    function stop(){if(story)close();plays=[];chosen=null}
+    function stop(){Challenge.stop();if(story)close();plays=[];chosen=null}
     function close(){
         pause();story=null;timeline=[];
         show('modal-pick',false);
@@ -188,6 +188,12 @@ const Stories = (() => {
     }
     function render(){
         if(!story)return;
+        // The caption can change height by several lines with large type.
+        // Anchor only a visible control, so a reader who has scrolled back
+        // to the board during playback stays there.
+        const active=document.activeElement,sheet=el('story-sheet');
+        const before=active?.closest('.pick-controls,.pick-options')&&active.getBoundingClientRect();
+        const view=before&&sheet.getBoundingClientRect();
         const f=timeline[index], {stage,p,n}=f;
         const refill=stage==='refill',alt=stage==='best',finished=n===p.ids.length;
         const path=p.ids.slice(0,n),word=refill?'New letters':p.word.slice(0,n);
@@ -211,7 +217,6 @@ const Stories = (() => {
         drawBoard(p.board,path,supplied,refill?story.first.ids:[]);
         const progress=refill?'Refill':`Letter ${n} of ${p.ids.length}`;
         put('pick-progress',progress);
-        const active=document.activeElement;
         el('pick-prev').disabled=index===0;el('pick-next').disabled=index===timeline.length-1;
         put('pick-play',playing?'Pause':index===timeline.length-1?'Again':'Play');
         const canCompare=!!story.reply.best&&(stage==='reply'||alt);
@@ -225,6 +230,11 @@ const Stories = (() => {
             const loc=!playing&&id!=null?` Row ${Math.floor(id/5)+1}, column ${id%5+1}.`:'';
             put('pick-status',(alt?'Board best':p.name)+'. '+word+'. '+progress+'.'+loc+' '+stats+'. '+caption);
         }
+        if(before&&before.top<view.bottom&&before.bottom>view.top){
+            const after=document.activeElement.getBoundingClientRect();
+            const top=Math.max(view.top+8,Math.min(before.top,view.bottom-after.height-8));
+            if(Math.abs(after.top-top)>1)sheet.scrollTop+=after.top-top;
+        }
     }
     function init(){
         if(!document.querySelector('#modal-pick'))return;
@@ -237,5 +247,6 @@ const Stories = (() => {
         document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){pause();render()}});
         window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches&&playing){pause();render()}});
     }
-    return {init,recap,link,single,watch,open,close,stop,step,jump,compare,toggle,save,saved,library,closeLibrary,sequence};
+    function share(){if(story&&(!game||game.over)){pause();render();Challenge.open(story)}}
+    return {init,recap,link,share,single,watch,open,close,stop,step,jump,compare,toggle,save,saved,library,closeLibrary,sequence};
 })();

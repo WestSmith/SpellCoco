@@ -31,12 +31,16 @@
 //   sends {type:'livesel', ids, r, t} (tile ids, round, turn) instead of pushing
 //   the whole game after every letter — the room used to store (and bump the
 //   revision for) each one. livesel is relayed to the opponent for display and
-//   never stored. The welcome advertises caps:['livesel']; clients only switch
+//   never stored. The welcome advertises caps:['livesel','sealed']; clients only switch
 //   to it when they see that, so an old deployment keeps getting full states.
+//
+// v106: cached clients still send stats, customs and addword. Discard them.
+// Single-word approvals and optional sharing are scoped to the two current
+// sockets. Consent and shared history/dictionaries never enter room storage.
 //
 // Wire protocol (v62 envelope + v71 rev/base): every game message is {type:'__a', op}.
 //   client → server: hello, peek, ping, move, newgame, gameover, coco, push, pushoff
-//   side channel (seated, relayed as-is): customs, stats, side, fx, word*, undo*, livesel
+//   side channel (seated, filtered): side, fx, wordreq/wordok/wordno, undo*, livesel, bond
 //   server → client: welcome, roster, pong, moveok, reject, state, newgame,
 //                    gameover, peer, pushok
 
@@ -46,7 +50,7 @@ const LIVE_MS = 45e3;              // a seat with no traffic for this long count
 const MAX_STATE_BYTES = 512 * 1024;
 const IDLE_WIPE_MS = 90 * 864e5;   // rooms untouched this long are deleted
 const OPEN = 1;
-const CAPS = ["livesel"];          // v73: features this deployment understands (sent in welcome)
+const CAPS = ["livesel", "sealed"];          // v73: features this deployment understands (sent in welcome)
 
 export default {
   async fetch(request, env) {
@@ -90,21 +94,115 @@ function validState(s) {
   try { if (new TextEncoder().encode(JSON.stringify(s)).byteLength > MAX_STATE_BYTES) return false; } catch { return false; }
   return true;
 }
-function validSideMessage(m) {
+// A still-playable board may retain every letter of an unplayed solution.
+// Keep scores on live snapshots, never solution paths, swap letters or words.
+// Projection is read-only. The authoritative game still holds the recap.
+function pointsOnly(w) {
+  if (!record(w) || (!w.best && !w.swapBest)) return w;
+  const out = { ...w };
+  if (w.best) {
+    out.best = null;
+    if (integer(w.best.score, 99999)) {
+      if (typeof w.word === "string" && w.best.word === w.word) out.best = { word: w.word, score: w.best.score };
+      else out.bestScore = w.best.score;
+    }
+  }
+  if (w.swapBest) {
+    out.swapBest = null;
+    if (integer(w.swapBest.score, 99999)) out.swapScore = w.swapBest.score;
+  }
+  return out;
+}
+function livePlayers(players) {
+  return players.map(p => Array.isArray(p?.wordsPlayed) ? { ...p, wordsPlayed: p.wordsPlayed.map(pointsOnly) } : p);
+}
+function project(obj) {
+  const s = obj.state;
+  if (!s || s.over || !Array.isArray(s.players)) return obj;
+  const state = { ...s, players: livePlayers(s.players) };
+  if (Array.isArray(s.finalPlayers)) state.finalPlayers = livePlayers(s.finalPlayers);
+  return { ...obj, state };
+}
+// Restore the withheld fields only on the exact same play. Neither a rematch
+// nor an edited entry can inherit an old solution. Cached senders do not
+// distinguish public words from a private dictionary, so keep only points on
+// new suggestions from them, including in the finished game.
+function carrySolutions(players, prior, capable) {
+  let restored = false;
+  players.forEach((p, i) => {
+    if (!Array.isArray(p.wordsPlayed)) return;
+    const before = prior?.[i];
+    p.wordsPlayed = p.wordsPlayed.map((w, j) => {
+      if (!record(w)) return w;
+      const was = before?.wordsPlayed?.[j];
+      if (record(was) && before.id === p.id && w.round === was.round && w.word === was.word && w.score === was.score) {
+        const out = { ...w };
+        for (const k of ["best", "swapBest", "bestScore", "swapScore"]) {
+          if (Object.hasOwn(was, k)) out[k] = was[k];
+          else delete out[k];
+        }
+        if (was.best || was.swapBest) restored = true;
+        return out;
+      }
+      return capable ? w : pointsOnly(w);
+    });
+  });
+  return restored;
+}
+
+const effects = new Set(["tileSelect", "tileDeselect", "submit", "longWord", "invalid", "shuffle", "swap", "timerWarn", "gameOver", "cocoAttack"]);
+const line = v => typeof v === "string" && v.length > 0 && v.length <= 512;
+
+// Rebuild every packet, including nested fields, so an old or extended
+// client can't inadvertently attach its entire profile to a game effect.
+function sidePacket(m) {
+  const type = m.type;
   switch (m.type) {
-    case "customs": return Array.isArray(m.words) && m.words.every(word);
-    case "stats": return record(m.stats);
-    case "side": return typeof m.host === "string" || typeof m.guest === "string";
-    case "fx": return true; // The client sanitizes each supported effect field.
-    case "wordreq": case "wordok": case "wordno": case "addword": return word(m.w);
-    case "undoreq": return typeof m.from === "string" && typeof m.to === "string" && /^[A-Z]$/.test(m.from) && /^[A-Z]$/.test(m.to);
-    case "undook": case "undono": return true;
+    case "side":
+      for (const k of ["host", "guest"]) if (typeof m[k] === "string" && /^[A-Za-z0-9 '\-]{1,24}$/.test(m[k])) return { type, [k]: m[k] };
+      return null;
+    case "fx": {
+      const out = { type };
+      for (const k of ["toast", "celebrate", "bubble"]) if (line(m[k])) out[k] = m[k];
+      if (out.bubble && integer(m.bubbleDelay, 20000)) out.bubbleDelay = m.bubbleDelay;
+      if (record(m.overlay) && line(m.overlay.t)) {
+        out.overlay = { t: m.overlay.t };
+        if (line(m.overlay.s)) out.overlay.s = m.overlay.s;
+      }
+      if (m.coco === true) out.coco = true;
+      if (effects.has(m.sfx)) out.sfx = m.sfx;
+      if (Object.keys(out).length === 1) return null;
+      if (typeof m.event === "string" && /^[A-Za-z0-9:]{1,64}$/.test(m.event)) out.event = m.event;
+      return out;
+    }
+    case "wordreq": case "wordok": case "wordno": return word(m.w) ? { type, w: m.w } : null;
+    case "undoreq": return typeof m.from === "string" && typeof m.to === "string" && /^[A-Z]$/.test(m.from) && /^[A-Z]$/.test(m.to)
+      ? { type, from: m.from, to: m.to } : null;
+    case "undook": case "undono": return { type };
     case "livesel": return Array.isArray(m.ids) && m.ids.length <= 25 && m.ids.every((id) => integer(id, 24))
-      && new Set(m.ids).size === m.ids.length && integer(m.r, 99) && seatIndex(m.t);
-    default: return false;
+      && new Set(m.ids).size === m.ids.length && integer(m.r, 99) && seatIndex(m.t)
+      ? { type, ids: m.ids, r: m.r, t: m.t } : null;
+    default: return null;
   }
 }
-function seated(info) { return !!info && info.seat != null && info.seat !== -1; }
+function seated(info) { return !!info && seatIndex(info.seat); }
+function bondKey() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+}
+function bondPacket(m, grants) {
+  const header = { type: "bond", op: m.op, key: m.key };
+  if (grants & 1) {
+    if (m.op === "hello" && typeof m.restore === "boolean" && integer(m.classic, 2)
+        && typeof m.proof === "string" && /^[a-f0-9]{64}$/.test(m.proof))
+      return { ...header, restore: m.restore, proof: m.proof, classic: m.classic };
+    if (m.op === "results" && Array.isArray(m.rows) && m.rows.length <= 64
+        && m.rows.every(r => Array.isArray(r) && r.length === 3 && r[0] != null && validGameId(r[0])
+          && integer(r[1], 999999) && integer(r[2], 999999))) return { ...header, rows: m.rows };
+  }
+  if ((grants & 2) && m.op === "words" && Array.isArray(m.words) && m.words.length <= 128
+      && m.words.every(word) && typeof m.last === "boolean") return { ...header, words: m.words, last: m.last };
+  return null;
+}
 const revOf = (v) => (Number.isInteger(v) && v >= 0) ? v : null;
 
 export class Room {
@@ -118,13 +216,88 @@ export class Room {
 
   // ---- socket bookkeeping (attachments survive hibernation) ----
   info(ws) { try { return ws.deserializeAttachment() || null; } catch { return null; } }
-  setInfo(ws, obj) { try { ws.serializeAttachment(obj); } catch {} }
+  setInfo(ws, obj) { try { ws.serializeAttachment(obj); return true; } catch { return false; } }
   lastSeen(ws, info) {
     let t = (info && info.last) || 0;
     try { const a = this.state.getWebSocketAutoResponseTimestamp(ws); if (a) t = Math.max(t, a.getTime()); } catch {}
     return t;
   }
   sockets() { try { return this.state.getWebSockets(); } catch { return []; } }
+
+  // A seat can be reclaimed by name. A grant cannot. Recheck the current
+  // sockets on each packet, even after waking up from hibernation.
+  pair(ws) {
+    const seatedSockets = this.sockets().filter(s => s.readyState === OPEN && seated(this.info(s)));
+    if (seatedSockets.length !== 2 || !seatedSockets.includes(ws)) return null;
+    const peer = seatedSockets.find(s => s !== ws);
+    const a = this.info(ws), b = this.info(peer), cutoff = Date.now() - LIVE_MS;
+    if (!seated(a) || !seated(b) || a.seat === b.seat || this.lastSeen(ws, a) <= cutoff || this.lastSeen(peer, b) <= cutoff) return null;
+    return { ws, peer, a, b };
+  }
+  clearGrants(leaving) {
+    for (const s of this.sockets()) {
+      const info = this.info(s);
+      if (!info?.bond && !info?.requestedWord) continue;
+      const hadBond = !!info.bond;
+      delete info.bond;
+      delete info.requestedWord;
+      if (!this.setInfo(s, info)) { try { s.close(1011, "session unavailable"); } catch {} }
+      if (hadBond && s !== leaving) this.send(s, { type: "bond", op: "closed" });
+    }
+  }
+  retire(ws, reason) {
+    // A delayed close event for this socket must not revoke its replacement.
+    this.clearGrants(ws);
+    this.setInfo(ws, { seat: null, retired: true });
+    try { ws.close(1000, reason); } catch {}
+  }
+  status({ ws, peer, a, b }, key = bondKey(), mine = 0, theirs = 0) {
+    a.bond = { key, mask: mine };
+    b.bond = { key, mask: theirs };
+    if (!this.setInfo(ws, a) || !this.setInfo(peer, b)) { this.clearGrants(); return; }
+    this.send(ws, { type: "bond", op: "status", key, mine, peer: theirs });
+    this.send(peer, { type: "bond", op: "status", key, mine: theirs, peer: mine });
+  }
+  onBond(pair, m) {
+    const { a, b, peer } = pair;
+    if (!a.capable || !b.capable || !a.bond || !b.bond || a.bond.key !== m.key || b.bond.key !== m.key) return;
+    const mine = a.bond.mask, theirs = b.bond.mask;
+    if (m.op === "want" && integer(m.mask, 3)) {
+      // Any withdrawal invalidates every queued packet from the old grant.
+      const key = (mine & ~m.mask) ? bondKey() : m.key;
+      return this.status(pair, key, m.mask, theirs);
+    }
+    const packet = bondPacket(m, mine & theirs);
+    if (packet) this.send(peer, packet);
+  }
+  onSide(ws, m) {
+    const pair = this.pair(ws);
+    if (!pair) {
+      if (this.info(ws)?.bond || this.info(ws)?.requestedWord) this.clearGrants();
+      return;
+    }
+    if (m.type === "bond") return this.onBond(pair, m);
+    const packet = sidePacket(m);
+    if (!packet) return;
+    const { a, b, peer } = pair;
+    if (packet.type === "wordreq") {
+      // This single question works even with a cached client. Approval of
+      // one word grants no access to either player's personal dictionary.
+      b.requestedWord = packet.w;
+      if (!this.setInfo(peer, b)) return;
+    } else if (packet.type === "wordok" || packet.type === "wordno") {
+      if (packet.w !== a.requestedWord) return;
+      delete a.requestedWord;
+      if (!this.setInfo(ws, a)) return;
+    }
+    this.send(peer, packet);
+  }
+  rememberMove(ws, seat, q, rev) {
+    // Storage awaits can outlive a consent change. Never write an earlier
+    // copy of the attachment over a withdrawal or a new socket session.
+    const info = this.info(ws);
+    if (info && info.seat === seat) this.setInfo(ws, { ...info, move: { q, rev } });
+  }
 
   async fetch(request) {
     const pair = new WebSocketPair();
@@ -145,15 +318,26 @@ export class Room {
   async webSocketError(ws) { this.drop(ws); }
   drop(ws) {
     const me = this.info(ws);
-    try { ws.close(); } catch {}
-    if (seated(me)) this.toOthers(ws, { type: "__a", op: "peer", seat: me.seat, present: false });
+    // A replacement can finish its hello before the old tab's close arrives.
+    if (!seated(me) || this.sockets().some(s => s !== ws && s.readyState === OPEN && this.info(s)?.seat === me.seat)) {
+      this.setInfo(ws, { seat: null, retired: true });
+      try { ws.close(); } catch {}
+      return;
+    }
+    this.retire(ws, "closed");
+    this.toOthers(ws, { type: "__a", op: "peer", seat: me.seat, present: false });
   }
 
   async onMessage(ws, data) {
     let m;
     try { m = JSON.parse(data); } catch { return; }
     if (!m || typeof m !== "object") return;
-    const inf = this.info(ws);
+    let inf = this.info(ws);
+    if (ws.readyState !== OPEN || inf?.retired) return;
+    if (seated(inf) && this.lastSeen(ws, inf) <= Date.now() - LIVE_MS) {
+      this.clearGrants();
+      inf = this.info(ws);
+    }
     if (inf) { inf.last = Date.now(); this.setInfo(ws, inf); }
     if (m.type === "__a") {
       if (m.op === "hello") return this.onHello(ws, m);
@@ -167,10 +351,7 @@ export class Room {
       if (m.op === "pushoff") return this.onPushOff(ws, m);
       return; // Reserved protocol: never forward client-forged server messages.
     }
-    // Side channel (customs, stats, fx, word/undo requests): seated players only.
-    if (!seated(inf) || !validSideMessage(m)) return;
-    if (m.type === "livesel") { this.toOthers(ws, { type: "livesel", ids: m.ids, r: m.r, t: m.t }); return; }   // display-only; never stored
-    this.toOthers(ws, m);
+    if (seated(inf)) this.onSide(ws, m);
   }
 
   // ---- v71 revisions ----
@@ -215,9 +396,18 @@ export class Room {
   // same person keeps their seat across devices and reopens. The dev nonce
   // guards the seat while it's LIVE, and lets a device rename itself.
   async onHello(ws, m) {
+    const current = this.info(ws);
+    if (ws.readyState !== OPEN || current?.retired) return;
+    // A re-hello can change identity or capability. Pings are the keepalive.
+    // A visitor denied a seat must not disrupt an existing pair.
+    if (seated(current)) this.clearGrants(m.bond === 1 ? null : ws);
+    const epoch = (current?.epoch || 0) + 1;
+    const latest = () => ws.readyState === OPEN && this.info(ws)?.epoch === epoch;
+    if (!this.setInfo(ws, { ...this.info(ws), epoch, capable: false })) return;
     const name = String(m.name || "Player").replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 24) || "Player";
     const dev = typeof m.dev === "string" && m.dev ? m.dev.slice(0, 40) : null;
     let seats = await this.state.storage.get("seats") || [];
+    if (!latest()) return;
     let seat = seats.findIndex((s) => s && s.name === name);
     if (seat === -1 && dev) {
       const mine = seats.findIndex((s) => s && s.dev === dev);
@@ -231,9 +421,9 @@ export class Room {
       for (const s of this.sockets()) {
         if (s === ws) continue;
         const info = this.info(s);
-        if (!info || info.seat !== seat) continue;
+        if (!info || info.seat !== seat || s.readyState !== OPEN) continue;
         if (this.lastSeen(s, info) > now - LIVE_MS) liveOther = true;
-        else { try { s.close(1000, "stale"); } catch {} }
+        else this.retire(s, "stale");
       }
       if (liveOther && !(dev && seats[seat].dev && seats[seat].dev === dev)) {
         const prev = this.info(ws);
@@ -246,18 +436,30 @@ export class Room {
         for (const s of this.sockets()) {
           if (s === ws) continue;
           const info = this.info(s);
-          if (info && info.seat === seat) { try { s.close(1000, "superseded"); } catch {} }
+          if (info && info.seat === seat) this.retire(s, "superseded");
         }
       }
     }
-    this.setInfo(ws, { seat, name, last: Date.now() });
+    if (!latest()) return;
+    if (seat !== -1) this.clearGrants();
+    if (!this.setInfo(ws, { seat, name, last: Date.now(), epoch })) return;
     const game = await this.state.storage.get("game") || null;
     const config = await this.state.storage.get("config") || null;
     // Seated clients can distinguish a pending retry from a superseded disk record.
     // Cached clients ignore head and keep their existing revision/turn checks.
-    this.send(ws, { type: "__a", op: "welcome", seat, full: seat === -1, names: seats.map((s) => s ? s.name : null), state: seat === -1 ? null : game, config: seat === -1 ? null : config, rev: await this.rev(), caps: CAPS,
-      head: seat === -1 ? null : (await this.state.storage.get("moveHead")) || null });
-    if (seat !== -1) this.toOthers(ws, { type: "__a", op: "peer", seat, name, present: true });
+    const rev = await this.rev(), head = seat === -1 ? null : (await this.state.storage.get("moveHead")) || null;
+    if (!latest()) return;
+    this.send(ws, { type: "__a", op: "welcome", seat, full: seat === -1, names: seats.map((s) => s ? s.name : null),
+      state: seat === -1 ? null : game, config: seat === -1 ? null : config, rev, caps: CAPS, head });
+    if (seat !== -1 && ws.readyState === OPEN) {
+      const info = this.info(ws);
+      if (!info || info.seat !== seat || info.name !== name) return;
+      this.toOthers(ws, { type: "__a", op: "peer", seat, name, present: true });
+      if (m.bond === 1 && this.setInfo(ws, { ...info, capable: true })) {
+        const pair = this.pair(ws);
+        if (pair?.b.capable) this.status(pair);
+      }
+    }
     await this.touch();
   }
 
@@ -300,12 +502,18 @@ export class Room {
     if (game && typeof game.turnIndex === "number" && game.turnIndex !== me.seat) {
       this.send(ws, { type: "__a", op: "reject", reason: "not-your-turn", q: m.q, state: game, rev }); return;
     }
+    const restored = carrySolutions(m.state.players, game?.players, me.capable);
+    if (m.state.finalPlayers) carrySolutions(m.state.finalPlayers, null, me.capable);
+    if (!validState(m.state)) return this.send(ws, { type: "__a", op: "reject", reason: "bad-state", q: m.q, state: null });
     await this.state.storage.put("game", m.state);
     if (m.config && typeof m.config === "object") await this.state.storage.put("config", m.config);
     const nrev = await this.bump(me.seat);
     await this.state.storage.put("moveHead", { seat: me.seat, gid: m.state.id || null, stream: m.stream || null, q: m.q ?? null, rev: nrev });
-    me.move = { q: m.q, rev: nrev }; this.setInfo(ws, me);
-    this.send(ws, { type: "__a", op: "moveok", q: m.q, rev: nrev });
+    this.rememberMove(ws, me.seat, m.q, nrev);
+    // The closer has already drawn a provisional recap. Return the missing
+    // alternatives with the closing receipt, never with a live ack.
+    this.send(ws, { type: "__a", op: "moveok", q: m.q, rev: nrev,
+      ...(m.state.over && restored && me.capable ? { state: m.state } : {}) });
     this.toOthers(ws, { type: "__a", op: "state", state: m.state, rev: nrev });
     await this.touch();
     // The closing snapshot normally precedes gameover. Notify on the first
@@ -341,7 +549,9 @@ export class Room {
     if (m.closing || m.stream != null || (attempts && attempts.gid === (game.id || null) && attempts.seats.includes(me.seat))) return reject("ending-pending");
     if (game && typeof game === "object") {
       game.over = true;
-      if (Array.isArray(m.players)) game.finalPlayers = m.players.slice(0, 2);
+      const prior = m.players.map(p => game.players.find(q => seatIndex(p.id) && q.id === p.id));
+      carrySolutions(m.players, prior, me.capable);
+      game.finalPlayers = m.players.slice(0, 2);
       if (!validState(game)) { this.send(ws, { type: "__a", op: "reject", reason: "bad-state", q: m.q, gid: m.gid, state: null }); return; }
       await this.state.storage.put("game", game);
     }
@@ -376,6 +586,9 @@ export class Room {
     // A different match also needs an ordered operation: an older start must
     // not return after a subsequent rematch has finished on the same seat.
     if (game && await this.staleMove(ws, m, await this.rev(), true)) { this.send(ws, { type: "__a", op: "reject", reason: "stale", q: m.q, state: game, rev: await this.rev() }); return; }
+    carrySolutions(m.state.players, null, me.capable);
+    if (m.state.finalPlayers) carrySolutions(m.state.finalPlayers, null, me.capable);
+    if (!validState(m.state)) return this.send(ws, { type: "__a", op: "reject", reason: "bad-state", q: m.q, state: null });
     // Archive only authoritative finished results, BEFORE replacing the room.
     // A refreshed client can then verify an unacked ending by replaying it.
     if (game && game.over && game.id) {
@@ -390,7 +603,7 @@ export class Room {
     if (m.config && typeof m.config === "object") await this.state.storage.put("config", m.config);
     const nrev = await this.bump(me.seat);
     await this.state.storage.put("moveHead", { seat: me.seat, gid: m.state.id || null, stream: m.stream || null, q: m.q ?? null, rev: nrev });
-    me.move = { q: m.q, rev: nrev }; this.setInfo(ws, me);
+    this.rememberMove(ws, me.seat, m.q, nrev);
     if (m.q != null) this.send(ws, { type: "__a", op: "moveok", q: m.q, rev: nrev });
     this.toOthers(ws, { type: "__a", op: "newgame", state: m.state, config: m.config || null, rev: nrev });
     await this.touch();
@@ -499,7 +712,7 @@ export class Room {
     } catch (e) { console.error("alarm failed", e && e.message); }
   }
 
-  send(ws, obj) { try { if (ws.readyState === OPEN) ws.send(JSON.stringify(obj)); } catch {} }
+  send(ws, obj) { try { if (ws.readyState === OPEN) ws.send(JSON.stringify(project(obj))); } catch {} }
   toOthers(ws, obj) { for (const s of this.sockets()) if (s !== ws && seated(this.info(s))) this.send(s, obj); }
 }
 

@@ -1,9 +1,10 @@
+import { approvedHousehold } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {client,state,room,plain,flush} from './helpers.mjs';
-const online='NET.async=true;NET.mode="host";UI_MODE="host";NET.code="ROOM1";NET.myName="Shawn";NET.seat=1;NET.myIndex=1;NET.rev=0;NET.gameCode="ROOM1";NET.caps={livesel:true};';
+const online=approvedHousehold+'NET.async=true;NET.mode="host";UI_MODE="host";NET.code="ROOM1";NET.myName="Shawn";NET.seat=1;NET.myIndex=1;NET.rev=0;NET.gameCode="ROOM1";NET.caps={livesel:true};';
 const deliver=(c,m)=>{c.ctx.reply=plain(m);c.run('asyncOnMessage(reply)')};
 const push=(h,m)=>h.r.onMessage(h.sockets[1],JSON.stringify(m));
 function quota(c,limit){

@@ -172,7 +172,7 @@ test('selection repaints rebuild only the tiles that changed', () => {
 test('relay: welcome advertises livesel; valid previews relay unstored, bad ones drop', async () => {
   const { r, sockets: [a, b], db } = room();
   await r.onHello(a, { name: 'Keith', dev: 'a' });
-  assert.deepEqual(a.messages.at(-1).caps, ['livesel']);
+  assert.deepEqual(a.messages.at(-1).caps, ['livesel','sealed']);
   const before = JSON.stringify([...db.entries()]); b.messages.length = 0;
   await r.onMessage(a, JSON.stringify({ type: 'livesel', ids: [0, 6, 12], r: 1, t: 0, extra: 'x' }));
   assert.deepEqual(b.messages, [{ type: 'livesel', ids: [0, 6, 12], r: 1, t: 0 }]);

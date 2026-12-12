@@ -236,7 +236,7 @@ test('release label, local shell assets, cache and newest changelog entry agree'
   assert.equal(read('CHANGELOG.md').match(/^SPELLCOCO (v\d+)/m)[1],version);
   assert.ok(sw.includes(`'spellcoco-${version}'`));
   assert.ok(html.includes(`src="engine.js?v=${version}"`));
-  for(const [,name,v] of html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))\?v=([^"]+)"/g)){
+  for(const [,name,v] of (html+read('backup.html')).matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))\?v=([^"]+)"/g)){
     assert.equal(v,version,name);assert.ok(read(name));assert.ok(sw.includes(`'${name}?v=${v}'`),name);
   }
 });

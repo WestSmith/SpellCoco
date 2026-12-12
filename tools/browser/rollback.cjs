@@ -21,6 +21,7 @@ const run = fs.mkdtempSync(path.join(output, 'spellcoco-rollback-'));
 const write = (file, data) => fs.writeFileSync(path.join(run, file), JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const key = 'spellcoco.save', roomCode = 'ROLLBACKTEST44';
+const encryptedCopy = path.join(run,'synthetic.spellcoco'), testPassword = 'disposable games only';
 const report = { steps: [], requests: 0, sockets: 0, unexpected: [], errors: [] };
 const enginesSeen = new Map();
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -38,7 +39,7 @@ function snapshot(label, source) {
   const root = path.join(run, label);
   fs.mkdirSync(root);
   for (const f of fs.readdirSync(source)) {
-    if (f === 'index.html' || /\.(css|js|json|png|svg|txt)$/.test(f) || f === 'fonts')
+    if (f === 'index.html' || f === 'backup.html' || /\.(css|js|json|png|svg|txt)$/.test(f) || f === 'fonts')
       fs.cpSync(path.join(source, f), path.join(root, f), { recursive: true });
   }
   fs.cpSync(path.join(source, 'worker/src'), path.join(root, 'worker/src'), { recursive: true });
@@ -113,8 +114,21 @@ async function shell(profile, build, stage, action, { offline = false, restore }
   // Each stage gets a fresh browser process. Cold checks also run with the server stopped.
   const ctx = await chromium.launchPersistentContext(profile, { ...browserOptions, offline, headless: true });
   try {
-    await observe(ctx, restore);
+    const encrypted = restore && build.number>=106;
+    await observe(ctx, encrypted ? {} : restore);
     const p = ctx.pages()[0] || await ctx.newPage();
+    if (encrypted) {
+      await p.goto(origin+'backup.html');
+      assert.deepEqual(await readStorage(p),{});
+      await p.setInputFiles('#backup-file',encryptedCopy);
+      await p.fill('#restore-password',testPassword);
+      await p.click('#inspect-backup');
+      await p.waitForSelector('#restore-preview');
+      assert.deepEqual(await readStorage(p),{},'Checking a file must not change storage');
+      await p.click('#restore-confirm');
+      await p.waitForSelector('#restore-done');
+      assert.deepEqual(await readStorage(p),restore,'Restore must preserve every original value byte for byte');
+    }
     const response = await p.goto(origin);
     if (offline) assert(response.fromServiceWorker(), 'Cold navigation must come from the service worker');
     await p.waitForFunction(() => dictFileLoaded && trieBuilt);
@@ -146,8 +160,12 @@ async function shell(profile, build, stage, action, { offline = false, restore }
     enginesSeen.set(profile,retained);
     const favourite = await p.evaluate(()=>!!localStorage.getItem('spellcoco.favourites.v1'));
     if (favourite && build.number>=105) await revisit(p);
+    const album = await p.evaluate(()=>!!localStorage.getItem('spellcoco.history.v1'));
+    if (album && build.number>=106) await revisitAlbum(p);
     const result = await action(p);
     record(stage, { client:build.version, offline, ...cache, ...result,
+      ...(encrypted?{recoveredKeys:Object.keys(restore).length,recovery:'encrypted file, checked before confirmation'}:{}),
+      ...(album?{album:build.number>=106?'replayed from History':'preserved without viewer'}:{}),
       ...(favourite?{favourite:build.number>=105?'replayed with comparison':'preserved without viewer'}:{}) });
     return result;
   } finally { await ctx.close(); }
@@ -226,8 +244,8 @@ async function scoreReply(p) {
   return s;
 }
 
-// Finish a different copy of the baseline match. Only its private favourite
-// is carried into the main test profile. The active game stays mid-turn.
+// Finish a different copy of the baseline match. Carry over a real favourite
+// and, from v106, the separate pair's album. The active game stays mid-turn.
 async function finishedStory(source) {
   const browser = await chromium.launch({headless:true});
   try {
@@ -237,6 +255,13 @@ async function finishedStory(source) {
     await p.goto(origin);
     await p.waitForFunction(()=>dictFileLoaded);
     await resume(p);
+    if (currentBuild.number>=106) {
+      assert(await p.evaluate(()=>{
+        game.id='ALBUMTEST01';
+        const pair=Records.newPair('local',game.players.map(x=>x.name));
+        return Records.create(pair) && Records.bind(game,pair,0);
+      }));
+    }
     await spell(p,reply,['QUIZZER',87,2]);
     await p.click('#btn-submit');
     // Neither word uses a tile that changed in the previous turn.
@@ -248,8 +273,26 @@ async function finishedStory(source) {
     await p.click('#pick-save');
     const data=await p.evaluate(()=>Stories.saved()[0]);
     assert.deepEqual([data.first.word,data.reply.word,data.reply.score,data.reply.best.score],['PAW','QUIZZER',87,89]);
-    return data;
+    const archive = {};
+    if (currentBuild.number>=106) {
+      const stored = await readStorage(p);
+      for (const k of ['spellcoco.history.v1','spellcoco.bindings.v1']) archive[k]=stored[k];
+      const entry = JSON.parse(archive['spellcoco.history.v1']).pairs[0].rows[0];
+      assert.deepEqual([entry.id,entry.pick.reply.word,entry.pick.reply.score],['ALBUMTEST01','QUIZZER',87]);
+    }
+    return {data,archive};
   } finally { await browser.close(); }
+}
+
+async function revisitAlbum(p) {
+  await p.click('#open-album');
+  await p.click('.album-games summary');
+  await p.locator('.album-row button').filter({hasText:'QUIZZER'}).first().click();
+  await p.click('#pick-reply');
+  assert.equal(await p.locator('#pick-word').innerText(),'QUIZZER');
+  assert.match(await p.locator('#pick-points').innerText(),/87 points.*2 treats/);
+  await p.click('#pick-close');
+  await p.click('#album-close');
 }
 
 async function revisit(p) {
@@ -405,7 +448,10 @@ async function rehearsal() {
     const favourite=currentBuild.number>=105 ? await finishedStory(oldStorage) : null;
     await shell(profile,currentBuild,'upgrade and pay for Swap',async p=>{
       if (favourite) {
-        await p.evaluate(data=>Stories.open(data),favourite);
+        await p.evaluate(({archive,data})=>{
+          for (const [k,v] of Object.entries(archive)) localStorage.setItem(k,v);
+          Stories.open(data);
+        },favourite);
         await p.click('#pick-save');
         await p.click('#pick-close');
         await revisit(p);
@@ -432,6 +478,23 @@ async function rehearsal() {
   const readRoom = dir => JSON.parse(fs.readFileSync(path.join(dir,'room-'+roomCode+'.json'),'utf8')).entries;
   const originalRoom=readRoom(rooms);
   assert(originalRoom.game.undoV1);
+  if (currentBuild.number>=106) {
+    await shell(profile,currentBuild,'cold offline encrypted backup',async p=>{
+      await p.click('#open-album');
+      const navigation=p.waitForResponse(origin+'backup.html');
+      await p.click('#backup-link');
+      assert((await navigation).fromServiceWorker(),'Backup page must open offline');
+      await p.fill('#backup-password',testPassword);
+      await p.fill('#backup-confirm',testPassword);
+      const pending = p.waitForEvent('download');
+      await p.click('#backup-export');
+      await (await pending).saveAs(encryptedCopy);
+      const file = fs.readFileSync(encryptedCopy);
+      assert(!file.includes('XYPURRX') && !file.includes('QUIZZER'));
+      assert.deepEqual(await readStorage(p),newStorage);
+      return {keys:Object.keys(newStorage).length,bytes:file.length};
+    },{offline:true});
+  }
 
   for (const target of [previousBuild,baselineBuild]) {
     const branch=target.version;
@@ -493,7 +556,8 @@ async function rehearsal() {
     },{offline:true});
   }
 
-  // A separate recovery from raw browser keys and a room directory copy.
+  // A separate recovery from a private file (or raw browser keys before
+  // v106) and an independent room directory copy.
   // The source copies stay unchanged and no browser storage is ever cleared.
   const recoveredRooms=path.join(run,'recovered-rooms');
   const fresh=path.join(run,'recovered-profile');

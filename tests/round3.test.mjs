@@ -1,7 +1,8 @@
+import { approvedHousehold } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {client,state,room,socket,plain} from './helpers.mjs';
-const online='NET.async=true;NET.mode="host";UI_MODE="host";NET.code="ROOM1";NET.myName="Keith";NET.seat=0;NET.myIndex=0;NET.rev=0;NET.gameCode="ROOM1";NET.caps={livesel:true};';
+const online=approvedHousehold+'NET.async=true;NET.mode="host";UI_MODE="host";NET.code="ROOM1";NET.myName="Keith";NET.seat=0;NET.myIndex=0;NET.rev=0;NET.gameCode="ROOM1";NET.caps={livesel:true};';
 const initial=()=>({...state(),id:'match00002'});
 const push=(r,s,m)=>r.onMessage(s,JSON.stringify(m));
 const deliver=(c,m)=>{c.ctx.reply=plain(m);c.run('asyncOnMessage(reply)')};

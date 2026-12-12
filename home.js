@@ -40,7 +40,7 @@ const Home = (() => {
         }
     }
     function refreshTurns(){
-        if(!ready||navigator.onLine===false||document.hidden||game||!el('welcome').getClientRects().length)return;
+        if(!ready||Challenge.active()||navigator.onLine===false||document.hidden||game||!el('welcome').getClientRects().length)return;
         const entries=Object.entries(gamesReg()).filter(([c,e])=>e&&/^[A-Z0-9]{4,40}$/.test(c)).slice(0,8);
         for(const [code,old] of entries){
             // The relay may still be behind this device's durable move.
@@ -164,29 +164,33 @@ const Home = (() => {
         (previous?.isConnected&&el('welcome').contains(previous)?previous:el('welcome-title')).focus();
     }
     function cancel(){el('modal-replace').classList.add('hidden');pending=null}
+    function rawSave(){
+        try{return localStorage.getItem('spellcoco.save')}catch{return null}
+    }
     function ask(kind){
         const isDiscard=kind==='discard';
-        pending={kind,raw:localStorage.getItem('spellcoco.save')};
+        pending={kind,raw:rawSave()};
         el('replace-heading').textContent=isDiscard?'Discard this game?':'Start a new game?';
-        el('replace-text').textContent=(isDiscard?'You’ll lose this unfinished game.':'Your unfinished game on this device will be replaced.')+' Online rooms and past results stay safe.';
+        const readable=!!lsGet('spellcoco.save',null)?.state?.players;
+        el('replace-text').textContent=!readable?'A saved game couldn’t be read. Replacing it will erase that copy.':(isDiscard?'You’ll lose this unfinished game.':'Your unfinished game on this device will be replaced.')+' Online rooms and past results stay safe.';
         el('replace-ok').textContent=isDiscard?'Discard':'Replace game';
         el('modal-replace').classList.remove('hidden');
     }
-    function protectSave(){
+    function protectSave(kind='replace'){
         if(!ready)return false;
-        const current=lsGet('spellcoco.save',null);
-        if(!current)return false;
-        if(permit&&localStorage.getItem('spellcoco.save')===permit){permit=null;return false}
-        ask('replace');return true;
+        const current=rawSave();
+        if(current===null)return false;
+        if(current===permit){permit=null;return false}
+        ask(kind);return true;
     }
     function confirm(){
         const action=pending;cancel();
         if(!action)return;
-        if(localStorage.getItem('spellcoco.save')!==action.raw){checkSavedGame();return}
+        if(rawSave()!==action.raw){checkSavedGame();return}
         if(action.kind==='discard'){discardSavedGame();return}
         permit=action.raw;
-        try{launchGame()}finally{permit=null}
+        try{if(action.kind==='rematch')startRematch();else launchGame()}finally{permit=null}
     }
     function leave(){location.assign(location.pathname)}
-    return {init,refreshTurns,quick,pin,unpin,friends,mode,invite,guestReady,back,expand,changed,protectSave,confirmDiscard:()=>ask('discard'),cancel,confirm,leave,simple:()=>simple};
+    return {init,refreshTurns,quick,pin,unpin,friends,mode,invite,guestReady,back,expand,changed,rawSave,protectSave,confirmDiscard:()=>ask('discard'),cancel,confirm,leave,simple:()=>simple};
 })();

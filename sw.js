@@ -8,10 +8,12 @@
      cached copy answers on failure, HTTP 5xx or a 3s shell timeout.
    v84: install precaches the shell and word lists for the first offline launch.
    Cross-origin requests (the relay, PeerJS, Wiktionary) are never touched. */
-const CACHE = 'spellcoco-v105';
-const SHELL = ['./', 'index.html', 'engine.js?v=v105', 'comfort.js?v=v105', 'play.css?v=v105',
-  'home.js?v=v105', 'practice.js?v=v105', 'home.css?v=v105', 'practice.css?v=v105',
-  'picks.js?v=v105', 'stories.js?v=v105', 'stories.css?v=v105',
+const CACHE = 'spellcoco-v106';
+const SHELL = ['./', 'index.html', 'engine.js?v=v106', 'comfort.js?v=v106', 'play.css?v=v106',
+  'home.js?v=v106', 'practice.js?v=v106', 'home.css?v=v106', 'practice.css?v=v106',
+  'picks.js?v=v106', 'stories.js?v=v106', 'stories.css?v=v106',
+  'history.js?v=v106', 'partners.js?v=v106', 'challenge.js?v=v106', 'history.css?v=v106', 'challenge.css?v=v106',
+  'backup.html', 'backup.css?v=v106', 'backup.js?v=v106',
   'fonts/fonts.css', 'fonts/fredoka-latin-wght-normal.woff2',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-italic.woff2',
   'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-italic.woff2', 'manifest.json',
@@ -39,7 +41,7 @@ self.addEventListener('activate', (e) => e.waitUntil(
   }).then(() => self.clients.claim())
 ));
 
-// One entry per path: a navigation is stored without its query (?join=CODE),
+// One entry per path: a navigation is stored without its query (?game=CODE),
 // versioned engines stay available for already-open pages.
 function cacheKey(req) {
   const u = new URL(req.url);
@@ -50,7 +52,13 @@ function cacheKey(req) {
 function keep(req, res) {
   if (!res || !res.ok || res.type !== 'basic') return Promise.resolve();
   const copy = res.clone(), key = cacheKey(req), path = new URL(key).pathname;
-  return caches.open(CACHE).then((c) => c.put(key, copy)
+  // A clone retains the network URL, even under a query-free cache key.
+  // Cache the same bytes and headers without the invite or legacy player name.
+  // The original response and the tab's live address stay untouched.
+  const stored = req.mode === 'navigate' && copy.url && copy.url !== key
+    ? new Response(copy.body, {status: copy.status, statusText: copy.statusText, headers: copy.headers})
+    : copy;
+  return caches.open(CACHE).then((c) => c.put(key, stored)
     .then(() => c.keys())
     .then((reqs) => Promise.all(reqs.filter((r) => { const u = new URL(r.url); return !path.endsWith('/engine.js') && u.pathname === path && r.url !== key; }).map((r) => c.delete(r)))))
     .catch(() => {});

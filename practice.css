@@ -110,3 +110,7 @@
     #practice-cue {font-size:.96rem;padding-inline:8px}
     .practice-result,.practice-coach {margin:0}
 }
+/* WebKit can shrink this grid track to its remaining viewport height even
+   while the square tiles paint at full size. Let a large lesson scroll. */
+#modal-practice .practice-sheet {grid-auto-rows:max-content;align-content:start}
+#practice-grid {align-self:start}

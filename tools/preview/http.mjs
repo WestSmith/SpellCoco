@@ -8,7 +8,9 @@ const mime = {
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'
 };
-const assets = /^\/(?:index\.html|manifest\.json|(?:custom_words|dictionary)\.txt|[\w-][\w.-]*\.(?:js|css|png|svg)|fonts\/[\w-][\w.-]*\.(?:css|woff2))$/;
+const assets = /^\/(?:(?:index|backup)\.html|manifest\.json|(?:custom_words|dictionary)\.txt|[\w-][\w.-]*\.(?:js|css|png|svg)|fonts\/[\w-][\w.-]*\.(?:css|woff2))$/;
+const privatePage = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; " +
+  "connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 function gameHtml(html, host) {
   // Apply the same isolation to clean git archives of earlier versions. The
@@ -59,7 +61,8 @@ export async function listen({ root, port, project, WebSocketServer, relay }) {
         'Content-Type': mime[extname(path)], 'Content-Length': bytes.length,
         'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer', 'Cross-Origin-Resource-Policy': 'same-origin',
-        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+        'Content-Security-Policy': path === '/backup.html' ? privatePage :
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
           "img-src 'self' data:; connect-src 'self' ws://" + host + "; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
       });
       res.end(req.method === 'HEAD' ? undefined : bytes);
