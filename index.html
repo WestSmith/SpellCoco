@@ -722,7 +722,7 @@
         }
         .history-replay:hover{background:var(--bg-elevated)}
         .history-replay:disabled{opacity:0.4;cursor:not-allowed}
-        .recap-round>summary .history-replay{margin-left:8px;vertical-align:middle}
+        .recap-group{display:flow-root;margin-top:10px}.recap-group .history-replay{float:right;margin:2px 0 5px 6px;min-height:36px}.recap-group .recap-round{margin-top:0}.recap-group .recap-word-row{clear:both}
         #modal-replay{z-index:150}
         .replay-content{width:420px}
         .replay-heading{margin:0}
@@ -1604,7 +1604,7 @@
         @keyframes pop{0%{transform:scale(0.3);opacity:0}100%{transform:scale(1);opacity:1}}
         @keyframes scoreFloat{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-60px) scale(1.5)}}
         .score-float{
-            position:fixed;z-index:999;
+            position:fixed;z-index:94;
             pointer-events:none;
             font-family:'Atkinson Hyperlegible',sans-serif;
             font-size:clamp(1.8rem,4.8vw,2.4rem);
@@ -1994,9 +1994,10 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v104">
-    <link rel="stylesheet" href="home.css?v=v104">
-    <link rel="stylesheet" href="practice.css?v=v104">
+    <link rel="stylesheet" href="play.css?v=v105">
+    <link rel="stylesheet" href="home.css?v=v105">
+    <link rel="stylesheet" href="practice.css?v=v105">
+    <link rel="stylesheet" href="stories.css?v=v105">
 </head>
 <body>
 
@@ -2136,6 +2137,7 @@
             <button class="route" id="play-friend" onclick="Home.friends()"><span class="route-icon pair-tiles" aria-hidden="true"><i>A</i><i>Z</i></span><span>Play a friend<small>Online or on the same screen</small></span></button>
         </div>
         <button id="open-practice" class="quiet-link" onclick="Practice.open()">Try one practice turn</button>
+        <button id="open-favourites" class="quiet-link hidden" onclick="Stories.library()">★ Favourites</button>
         <nav class="home-footer" aria-label="Game options">
             <button id="open-setup" onclick="Home.mode('local',true)">Game setup</button>
             <button id="home-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">Comfort</button>
@@ -2427,15 +2429,70 @@
 </div>
 
 <div id="modal-gameover" class="modal hidden">
-    <div class="modal-content" style="width:520px;">
+    <div class="modal-content final-sheet">
         <span class="coco-mark-slot mark-md"></span>
-        <h1>🏆 Game Over!</h1>
+        <h1>Game over</h1>
         <div class="winner-banner" id="winner-banner"></div>
-        <div class="recap-section" id="recap-section"></div>
+        <div class="finish-actions">
+            <button class="btn-start" id="btn-rematch" onclick="startRematch()">🔄 Rematch</button>
+            <button class="btn-clear" id="finish-home" onclick="Home.leave()">Home</button>
+        </div>
+        <button id="pick-offer" class="hidden" onclick="Stories.watch()">
+            <span><span class="eyebrow">Coco’s pick</span><strong id="pick-pair"></strong><span id="pick-intro"></span></span>
+            <span class="watch-symbol" aria-hidden="true">▶</span>
+        </button>
         <button type="button" class="btn-replay hidden" id="btn-replay-final" onclick="openReplay()">▶ Replay the final turn</button>
-        <button class="btn-start" id="btn-rematch" onclick="startRematch()">🔄 Rematch</button>
-        <button class="btn-clear" style="max-width:none;width:100%;margin-top:10px;" onclick="Home.leave()">Back to SpellCoco</button>
+        <div class="recap-section" id="recap-section"></div>
     </div>
+</div>
+
+<div class="modal hidden" id="modal-favourites">
+    <div class="modal-content saved-sheet">
+        <header class="story-head">
+            <h2>Favourite plays</h2>
+            <button data-close class="quiet-link" onclick="Stories.closeLibrary()">Close</button>
+        </header>
+        <p class="prefs-hint">Saved only on this device.</p>
+        <div id="saved-list"></div>
+    </div>
+</div>
+
+<div class="modal hidden" id="modal-pick">
+  <div class="modal-content story-sheet" id="story-sheet">
+    <div class="story-head">
+        <div><div class="eyebrow" id="pick-round"></div><h2 id="pick-heading">Coco’s pick</h2></div>
+        <button data-close id="pick-close" class="quiet-link" onclick="Stories.close()">Close</button>
+    </div>
+    <div class="pick-coach">
+        <button id="pick-pet" type="button" title="Pet Coco" aria-label="Pet Coco for a purr"></button>
+        <div id="pick-quip"></div>
+    </div>
+    <div class="pick-tabs" role="group" aria-label="Jump to a moment">
+        <button id="pick-first" onclick="Stories.jump('first')"></button>
+        <button id="pick-refill" onclick="Stories.jump('refill')">Refill</button>
+        <button id="pick-reply" onclick="Stories.jump('reply')"></button>
+    </div>
+    <div class="pick-summary">
+        <strong id="pick-word"></strong>
+        <div id="pick-points"></div>
+        <p id="pick-caption"></p>
+    </div>
+    <div class="pick-frame">
+        <div class="grid show-steps" id="pick-board" role="img" aria-label="Saved board"></div>
+    </div>
+    <div class="pick-controls">
+        <button id="pick-prev" aria-label="Previous letter or stage" onclick="Stories.step(-1)">‹</button>
+        <button id="pick-play" onclick="Stories.toggle()">Play</button>
+        <span id="pick-progress"></span>
+        <button id="pick-next" aria-label="Next letter or stage" onclick="Stories.step(1)">›</button>
+    </div>
+    <div class="pick-options">
+        <button type="button" id="pick-compare" onclick="Stories.compare()">Compare board best</button>
+        <button type="button" id="pick-save" onclick="Stories.save()">☆ Save</button>
+    </div>
+    <p id="pick-notice" role="status"></p>
+    <p id="pick-status" class="sr-only" role="status" aria-atomic="true"></p>
+  </div>
 </div>
 
 <div id="modal-dict-confirm" class="modal hidden">
@@ -2514,7 +2571,7 @@
             <button type="button" class="btn-submit" id="replay-play" onclick="replayToggle()">❚❚ Pause</button>
             <button type="button" class="btn-clear" id="replay-next" onclick="replayStep(1)" aria-label="Next step">▶</button>
         </div>
-        <button type="button" class="btn-clear replay-close" onclick="closeReplay()">✕ Close</button>
+        <button type="button" class="btn-clear replay-close" data-close onclick="closeReplay()">✕ Close</button>
     </div>
 </div>
 
@@ -2532,10 +2589,12 @@
         <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v104"></script>
-<script src="comfort.js?v=v104"></script>
-<script src="home.js?v=v104"></script>
-<script src="practice.js?v=v104"></script>
+<script src="engine.js?v=v105"></script>
+<script src="comfort.js?v=v105"></script>
+<script src="home.js?v=v105"></script>
+<script src="practice.js?v=v105"></script>
+<script src="picks.js?v=v105"></script>
+<script src="stories.js?v=v105"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -4074,7 +4133,14 @@ function cleanWordStr(v){v=String(v==null?'':v).toUpperCase();return PLAYED_WORD
 function cleanNetWord(v){v=String(v==null?'':v).trim().toUpperCase();return /^[A-Z]{2,15}$/.test(v)?v:null}   // the custom-word wire format
 function cleanChar(v){v=String(v==null?'':v).toUpperCase();return (v.length===1&&Object.prototype.hasOwnProperty.call(LETTERS,v))?v:'E'}
 function cleanMult(v){return TILE_MULT_SET.indexOf(v)>=0?v:null}
-function cleanBestRec(b){if(!b||typeof b!=='object')return null;const w=cleanWordStr(b.word);if(!w)return null;const out={word:w,score:cleanInt(b.score,99999)};if(b.player!=null)out.player=cleanNameStr(b.player);return out}
+function cleanBestRec(b){
+    if(!b||typeof b!=='object')return null;
+    const w=cleanWordStr(b.word);if(!w)return null;
+    const out={word:w,score:cleanInt(b.score,99999)};
+    if(b.player!=null)out.player=cleanNameStr(b.player);
+    if(Array.isArray(b.ids)&&b.ids.length===w.length&&b.ids.every(id=>cleanTileId(id)!=null)&&new Set(b.ids).size===w.length)out.ids=b.ids.slice();
+    return out;
+}
 function cleanSwapRec(s){if(!s||typeof s!=='object')return null;const w=cleanWordStr(s.word);if(!w)return null;return{from:cleanChar(s.from),to:cleanChar(s.to),word:w,score:cleanInt(s.score,99999)}}
 function cleanTileSnap(t){if(!t||typeof t!=='object')return null;return{char:cleanChar(t.char),multiplier:cleanMult(t.multiplier),baseValue:cleanInt(t.baseValue,99),effectiveValue:cleanInt(t.effectiveValue,999),hasGem:!!t.hasGem}}
 function cleanPlayedWord(w){
@@ -5325,7 +5391,7 @@ class Game{
 
     serialize(){
         return {id:this.id||null,round:this.round,turnIndex:this.turnIndex,startIndex:this.startIndex,
-            ...(this._cocoChatter?{chatter:this._cocoChatter}:{}),
+            ...(this._cocoChatter&&!this.over?{chatter:this._cocoChatter}:{}),
             ...(this.lastSwap&&this.id&&!this.over&&!this._dead?{undoV1:{...this.lastSwap}}:{}),
             players:JSON.parse(JSON.stringify(this.players)),
             tiles:this.tiles.map(t=>({char:t.char,mult:t.multiplier,gem:t.hasGem})),
@@ -5685,7 +5751,8 @@ class Game{
             word:r.word, score:r.score, round:this.round,
             gemCount:r.gemCount, longBonus:r.longBonus, wordMult:r.wordMult,
             tiles:r.tileData,
-            best:best?{word:best.word,score:best.score}:null,
+            // An identical path is already in the turn log. Keep compact outboxes viable.
+            best:best?{word:best.word,score:best.score,...(best.ids&&best.ids.join()!==this.selection.join()?{ids:best.ids.slice()}:{})}:null,
             swapBest:swapBest
         });
 
@@ -5837,6 +5904,7 @@ class Game{
     }
 
     renderRecap(players){
+        Stories.recap(this);
         const winner=players[0];
         // v67.5: a tied top score is a draw — recordGameStats already counted it
         // as one, but the banner used to crown whoever sat in seat 0.
@@ -5872,8 +5940,8 @@ class Game{
                 if(!words.length&&ti<0)continue;
                 const roundPts=words.reduce((s,w)=>s+w.score,0);
                 const roundGems=words.reduce((s,w)=>s+w.gemCount,0);
-                html+=`<details class="recap-round"${rn===1?' open':''}>
-                    <summary>Round ${rn} — ${roundPts} pts · ${words.length} word${words.length===1?'':'s'} · ${roundGems}${TICON}${replayTurnButton(p.id,rn,p.name)}</summary>`;
+                html+=`<div class="recap-group">${replayTurnButton(p.id,rn,p.name)}<details class="recap-round"${rn===1?' open':''}>
+                    <summary>Round ${rn} — ${roundPts} pts · ${words.length} word${words.length===1?'':'s'} · ${roundGems}${TICON}</summary>`;
                 words.forEach(w=>{
                     const isBest=best&&w===best;
                     const multLabel=w.wordMult>1?` ×${w.wordMult}W`:'';
@@ -5884,6 +5952,7 @@ class Game{
                         <div class="recap-word-main">
                             <button type="button" aria-label="Define ${w.word}" class="recap-word-name definable${isBest?' best':''}" onclick="defineWord('${w.word}')">${isBest?'⭐ ':''}${w.word}</button>
                             <span class="recap-word-score">+${w.score}</span>
+                            ${Stories.link(p.id,rn)}
                         </div>
                         <div class="recap-word-meta">${w.gemCount}${TICON}${multLabel}${longLabel}${bestLabel}${swapLabel}</div>
                         <details class="recap-tile-detail">
@@ -5903,7 +5972,7 @@ class Game{
                     });
                     html+=`</div></details></div>`;
                 });
-                html+=`</details>`;
+                html+=`</details></div>`;
             }
             html+=`</div>`;
         });
@@ -6404,6 +6473,7 @@ const FX={overlayUntil:0,loungeUntil:0,queue:[],pump:null};
 // screenshots = the PREVIOUS game's final state). _dead gates every entry
 // point: grid listeners, handleTileClick, submitWord, endTurn, updateUI.
 function retireGame(keepDismissed=false){
+    Stories.stop();
     if(typeof game==='undefined'||!game)return;
     game._dead=true;
     if(game._aiTimers){game._aiTimers.forEach(clearTimeout);game._aiTimers.clear()}
@@ -6517,6 +6587,7 @@ function renderGameOver(players){
     if(game)game.renderRecap(players);
 }
 function startRematch(){
+    Stories.stop();
     if(NET.mode==='join'){
         NET.send({type:'act',kind:'rematchplz'});
         const b=document.getElementById('btn-rematch');
@@ -6546,7 +6617,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v104';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v105';   // single source of truth for the on-screen build label — bump every release
 
 // v60: 🔤 Letter Values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
@@ -6602,6 +6673,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     soundEnabled=soundToggle.checked;
     Comfort.init();
     Home.init();
+    Stories.init();
     Practice.init();
     setupDialogs();
     soundToggle.addEventListener('change',()=>Comfort.sound(soundToggle.checked));
@@ -6880,8 +6952,11 @@ function replayRender(){
     const n=REPLAY.frames.length,end=REPLAY.i>=n-1;
     const majors=REPLAY.frames.filter(x=>!x.sub).length,at=REPLAY.frames.slice(0,REPLAY.i).filter(x=>!x.sub).length+1;
     document.getElementById('replay-progress').textContent=Comfort.reduced()?`Step ${REPLAY.i+1} of ${n}`:`Step ${at} of ${majors}`;
+    const active=document.activeElement;
     document.getElementById('replay-prev').disabled=REPLAY.i===0;
     document.getElementById('replay-next').disabled=end;
+    // Chromium can move focus to BODY as soon as a control disables itself.
+    if(active?.disabled&&(active.id==='replay-next'||active.id==='replay-prev'))document.getElementById('replay-play').focus();
     document.getElementById('replay-play').textContent=REPLAY.playing?'❚❚ Pause':(end?'↻ Watch again':'▶ Play');
 }
 function replaySchedule(){
@@ -6894,7 +6969,6 @@ function replaySchedule(){
     },REPLAY.frames[REPLAY.i].ms);
 }
 // v75: ▶ Replay buttons in the play history and recap (one per round played).
-// Inside a <summary> the click must not also fold the round open/closed.
 // Buttons name the turn by seat + round (looked up on click), never by array
 // position: the byte budget can shift positions, and a rematch replaces the list.
 function replayTurnButton(by,round,name){
@@ -6927,7 +7001,6 @@ function replayStep(d){
     while(!Comfort.reduced()&&i>0&&i<REPLAY.frames.length-1&&REPLAY.frames[i].sub)i+=d;
     REPLAY.i=Math.max(0,Math.min(REPLAY.frames.length-1,i));
     replayRender();replaySchedule();
-    const a=document.activeElement;if(a&&a.disabled)document.getElementById('replay-play').focus();   // ◀/▶ just disabled itself
 }
 // focus: undefined → back to what opened it; 'board' → the live board (a Coco
 // Attack just started, and the Replay button is about to hide); 'none' → leave it.

@@ -1,0 +1,154 @@
+/* Finished games only. The original board is never moved into the viewer. */
+#modal-gameover .final-sheet {width:550px;max-width:100%;padding:20px clamp(14px,3vw,26px)}
+#modal-gameover h1 {font:650 1.7rem Fredoka,sans-serif;color:var(--coco-cream);-webkit-text-fill-color:currentColor;filter:none;background:none;display:inline-block;vertical-align:middle;margin:0 0 0 8px}
+#modal-gameover .mark-md {display:inline-block;width:45px;height:45px;vertical-align:middle;margin:0}
+#modal-gameover .winner-banner {margin:4px 0 14px}
+.finish-actions {display:flex;gap:12px;max-width:400px;margin:0 auto 20px;align-items:stretch}
+#modal-gameover .finish-actions button {font-size:1.06rem;min-height:44px;margin:0;padding:10px;flex:1}
+#modal-gameover #btn-rematch {flex:1.4}
+#pick-offer {width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px 16px;border:2px solid var(--gold-hi);background:linear-gradient(120deg,#462150,#291953);color:var(--ink);font-size:1rem;gap:10px;margin:0 auto 16px;box-shadow:0 3px 0 #70356b}
+#pick-offer:hover {filter:brightness(1.2)}
+#pick-pair {font:600 clamp(1.25rem,4.9vw,1.65rem)/1.18 Fredoka,sans-serif;overflow-wrap:anywhere;display:block;margin:5px 0}
+#pick-intro {color:var(--ink-soft);font-weight:400;font-size:.95rem}
+.watch-symbol {border-radius:50%;color:#241034;background:var(--gold-hi);width:40px;height:40px;display:grid;place-items:center;flex:none}
+.eyebrow {font-size:.83rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--gold-hi)}
+.recap-header,.recap-word-main {flex-wrap:wrap;gap:6px;text-align:left}
+.recap-stats {line-height:1.5}
+.recap-word-name {overflow-wrap:anywhere;max-width:100%}
+.recap-word-score {margin-left:auto}
+.view-play {padding:6px 10px;color:var(--ink);background:var(--bg-elevated);font-size:.94rem;border:1px solid var(--purple-hi)}
+#open-favourites {color:var(--purple-hi)}
+#modal-favourites {z-index:150}
+#modal-favourites header {container-type:normal;padding:0}
+#modal-favourites header::before {display:none}
+#saved-list {display:grid;gap:12px}
+#saved-list button {overflow-wrap:anywhere}
+#saved-list small {color:var(--gold-hi)}
+#modal-pick {z-index:170;padding:14px}
+#modal-pick .story-sheet {
+    background:radial-gradient(circle at 25% 47%,#b9aaff70 .8px,transparent 1.3px) 0 0/146px 105px,
+        radial-gradient(circle at 80% 30%,#ff8cc244 .8px,transparent 1.3px) 0 0/212px 151px,
+        radial-gradient(ellipse at 30% 45%,#68204540,transparent 60%),linear-gradient(135deg,#1a1442,#100d30);
+    width:790px;max-width:100%;max-height:96dvh;padding:20px 22px;display:grid;text-align:left;
+    grid-template-columns:minmax(0, .94fr) minmax(0,1.1fr);
+    grid-template-areas:"title coach" "tabs board" "summary board" "options controls" "notice notice";
+    gap:14px 24px;border-radius:24px;align-items:center;
+    border:1px solid #786db0;
+}
+.story-head {display:flex;gap:8px;align-items:center;justify-content:space-between;grid-area:title}
+.story-head h2 {font:650 clamp(1.6rem,4.8vw,2.23rem)/1.07 Fredoka,sans-serif;color:var(--coco-cream);margin-top:6px}
+#pick-close {min-height:42px;padding:8px}
+.pick-coach {grid-area:coach;align-self:end;display:flex;align-items:end;gap:9px;min-height:66px}
+#pick-quip {flex:1;position:relative;border-radius:16px 16px 16px 5px;background:var(--coco-cream);color:#391d3b;padding:10px 12px;font-size:.98rem;line-height:1.2;font-weight:700}
+#pick-quip::after {content:"";position:absolute;bottom:5px;left:-11px;border-bottom:11px solid var(--coco-cream);border-left:16px solid transparent}
+#pick-pet {width:32%;max-width:130px;line-height:0;transform:scaleX(-1);background:transparent;position:relative;bottom:-23px;padding:0;z-index:2;min-height:44px}
+#pick-pet svg {width:116%;margin-left:-9%}
+#pick-pet .eyes-closed {display:none}
+.pick-tabs {grid-area:tabs;display:flex;border-radius:14px;background:var(--bg-input);padding:4px;align-self:start}
+.pick-tabs button {flex:1;overflow-wrap:anywhere;padding:8px 4px;min-height:44px;color:var(--ink-soft);background:transparent;letter-spacing:0}
+.pick-tabs button[aria-pressed=true] {background:var(--coco-cream);box-shadow:0 3px 0 var(--purple);color:var(--tile-ink)}
+.is-single .pick-tabs {display:none}
+.pick-summary {grid-area:summary;container-type:inline-size}
+#pick-word {display:block;font:650 clamp(1.75rem,12cqw,2.45rem)/1.08 Fredoka,sans-serif;color:white;overflow-wrap:anywhere}
+#pick-word.long {font-size:clamp(1.15rem,7cqw,1.6rem)}
+#pick-points {margin:8px 0 14px;font-size:1.2rem;font-weight:700;color:var(--gold-hi)}
+#pick-caption {font-size:1.1rem;line-height:1.42;color:var(--ink-soft);text-wrap:pretty;min-height:4.3em}
+.pick-frame {grid-area:board;padding:12px 12px 16px;border-radius:20px;border:3px solid transparent;background:linear-gradient(165deg,#261444,#161632) padding-box,var(--flag-gradient) border-box}
+#pick-board {container-type:inline-size;gap:6px}
+#pick-board .tile {cursor:default;font-size:clamp(24px,10.7cqw,42px)}
+#pick-board .tile-value {font-size:clamp(12px,4.9cqw,19px)}
+#pick-board .tile-multiplier {font-size:clamp(10px,3.7cqw,14px);padding:2px 3px}
+#pick-board .tile-gem {width:clamp(14px,5.6cqw,20px);height:clamp(13px,5.2cqw,19px);top:2px;right:2px}
+#pick-board .tile[data-path]::after {font-size:clamp(11px,3.8cqw,15px)}
+#pick-board .fresh-letter {outline:3px solid var(--purple-hi);outline-offset:-3px}
+#pick-board .supplied {outline:3px solid #ffb343;outline-offset:-3px}
+#pick-board .fresh-letter.supplied {background:#ffda97;outline-color:#ff9935}
+.pick-controls {grid-area:controls;display:flex;align-items:center;gap:8px;text-align:center}
+.pick-controls button,.pick-options button {font-size:1rem;letter-spacing:0;min-height:46px;padding:9px 12px;color:var(--ink);border:1px solid #8c81bf;background:#26205e;border-radius:12px}
+#pick-prev,#pick-next {font-size:1.7rem;line-height:1;padding:5px;min-width:46px}
+#pick-progress {flex:1;color:var(--ink-soft);font-weight:700;font-size:.96rem}
+.pick-options {grid-area:options;display:flex;gap:8px;align-items:stretch}
+#pick-compare {border:2px solid var(--pink-hi);flex:1;color:var(--coco-cream)}
+#pick-compare.absent {visibility:hidden}
+#pick-save {color:var(--gold-hi);border-color:var(--gold-hi)}
+.pick-sheet button:disabled,#modal-pick button:disabled {opacity:.55}
+#pick-notice {grid-area:notice;text-align:center;color:var(--coco-eyes-hi)}
+#pick-notice:empty {display:none}
+@media(max-width:705px) {
+    #modal-pick {padding:6px}
+    #modal-pick .story-sheet {
+        width:440px;padding:12px;gap:9px;grid-template-columns:minmax(0,1fr);
+        grid-template-areas:"title" "tabs" "coach" "board" "summary" "controls" "options" "notice"
+    }
+    .story-head h2 {margin-top:2px;font-size:1.55rem}
+    .eyebrow {font-size:.78rem}
+    .pick-tabs button {min-height:40px}
+    .pick-coach {min-height:52px;align-items:end}
+    #pick-quip {font-size:.91rem;padding:8px 11px}
+    #pick-pet {bottom:-16px}
+    .pick-frame {max-width:100%;width:min(100%,max(275px,47dvh));justify-self:center;padding:9px 9px 13px}
+    #pick-board {gap:5px}
+    .pick-summary {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;justify-content:space-between;padding:0 2px}
+    #pick-word {font-size:clamp(1.3rem,7.2cqw,1.7rem)}
+    #pick-points {margin:0;font-size:1rem}
+    #pick-caption {flex-basis:100%;min-height:2.45em;font-size:1rem;line-height:1.22}
+    #pick-compare.absent {display:none}
+    .pick-options>* {flex:auto}
+    .pick-options #pick-save {flex:0 1 auto;margin-left:auto}
+    .pick-controls button,.pick-options button {min-height:44px;padding:8px 10px}
+}
+@media(max-width:705px) and (max-height:720px) {
+    #modal-pick .story-sheet {gap:6px;padding:8px 11px;max-height:98dvh}
+    .story-head h2 {font-size:1.42rem}
+    #pick-round {font-size:.72rem}
+    .pick-frame {width:min(100%,max(270px,43dvh))}
+    #pick-pet {max-width:91px}
+    #pick-caption {font-size:.93rem}
+}
+@media(min-width:560px) and (max-height:520px) and (orientation:landscape) {
+    #modal-pick {padding:5px}
+    #modal-pick .story-sheet {
+        padding:10px 12px;grid-template-columns:minmax(0,1fr) clamp(260px,calc(100dvh - 44px),48%);
+        grid-template-areas:"title board" "tabs board" "summary board" "coach board" "controls board" "options board" "notice board";gap:7px 16px;
+        width:810px;align-content:start
+    }
+    #pick-pet {bottom:0;max-width:88px}
+    .pick-coach {min-height:0;align-items:center}
+    .pick-frame {width:100%;max-width:100%;position:sticky;top:0;align-self:start}
+    #pick-caption {min-height:unset;font-size:.93rem}
+    #pick-points {font-size:1rem;margin:4px 0}
+    #pick-word {font-size:1.4rem}
+    #pick-quip {padding:6px 8px;font-size:.86rem}
+    .pick-controls button,.pick-options button {padding:6px}
+}
+@media(prefers-reduced-motion:reduce){#modal-pick * {transition:none}}
+
+
+#modal-gameover .winner-banner {background:none;color:var(--gold-hi);-webkit-text-fill-color:currentColor;filter:none}
+#modal-gameover #btn-rematch {background:linear-gradient(110deg,#ac125d,#772baa);border:1px solid var(--pink-hi)}
+#pick-board {--tile-path-face:#375bcb;--tile-path-face-alt:#264bb7;--tile-sel-face:#d1156d;--tile-sel-face-alt:#aa115f}
+#pick-notice:not(:empty) {min-height:1.3em;font-weight:700}
+@media (min-width:706px) and (min-height:521px) {
+    .pick-summary {align-self:start;margin-top:2.5rem}
+}
+@media (max-width:705px) and (max-height:640px) and (orientation:portrait) {
+    #modal-pick .story-sheet {padding:6px 9px;gap:4px;max-height:calc(100dvh - 6px)}
+    #modal-pick {padding:3px}
+    .pick-frame {width:min(100%,max(230px,calc(100dvh - 340px)));padding:7px 7px 11px}
+    #pick-pet {width:26%;min-height:34px;bottom:-11px}
+    .pick-coach {min-height:48px}
+    #pick-quip {font-size:.84rem;padding:6px 8px}
+    #pick-board {gap:4px}
+    #pick-board .tile-gem {width:11px;height:11px;top:1px;right:1px}
+    #pick-board .tile-value {font-size:11px}
+    #pick-board .tile[data-path]::after {font-size:10px}
+    #pick-board .tile-multiplier {font-size:9px;padding:1px}
+    #pick-points {font-size:.9rem}
+    #pick-round {font-size:.66rem;letter-spacing:.04em}
+    .pick-tabs {padding:2px}
+    #pick-close,.pick-tabs button {min-height:36px;padding:6px}
+    .story-head h2 {font-size:1.22rem}
+    #pick-word {font-size:1.2rem}
+    .pick-controls button,.pick-options button {min-height:40px;padding:5px 8px}
+    #pick-caption {font-size:.9rem}
+}

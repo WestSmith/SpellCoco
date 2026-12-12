@@ -2,6 +2,11 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v105 — Coco’s pick
+
+- After the final turn, revisit the word, the refill and the reply that used it. Step through every letter or play the whole sequence.
+- Compare the saved board best when available. Save a favourite privately and revisit it from Home. The full recap, replay controls and rematch are still here.
+
 SPELLCOCO v104 — A familiar place to start
 
 - Return to a turn, pin a favourite setup, or choose Play Coco or Play a friend.

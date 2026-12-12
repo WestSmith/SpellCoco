@@ -8,9 +8,10 @@
      cached copy answers on failure, HTTP 5xx or a 3s shell timeout.
    v84: install precaches the shell and word lists for the first offline launch.
    Cross-origin requests (the relay, PeerJS, Wiktionary) are never touched. */
-const CACHE = 'spellcoco-v104';
-const SHELL = ['./', 'index.html', 'engine.js?v=v104', 'comfort.js?v=v104', 'play.css?v=v104',
-  'home.js?v=v104', 'practice.js?v=v104', 'home.css?v=v104', 'practice.css?v=v104',
+const CACHE = 'spellcoco-v105';
+const SHELL = ['./', 'index.html', 'engine.js?v=v105', 'comfort.js?v=v105', 'play.css?v=v105',
+  'home.js?v=v105', 'practice.js?v=v105', 'home.css?v=v105', 'practice.css?v=v105',
+  'picks.js?v=v105', 'stories.js?v=v105', 'stories.css?v=v105',
   'fonts/fonts.css', 'fonts/fredoka-latin-wght-normal.woff2',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-italic.woff2',
   'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-italic.woff2', 'manifest.json',
