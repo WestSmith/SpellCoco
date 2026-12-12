@@ -161,21 +161,90 @@ const Place = (() => {
         },true);
         window.addEventListener('keyup',e=>{if(e.key.toLowerCase()===held)held=''},true);
 
-        // A long speech at high zoom can hide the tile we just returned
-        // to. Keep the usual position until it would cover keyboard focus.
-        function uncoverFocus(){
-            const active=document.activeElement;
-            if(active===bubble||bubble.classList.contains('hidden'))return;
-            bubble.style.maxHeight='';
-            if(!main.contains(active))return;
-            const b=bubble.getBoundingClientRect(),a=active.getBoundingClientRect();
-            if(!a.width||b.right<a.left-5||b.left>a.right+5||b.bottom<a.top-5||b.top>a.bottom+5)return;
-            const above=a.top-13,below=innerHeight-a.bottom-13;
-            bubble.classList.add('edge-speech');
-            bubble.classList.toggle('speech-bottom',below>above);
-            bubble.style.maxHeight=Math.max(44,above,below)+'px';
+        // Keep the familiar cheek tail whenever possible. Coco's longest
+        // score can last over 20 seconds with Extra time. It must not take
+        // a click meant for Submit or cover the next player's spelling.
+        const word=find('#word-area'),spelling=find('#word-display'),replay=find('#btn-replay');
+        function placeSpeech(){
+            if(bubble.classList.contains('hidden')||!here())return;
+            const active=document.activeElement,reading=bubble.scrollTop;
+            const rect=el=>el.getBoundingClientRect();
+            const box=rect(side),stack=getComputedStyle(side).display==='contents';
+            const left=stack?7:Math.max(7,box.left+6),right=stack?innerWidth-7:Math.min(innerWidth-7,box.right-8);
+            const viewTop=stack?4:Math.max(4,box.top),viewEnd=stack?innerHeight-4:Math.min(innerHeight-4,box.bottom);
+            const focus=active!==bubble&&main.contains(active)?rect(active):null;
+            const visible=r=>r&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
+            const board=rect(grid);
+            const targets=[focus,rect(controls),rect(timer),rect(input),
+                board.top>=0&&board.bottom<=innerHeight?board:null,rect(word),rect(spelling),board,rect(launch),rect(replay)];
+            const face=rect(lounge);
+            function clear(){
+                const b=rect(bubble);
+                return b.top>=viewTop&&b.bottom<=viewEnd&&b.left>=3&&b.right<=innerWidth-3&&
+                    !targets.some(r=>visible(r)&&b.right>r.left-4&&b.left<r.right+4&&b.bottom>r.top-4&&b.top<r.bottom+4);
+            }
+            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by');
+            // Try the space beside his whiskers. A longer speech grows up
+            // over the other seat, leaving the active player’s name intact.
+            if(mode!=='word'){
+                if(!stack&&mode==='usual'){
+                    const stage=rect(list),current=rect(list.querySelector('.active')||list);
+                    const ledge=Math.ceil(Math.max(face.width+20,current.width+4));
+                    const bottom=Math.min(face.bottom-6,rect(actions).top-3,rect(word).top-6);
+                    if(stage.width-ledge>=145&&Math.abs(bottom-face.bottom)<20){
+                        bubble.style.setProperty('--ledge',ledge+'px');
+                        bubble.style.setProperty('--tip',Math.min(65,ledge-face.width-6)+'px');
+                        bubble.style.setProperty('--baseline',(stage.bottom-bottom)+'px');
+                        bubble.classList.add('speech-by');
+                        if(clear())return;
+                        bubble.classList.remove('speech-by');
+                    }
+                }
+                if(clear())return;
+                if(matchMedia('(min-width:840px)').matches){
+                    bubble.classList.add('speech-over');
+                    if(clear())return;
+                    bubble.classList.remove('speech-over');
+                }
+            }
+            // At extreme zoom, find a readable strip in the controls
+            // column. Give focus and the action buttons first choice, then
+            // the letters and clock. Keep the text full size and scrollable.
+            const width=Math.min(440,right-left);
+            bubble.classList.add('edge-speech','speech-slot');
+            bubble.style.setProperty('--say-left',Math.ceil(left+(right-left-width)/2)+'px');
+            bubble.style.setProperty('--say-width',Math.floor(width)+'px');
+            const style=getComputedStyle(bubble);
+            const line=parseFloat(style.lineHeight)||1.35*parseFloat(style.fontSize);
+            const wanted=Math.min(Math.max(48,line+20),Math.max(44,innerHeight/3));
+            let ranges=[[7,innerHeight-7]];
+            const size=([a,b])=>b-a;
+            function avoid(r){
+                if(!visible(r)||r.left>=right||r.right<=left)return;
+                const next=ranges.flatMap(([a,b])=>[[a,Math.min(b,r.top-6)],[Math.max(a,r.bottom+6),b]])
+                    .filter(span=>size(span)>=wanted);
+                if(next.length)ranges=next;
+            }
+            for(const r of [...targets,face])avoid(r);
+            const [a,b]=ranges.sort((x,y)=>size(y)-size(x))[0];
+            bubble.style.setProperty('--say-height',Math.max(1,Math.floor(b-a))+'px');
+            const y=a===7?a:b-rect(bubble).height;
+            bubble.style.setProperty('--say-top',Math.round(y)+'px');
+            bubble.scrollTop=reading;
         }
-        new MutationObserver(uncoverFocus).observe(bubble,{childList:true});
+        let speechFrame=0;
+        function checkSpeech(){
+            if(speechFrame||bubble.classList.contains('hidden'))return;
+            speechFrame=requestAnimationFrame(()=>{speechFrame=0;placeSpeech()});
+        }
+        new MutationObserver(()=>{
+            // A new score starts at its first line even when the last
+            // speaker had scrolled to the end. Resizing preserves the line.
+            bubble.scrollTop=0;
+            placeSpeech();
+        }).observe(bubble,{childList:true});
+        for(const el of [window,side,panel])el.addEventListener('scroll',checkSpeech,{passive:true});
+
         // Probe with CSS order first. Reorder the actual interactive nodes
         // only when a layout changes, so Tab follows the new visual order.
         function arrange(next){
@@ -237,13 +306,7 @@ const Place = (() => {
             side.scrollTop=old===mode?top:0;
             panel.scrollTop=boardTop;
             if(focused&&(mode!==old||caret||grid.contains(active)))scroll(document.activeElement);
-            if(!bubble.classList.contains('hidden')){
-                const reading=bubble.scrollTop;
-                bubble.style.maxHeight='';
-                positionSpeech(bubble,lounge);
-                uncoverFocus();
-                bubble.scrollTop=reading;
-            }
+            placeSpeech();
         }
         function schedule(){
             if(!frame)frame=requestAnimationFrame(measure);
@@ -252,7 +315,8 @@ const Place = (() => {
         // remote selections. Restore the same seat only if it held focus.
         document.addEventListener('focusin',e=>{
             card=e.target.closest('#player-list .player-card');
-            if(!bubble.classList.contains('hidden'))queueMicrotask(uncoverFocus);
+            // Keep his message under the fingertip between press and release.
+            if(e.target!==bubble&&!bubble.classList.contains('hidden'))queueMicrotask(placeSpeech);
         });
         new MutationObserver(()=>{
             if(!here())return;

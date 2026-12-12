@@ -94,3 +94,34 @@
     #app :is(.jump-row button,.return-row button,#scores-back)::before {background:ButtonText}
     #app .tile.returned:focus {outline-color:Highlight}
 }
+
+/* When the usual speech would cover the word, keep its cream paper,
+   face and tail. A tight window uses the existing scrollable speech. */
+.coco-bubble.speech-over {top:auto;bottom:8px}
+.coco-bubble.speech-over::after {top:calc(100% - 2px);height:30px}
+.coco-bubble.speech-over.from-left::after {transform:scaleY(-1)}
+.coco-bubble.speech-over.from-right::after {transform:scale(-1)}
+.coco-bubble.speech-by {
+    top:auto;left:var(--ledge);right:auto;bottom:var(--baseline);
+    min-width:0;max-width:calc(100% - var(--ledge));
+    min-height:44px;padding:6px 12px
+}
+.coco-bubble.speech-by.from-right {right:var(--ledge);left:auto}
+.coco-bubble.speech-by::after {width:15px;height:var(--tip);top:calc(100% - 20px)}
+.coco-bubble.speech-by.from-left::after {
+    left:calc(1px - var(--tip)/2);transform:translate(-50%,-50%) rotate(-90deg)
+}
+.coco-bubble.speech-by.from-right::after {
+    right:calc(1px - var(--tip)/2);transform:translate(50%,-50%) rotate(90deg)
+}
+.coco-bubble.edge-speech.speech-slot {
+    inset:var(--say-top,7px) auto auto var(--say-left);transform:none;
+    min-width:0;width:var(--say-width);max-height:var(--say-height);
+    overflow:auto;scrollbar-width:thin;scrollbar-color:var(--coco-deep) var(--coco-cream);
+    background:
+        linear-gradient(var(--coco-cream),transparent) top / 100% 19px local,
+        linear-gradient(transparent,var(--coco-cream)) bottom / 100% 19px local,
+        linear-gradient(#9143004d,transparent) top / 100% 7px scroll,
+        linear-gradient(transparent,#9143004d) bottom / 100% 7px scroll;
+    background-color:var(--coco-cream);background-repeat:no-repeat
+}

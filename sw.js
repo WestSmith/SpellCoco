@@ -8,13 +8,13 @@
      cached copy answers on failure, HTTP 5xx or a 3s shell timeout.
    v84: install precaches the shell and word lists for the first offline launch.
    Cross-origin requests (the relay, PeerJS, Wiktionary) are never touched. */
-const CACHE = 'spellcoco-v107';
-const SHELL = ['./', 'index.html', 'engine.js?v=v107', 'comfort.js?v=v107', 'play.css?v=v107', 'controls.css?v=v107',
-  'home.js?v=v107', 'practice.js?v=v107', 'home.css?v=v107', 'practice.css?v=v107',
-  'place.css?v=v107', 'place.js?v=v107', 'paw.css?v=v107', 'paw.js?v=v107',
-  'picks.js?v=v107', 'stories.js?v=v107', 'stories.css?v=v107',
-  'history.js?v=v107', 'partners.js?v=v107', 'challenge.js?v=v107', 'history.css?v=v107', 'challenge.css?v=v107',
-  'backup.html', 'backup.css?v=v107', 'backup.js?v=v107',
+const CACHE = 'spellcoco-v107.1';
+const SHELL = ['./', 'index.html', 'engine.js?v=v107.1', 'comfort.js?v=v107.1', 'play.css?v=v107.1', 'controls.css?v=v107.1',
+  'home.js?v=v107.1', 'practice.js?v=v107.1', 'home.css?v=v107.1', 'practice.css?v=v107.1',
+  'place.css?v=v107.1', 'place.js?v=v107.1', 'paw.css?v=v107.1', 'paw.js?v=v107.1',
+  'picks.js?v=v107.1', 'stories.js?v=v107.1', 'stories.css?v=v107.1',
+  'history.js?v=v107.1', 'partners.js?v=v107.1', 'challenge.js?v=v107.1', 'history.css?v=v107.1', 'challenge.css?v=v107.1',
+  'backup.html', 'backup.css?v=v107.1', 'backup.js?v=v107.1',
   'fonts/fonts.css', 'fonts/fredoka-latin-wght-normal.woff2',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-italic.woff2',
   'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-italic.woff2', 'manifest.json',

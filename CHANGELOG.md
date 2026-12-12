@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.1 — Room for Coco’s voice
+
+- Short lines sit beside Coco when there is room. Longer messages stay clear of Submit and the focused letter. They can scroll in very short windows.
+- Coco still has the same stories, timing and voice. Tap a message to dismiss it. Keyboard focus pauses the message, and Escape returns to the board.
+- The text now has a space between spoken lines, including when read as one button.
+
 SPELLCOCO v107 — Under Coco’s paw
 
 - Follow one marked square through a string of refills, then try the final turn. Compare the points, treats and paths. The six examples in History and Coco’s pick use completed test games.
