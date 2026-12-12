@@ -275,6 +275,40 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
     .toggle-switch input {width:26px;height:26px;opacity:1;position:static}
 }
 
+/* Retain the browser's range input and keyboard behaviour. In particular,
+   WebKit's default dark track disappears against the night sky. */
+@media(forced-colors:none) {
+    #comfort-volume {
+        appearance:none;background:transparent;cursor:pointer;height:44px;margin:0
+    }
+    #comfort-volume::-webkit-slider-runnable-track {
+        height:7px;background:var(--control-edge);border-radius:5px
+    }
+    #comfort-volume::-moz-range-track {
+        height:7px;background:var(--control-edge);border-radius:5px
+    }
+    #comfort-volume::-webkit-slider-thumb {
+        appearance:none;width:23px;height:23px;border-radius:50%;margin-top:-8px;
+        background:var(--selected-text);border:2px solid #221435;box-shadow:0 0 0 1px var(--selected-text)
+    }
+    #comfort-volume::-moz-range-thumb {
+        width:19px;height:19px;border-radius:50%;
+        background:var(--selected-text);border:2px solid #221435;box-shadow:0 0 0 1px var(--selected-text)
+    }
+    #comfort-speech {
+        appearance:none;padding-inline:.65em 2.1em;
+        background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'><path d='m5 9 7 7 7-7'/></svg>");
+        background-repeat:no-repeat;background-position:right .5em center;background-size:1.12em
+    }
+    @container (max-width:10rem) {
+        #comfort-speech {font-size:1rem;padding-inline:.25em 1.4em;background-size:.9em;background-position:right .2em center}
+    }
+}
+@media (forced-colors:active) {
+    .preferences h3::before {color:CanvasText}
+    :is(#btn-comfort,#start-comfort,#home-comfort)::before {color:ButtonText}
+}
+
 /* Recap, playback, practice and backup reuse the same actions. */
 :is(#practice-skip,#challenge-close,#pair-close,#album-close,#pick-close,.story-head .quiet-link[data-close]) {
     padding:7px 12px;background:var(--control);border:1px solid var(--control-edge);border-radius:11px;

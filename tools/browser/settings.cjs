@@ -23,6 +23,24 @@ async function layout(b){
     assert(await p.isChecked('#comfort-cloud'));
     assert(await p.isDisabled('#comfort-motion'));
     if(process.env.AXE)await audit(p);
+    const volume=p.locator('#comfort-volume');
+    const bounds=await volume.boundingBox();
+    assert(bounds.height>=44);
+    await p.touchscreen.tap(bounds.x+.8*bounds.width,bounds.y+.5*bounds.height);
+    assert(Number(await volume.inputValue())>70);
+    await volume.focus();
+    for(const [key,value] of [['Home','0'],['End','100'],['ArrowLeft','99']]){
+        await p.keyboard.press(key);
+        assert.equal(await p.inputValue('#volume-slider'),value);
+        assert.equal(await p.textContent('#volume-percent'),value+'%');
+    }
+    if(b.browserType().name()==='chromium'){
+        await p.emulateMedia({forcedColors:'active'});
+        assert.notEqual(await volume.evaluate(e=>getComputedStyle(e).appearance),'none');
+        await shot(p,'settings-system-colours');
+        await p.emulateMedia({forcedColors:'none'});
+    }
+    await p.selectOption('#comfort-speech','3');
     for(const [width,height,scale] of [[375,667,100],[320,568,100],[1280,800,100],[390,844,200],[320,568,200],[600,320,200],[320,320,250],[384,180,150]]){
         const label=[width,height,scale].join('-');
         await p.setViewportSize({width,height});
