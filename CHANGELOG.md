@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.3 — Always save our games
+
+- Two regular players can choose “Always save our games” once in each browser. New rooms and rematches check the saved pair again. Guests and matching names alone stay outside the record.
+- Manage automatic history in Settings. Turning it off keeps earlier games. A new browser needs its own choice even after restoring a backup. Personal word sharing stays separate.
+- Changes to Cloud word check now reach other open tabs. Leaving a word and tracing it again cancels the earlier submission.
+
 SPELLCOCO v107.2 — Settings at a glance
 
 - Open the gear from Home, Game setup or the board. Accessibility comes first, followed by sound and dictionary preferences.

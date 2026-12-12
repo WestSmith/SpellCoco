@@ -1697,15 +1697,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v107.2">
-    <link rel="stylesheet" href="home.css?v=v107.2">
-    <link rel="stylesheet" href="practice.css?v=v107.2">
-    <link rel="stylesheet" href="stories.css?v=v107.2">
-    <link rel="stylesheet" href="history.css?v=v107.2">
-    <link rel="stylesheet" href="challenge.css?v=v107.2">
-    <link rel="stylesheet" href="controls.css?v=v107.2">
-    <link rel="stylesheet" href="place.css?v=v107.2">
-    <link rel="stylesheet" href="paw.css?v=v107.2">
+    <link rel="stylesheet" href="play.css?v=v107.3">
+    <link rel="stylesheet" href="home.css?v=v107.3">
+    <link rel="stylesheet" href="practice.css?v=v107.3">
+    <link rel="stylesheet" href="stories.css?v=v107.3">
+    <link rel="stylesheet" href="history.css?v=v107.3">
+    <link rel="stylesheet" href="challenge.css?v=v107.3">
+    <link rel="stylesheet" href="controls.css?v=v107.3">
+    <link rel="stylesheet" href="place.css?v=v107.3">
+    <link rel="stylesheet" href="paw.css?v=v107.3">
 </head>
 <body>
 
@@ -2192,7 +2192,14 @@
             <button data-close class="quiet-link" id="pair-close" onclick="Partners.close()">Close</button>
         </div>
         <p id="pair-intro"></p>
+        <p id="pair-state" role="status" aria-live="polite" aria-atomic="true"></p>
         <div id="pair-settings">
+            <div id="pair-quick-box" class="hidden">
+                <h3>Keith &amp; Shawn</h3>
+                <p class="book-info" id="pair-quick-help"></p>
+                <button type="button" class="book-button" id="pair-quick" aria-describedby="pair-quick-help">Always save our games</button>
+                <button type="button" class="quiet-link" id="pair-other">Other history options</button>
+            </div>
             <div id="pair-choices">
                 <label for="pair-select" class="book-label">Which history?</label>
                 <select id="pair-select"></select>
@@ -2205,18 +2212,17 @@
                     <legend>Take turns to agree</legend>
                     <label class="book-tick"><input type="checkbox" id="pair-a"><span id="pair-name-a"></span></label>
                     <label class="book-tick"><input type="checkbox" id="pair-b"><span id="pair-name-b"></span></label>
-                    <label class="book-tick hidden" id="pair-remember-row"><input type="checkbox" id="pair-remember">Remember this choice for these two profiles on this device</label>
+                    <label class="book-tick hidden" id="pair-remember-row"><input type="checkbox" id="pair-remember">Always save our games when we use these two profiles on this device</label>
                 </fieldset>
                 <button id="pair-apply" class="book-button" onclick="Partners.apply()" disabled>Keep our history</button>
             </div>
             <div id="pair-online">
-                <label class="book-tick"><input type="checkbox" id="pair-history"><span>Keep our history <small>Exchange this pair’s match IDs and final scores. Boards and word counts stay here.</small></span></label>
+                <label class="book-tick" id="pair-keep"><input type="checkbox" id="pair-history"><span>Keep our history <small id="pair-save-help">Exchange this pair’s match IDs and final scores. Boards and word counts stay here.</small></span></label>
                 <label class="book-tick"><input type="checkbox" id="pair-words"><span>Share my added words <small id="pair-word-count"></small></span></label>
-                <p class="book-info">Both people choose separately. Sharing stops on disconnect. A game you’ve paired can still finish while you’re apart.</p>
+                <p class="book-info">You each choose what to share. An agreed game can finish while you’re apart.</p>
             </div>
         </div>
         <button id="pair-forget" class="quiet-link hidden" onclick="Partners.optOut()">Stop keeping this game</button>
-        <p id="pair-state" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
 </div>
 
@@ -2487,22 +2493,28 @@
             <label for="comfort-cloud"><span>Cloud word check</span><input type="checkbox" id="comfort-cloud" checked aria-describedby="cloud-help"></label>
             <p id="cloud-help">If a word you submit is missing from the local list, check it online.</p>
         </section>
+        <section id="settings-history" class="hidden" aria-labelledby="settings-pair">
+            <h3 id="settings-pair">Keith &amp; Shawn</h3>
+            <label for="comfort-auto"><span>Automatic history</span><input type="checkbox" id="comfort-auto" aria-describedby="auto-help"></label>
+            <p id="auto-help"></p>
+            <p id="auto-status" role="status"></p>
+        </section>
         <p role="status" id="comfort-status"></p>
       </div>
       <button class="btn-submit" id="settings-done" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v107.2"></script>
-<script src="comfort.js?v=v107.2"></script>
-<script src="home.js?v=v107.2"></script>
-<script src="practice.js?v=v107.2"></script>
-<script src="picks.js?v=v107.2"></script>
-<script src="stories.js?v=v107.2"></script>
-<script src="history.js?v=v107.2"></script>
-<script src="partners.js?v=v107.2"></script>
-<script src="challenge.js?v=v107.2"></script>
-<script src="place.js?v=v107.2"></script>
-<script src="paw.js?v=v107.2"></script>
+<script src="engine.js?v=v107.3"></script>
+<script src="comfort.js?v=v107.3"></script>
+<script src="home.js?v=v107.3"></script>
+<script src="practice.js?v=v107.3"></script>
+<script src="picks.js?v=v107.3"></script>
+<script src="stories.js?v=v107.3"></script>
+<script src="history.js?v=v107.3"></script>
+<script src="partners.js?v=v107.3"></script>
+<script src="challenge.js?v=v107.3"></script>
+<script src="place.js?v=v107.3"></script>
+<script src="paw.js?v=v107.3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -3167,8 +3179,9 @@ function joinGameAsync(){
     const js=document.getElementById('join-status');if(js)js.innerText='Connecting…';
     asyncEnter(code);
 }
-function asyncEnter(code){
+function asyncEnter(code,profile=ONLINE_SIDE.type){
     NET.cleanup();
+    AutoHistory.pick(profile);
     NET.async=true;NET.mode='host';NET.transport='relay';NET.seat=null;NET.connected=false;NET.everConnected=false;
     NET.__reseat=false;NET.__rehello=false;   // v55: clear identity-resolution flags for a fresh attempt
     NET.myName=onlineMyName();NET.code=code;
@@ -3529,6 +3542,7 @@ function asyncOnData(m){
             if(nm&&nm!==NET.myName){           // ignore an opponent still sharing our name (they'll auto-correct)
                 NET.oppName=nm;reflectOpponentName();
                 if(!game)lockIdentity(NET.myName);   // v55: both identities now set → lock ours
+                Partners.identity();
             }
             break;
         }
@@ -3732,9 +3746,9 @@ function asyncCheckUrl(){
         const code=c.toUpperCase();
         Home.invite(code);
         UI_MODE='join';NET.mode='join';
-        if(me&&/^[A-Za-z0-9 '\-]{1,14}$/.test(me)){pickSide(me);asyncEnter(code);return true;}
+        if(me&&/^[A-Za-z0-9 '\-]{1,14}$/.test(me)){pickSide(me);asyncEnter(code,'');return true;}
         const known=recallId(code);
-        if(known){pickSide(known);asyncEnter(code);return true;}
+        if(known){pickSide(known);asyncEnter(code,AutoHistory.resume(code,known));return true;}
         promptJoinIdentity(code);
         return true;
     }catch(e){}
@@ -3776,7 +3790,8 @@ function regTurnSync(){
     if(NET._regTurn===NET.code+turn)return;
     NET._regTurn=NET.code+turn;
     const opp=(game.players&&game.players[1-NET.myIndex]||{}).name||NET.oppName||null;
-    regGame({turn:turn,opp:opp,me:NET.myName,seat:NET.myIndex});
+    const role=AutoHistory.profile();
+    regGame({turn:turn,opp:opp,me:NET.myName,seat:NET.myIndex,profile:role|| (AutoHistory.preferred()?'':undefined)});
 }
 function agoText(t){
     const s=(Date.now()-(t||0))/1000;
@@ -3813,7 +3828,7 @@ function openMyGame(code){
     UI_MODE='join';NET.mode='join';
     const me=(e&&e.me)||recallId(code);
     if(me)pickSide(me);
-    asyncEnter(code);   // welcome brings the board (or the recap, if finished)
+    asyncEnter(code,AutoHistory.resume(code,me));   // welcome brings the board (or the recap, if finished)
 }
 // v55: identity helpers. The relay seats by NAME, so two clients must never send
 // the same name — and once both seats are set, a player can't change theirs.
@@ -3827,7 +3842,7 @@ function openSeatName(takenName){
 }
 function lockIdentity(name){
     ONLINE_LOCKED=true;
-    if(name==='Keith'||name==='Shawn'){ONLINE_SIDE.type=name;}
+    if((name==='Keith'||name==='Shawn')&&!(ONLINE_SIDE.type==='Guest'&&ONLINE_SIDE.guest===name)){ONLINE_SIDE.type=name;}
     else{ONLINE_SIDE.type='Guest';ONLINE_SIDE.guest=sanitizeGuestName(name);}
     ONLINE_SIDE.picked=true;NET.myName=onlineMyName();
     renderOnlineSide();
@@ -3855,7 +3870,7 @@ function reflectOpponentName(){
 function promptJoinIdentity(code){
     setMode('join');
     const inp=document.getElementById('join-code');if(inp)inp.value=code;
-    const js=document.getElementById('join-status');if(js)js.innerText=Home.simple()?'Enter your name to join.':'Tap who you are, then Join.';
+    const js=document.getElementById('join-status');if(js)js.innerText=Home.simple()&&ONLINE_SIDE.type==='Guest'?'Enter your name to join.':'Check your name, then Join.';
     asyncPeek(code,(roster)=>{if(roster)applyRosterToJoinPanel(roster);});
 }
 function applyRosterToJoinPanel(roster){
@@ -4036,8 +4051,8 @@ function asyncFx(m){if(!game)return;if(m.toast)game.showToast(netSafeHtml(m.toas
 let UI_MODE='local'; // v41: 'local' | 'solo' | 'host' | 'join' — NET.mode stays networking-only
 function setMode(m){
     NET.cleanup();UI_MODE=m;
-    Home.changed(m);Partners.mode(m);
     NET.mode=(m==='host'||m==='join')?m:'local';NET.setPill('');
+    Home.changed(m);Partners.mode(m);
     updateAudioPrompt();
     unlockIdentity();ONLINE_TAPPED=false;NET.oppName=null;   // v58: each game locks fresh — don't inherit last game's lock
     renderMyGames();   // v59: keep the start-screen games list fresh
@@ -4069,6 +4084,7 @@ function pickSide(t,byTap){
     // accepts a type ('Keith'/'Shawn'/'Guest') or a saved NAME (resume path)
     if(t==='Keith'||t==='Shawn'||t==='Guest')ONLINE_SIDE.type=t;
     else{ONLINE_SIDE.type='Guest';ONLINE_SIDE.guest=sanitizeGuestName(t)}
+    if(byTap&&NET.async)AutoHistory.pick(ONLINE_SIDE.type);
     ONLINE_SIDE.picked=true;
     renderOnlineSide();saveSettings();announceSide();
     reHelloOnTap(byTap);
@@ -6730,7 +6746,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v107.2';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107.3';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
@@ -6983,6 +6999,7 @@ function launchGame(){
        fresh board got instantly re-finished. newgame must be the first message. */
     NET.quiet=true;
     try{game=new Game(opts);}finally{NET.quiet=false;}
+    if(NET.async)NET.gameCode=NET.code;
     Partners.start(game);
     /* v40.2: coco-zone visibility is now owned by updateUI (combines
        cocoAttackEnabled with online whose-move-is-it) — no toggle here,

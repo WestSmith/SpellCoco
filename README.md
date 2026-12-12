@@ -64,6 +64,12 @@ Choose **Pair history** in setup or during a game. For pass and play, both peopl
 
 After both online players agree, the app exchanges match identifiers and final scores for that pair. Favourite counts, saved boards and old household totals stay on the device. Dictionary sharing is a separate, temporary choice for both players. A recipient can keep a copy. Individual word requests still work. The current relay is needed to block old clients’ automatic sharing messages.
 
+For the two regular profiles, open **Game setup**, host or join online and choose your own profile. While you’re both in the room, open **Pair history & sharing**. If you have saved histories, check the short code together. Each player can choose **Always save our games** once. Wait for **Automatic history on**. You can also enable this for an existing regular pair in **Settings**.
+
+Next time, use the same browsers. **Play a friend** and invitations will offer your usual profile. Choose **Guest** for a visitor. Each new room needs both players online together at least once to verify the pair. You can play apart after that. A matching name alone can’t continue a saved pair. Your browser profile and backup contain private pairing information. Use separate browser profiles on a shared computer.
+
+**Settings → Automatic history** turns off the remembered choice. Earlier results stay in your album. The preference belongs to this browser only. After restoring a backup, turn it on again if you want it.
+
 An agreed match stays in its pair through a disconnect. To withdraw together, turn off history while both players are linked. After a disconnect, stopping on one device only affects that device. Reconnect and choose the same saved pair to exchange scores again.
 
 A challenge link includes a finished board, its length bonuses and the played path. The recipient can try it before revealing the word. Anyone who has the link can decode the answer. Preview the word before copying the link.

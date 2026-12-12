@@ -24,6 +24,7 @@ async function household(b,base){
     await other.waitForFunction(()=>NET.oppName==='Shawn');
     await each(pages,async p=>{
         await p.click('#pair-lobby');
+        await p.click('#pair-other');
         await p.waitForSelector('#pair-history');
         assert(!await p.isChecked('#pair-history'));
         assert(!await p.isChecked('#pair-classic'));

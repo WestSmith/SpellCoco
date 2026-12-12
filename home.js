@@ -178,6 +178,7 @@ const Home = (() => {
         drawShortcut(m);
         el('setup-panel').dataset.mode=m;
         el('setup-panel').classList.toggle('simple',simple);
+        el('setup-panel').classList.toggle('known-profile',simple&&!!AutoHistory.preferred());
     }
     function friends(){panel('friend-routes','Play a friend')}
     const titles={solo:'Play Coco',local:'Pass & play',host:'Invite a friend',join:'Join a room'};
@@ -193,7 +194,7 @@ const Home = (() => {
                     if(SEATS[i].guest==="Coco's Guest")SEATS[i].guest='Player '+i;
                 }
             }else{
-                ONLINE_SIDE.type='Guest';
+                ONLINE_SIDE.type=AutoHistory.preferred()||'Guest';
                 if(!ONLINE_SIDE.guest||ONLINE_SIDE.guest==="Coco's Guest")ONLINE_SIDE.guest=m==='host'?'Player 1':'';
             }
             renderSeatPickers();renderOnlineSide();
@@ -204,14 +205,14 @@ const Home = (() => {
     function mode(m,full=false){
         if(ready)prepare(m,full);
         setMode(m);
-        if(ready&&m==='join')el('join-status').textContent='Enter your name and room code.';
+        if(ready&&m==='join')el('join-status').textContent=ONLINE_SIDE.type==='Guest'?'Enter your name and room code.':'Enter the room code.';
     }
     function invite(code) {
         if(!ready)return;
         prepare('join',false);
         el('join-code').value=code;
         el('join-status').textContent='Opening invitation…';
-        el('join-guest-name').focus({preventScroll:true});
+        el(ONLINE_SIDE.type==='Guest'?'join-guest-name':'join-code').focus({preventScroll:true});
     }
     function guestReady(){
         const input=el('join-guest-name');

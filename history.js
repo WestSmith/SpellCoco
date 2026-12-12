@@ -45,7 +45,9 @@ const Records = (() => {
     }
     function links(shared=false){
         return read(bindings,{v:1,matches:[]},l=>l?.v===1&&Array.isArray(l.matches)
+            &&(l.stopped===undefined||Array.isArray(l.stopped)&&l.stopped.every(k=>typeof k==='string'))
             &&l.matches.every(r=>cleanGameId(r?.id)&&seat(r.a)&&token(r.pair)
+                &&(r.auto===undefined||typeof r.auto==='string'&&/^[a-f0-9]{16}$/.test(r.auto))
                 &&Array.isArray(r.names)&&r.names.length===2&&typeof r.scope==='string'),shared);
     }
     function save(b){
@@ -81,29 +83,56 @@ const Records = (() => {
     function binding(id){
         if(!cleanGameId(id)||withdrawn.has(address(id)))return null;
         // Another tab may have withdrawn consent. Always re-read the
-        // association before recording a result.
-        return links(true)?.matches.find(x=>x.id===id&&x.scope===scope())||null;
+        // association before recording a result, even before a storage
+        // event can run. Finished album entries outlive the preference.
+        const row=links(true)?.matches.find(x=>x.id===id&&x.scope===scope());
+        if(row?.auto&&row.auto!==AutoHistory.revision(row.pair)&&!get(row.pair)?.rows.some(r=>r.id===id&&r.local))return null;
+        return row||null;
     }
     function pair(id){const x=binding(id);return x&&get(x.pair)}
     function regular(id){return !!pair(id)?.classic}
-    function bind(g,p,a){
+    // Explicitly stopping a game survives a reload. Only a new manual
+    // agreement can put that particular game back in a pair's album.
+    function stopped(id){
+        const l=links(true);
+        return !l||withdrawn.has(address(id))||!!l.stopped?.includes(address(id));
+    }
+    function knownRoom(code,id){
+        return !!links(true)?.matches.some(x=>x.scope===code&&x.pair===id);
+    }
+    function bind(g,p,a,auto=''){
         if(!cleanGameId(g?.id)||!seat(a)||!p||!get(p.id))return false;
         const l=links();if(!l)return warn();
         const old=binding(g.id);
-        if(old)return old.pair===p.id&&old.a===a;
+        if(old){
+            if(old.pair!==p.id||old.a!==a)return false;
+            if(!auto||old.auto===auto)return true;
+        }
         const item={id:g.id,scope:scope(),pair:p.id,a,names:g.players.map(u=>cleanNameStr(u.name))};
+        if(auto){
+            if(auto!==AutoHistory.revision(p.id)||stopped(g.id))return false;
+            item.auto=auto;
+        }
         // Only the local device knows which seat is A in this particular match.
         l.matches=l.matches.filter(x=>x.id!==g.id||x.scope!==scope());
         l.matches.push(item);
+        if(l.stopped)l.stopped=l.stopped.filter(k=>k!==address(g.id));
         if(!lsSet(bindings,l))return warn();
         withdrawn.delete(address(g.id));return true;
     }
-    function unbind(id){
+    function unbind(id,expected='',auto=''){
+        const l=links(),prior=l?.matches.find(x=>x.id===id&&x.scope===scope());
+        // A stale tab cannot end a replacement agreement in this room.
+        if(prior&&expected&&(prior.pair!==expected||auto&&prior.auto&&prior.auto!==auto))return true;
         // If localStorage is full, suppress this match in memory too.
         withdrawn.add(address(id));
         const item=accepted.get(id);
         if(item?.scope===scope()){item.notice='';item.replay=false}
-        const l=links();if(!l)return warn();
+        if(!l)return warn();
+        if(NET.async&&(prior||expected)){
+            l.stopped||=[];
+            if(!l.stopped.includes(address(id)))l.stopped.push(address(id));
+        }
         l.matches=l.matches.filter(x=>x.id!==id||x.scope!==scope());
         if(!lsSet(bindings,l))return warn();
         warning='';return true;
@@ -119,8 +148,8 @@ const Records = (() => {
         }
         if(g.over)return;
         if(NET.async){
-            const p=Partners.linked();
-            if(p&&seat(NET.myIndex))bind(g,p,p.mine===0?NET.myIndex:1-NET.myIndex);
+            const p=Partners.linked(g);
+            if(p&&seat(NET.myIndex))bind(g,p,p.mine===0?NET.myIndex:1-NET.myIndex,Partners.revision(p.id));
             return;
         }
         if(NET.mode!=='local')return;
@@ -343,7 +372,7 @@ const Records = (() => {
         }
         return p?line(p):'';
     }
-    return {book,pairs,get,create,newPair,remember,remembered,start,bind,unbind,pair,regular,binding,
+    return {book,pairs,get,create,newPair,remember,remembered,start,bind,unbind,pair,regular,binding,stopped,knownRoom,
         choose,leave,acknowledge,counted,mark,includeEnding,absorb,scores,totals,line,caption,count,favourites,revisit,defer,confirm,retryable,
         warning:warningFor,canRetryReplays,retryReplays,choice:()=>active,ready:id=>accepted.get(id)?.scope===scope()};
 })();

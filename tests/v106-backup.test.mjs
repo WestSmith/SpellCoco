@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import backup from '../backup.js';
+import {client,state as sampleGame} from './helpers.mjs';
 
 const password = 'local tests only 🔏';
 const id = 'a'.repeat(32), secret = 'b'.repeat(64), other = 'c'.repeat(64);
@@ -35,6 +36,97 @@ class Storage extends Map {
     removeItem(k) {this.delete(k);}
     setItem(k,v) {this.set(k,v);}
 }
+
+// Exercise the real browser preference and consent handshake with a disposable
+// storage double. Even the restored player chooses the correct profile here.
+const permission = 'spellcoco-device.history.v1';
+function seat(store) {
+    const c = client();
+    c.ctx.localStorage = store;
+    c.ctx.roomCode = code;
+    c.load({...sampleGame(),id:'GAME02'},`
+        Object.assign(NET,{mode:"host",async:true,connected:true,seat:1,myIndex:1,
+            code:roomCode,gameCode:roomCode,myName:inputState.players[1].name,oppName:inputState.players[0].name});
+        AutoHistory.pick(NET.myName);
+    `);
+    c.sent.length=0;
+    return c;
+}
+function enabled() {
+    const store = new Storage(), c = seat(store);
+    c.ctx.duo = {...pair,classic:true,names:sampleGame().players.map(p=>p.name)};
+    assert(c.run('Records.create(duo)&&Records.bind(game,duo,0)&&AutoHistory.set(duo)'));
+    assert(c.run('Records.bind({...game,id:"STOP01"},duo,0)&&Records.unbind("STOP01")'));
+    c.run('regGame({profile:NET.myName,me:NET.myName,seat:NET.seat})');
+    return {store,c};
+}
+function requests(c) {
+    c.run('Partners.receive({op:"status",key:"d".repeat(24),mine:0,peer:1})');
+    return c.sent.filter(m=>m.type==='bond').map(m=>[m.op,m.mask]);
+}
+
+test('encrypted restore keeps the pair, scores and stopped matches but requires fresh automatic history consent',async()=>{
+    const {store,c} = enabled();
+    const raw = store.getItem(permission);
+    assert.equal(c.run('AutoHistory.resume(NET.code,NET.myName)===NET.myName'),true);
+    assert.deepEqual(requests(c),[['want',1]]);
+    const file = await backup.seal(backup.capture(store),password,'preview');
+    const {entries} = await backup.open(file,password,'preview');
+    assert.equal(JSON.stringify(entries).includes(JSON.parse(raw).token),false);
+    assert.equal(store.getItem(permission),raw);
+    const target = new Storage(marker);
+    backup.restore(target,entries,backup.capture(target));
+    assert.equal(target.getItem(permission),null);
+    for (const k of ['spellcoco.history.v1','spellcoco.bindings.v1','spellcoco.games'])
+        assert.equal(target.getItem(k),store.getItem(k));
+    const restored = seat(target);
+    assert.equal(restored.run('Records.pair(game.id).id'),id);
+    assert(restored.run('Records.stopped("STOP01")&&!Records.stopped(game.id)'));
+    assert(restored.run('!AutoHistory.saved()&&!AutoHistory.preferred()'));
+    assert.equal(restored.run('AutoHistory.resume(NET.code,NET.myName)'),restored.run('NET.myName'));
+    assert.deepEqual(requests(restored),[]);
+    assert(restored.run('AutoHistory.set(Records.pair(game.id))&&!!AutoHistory.attempt(game)'));
+    assert.equal(restored.run('AutoHistory.attempt({...game,id:"STOP01"})'),null);
+});
+
+test('a device permission in the file, left on the target or added during restore cannot be inherited',()=>{
+    const {store} = enabled(), entries = backup.capture(store);
+    const device = [permission,store.getItem(permission)];
+    const target = new Storage([unrelated,...marker]);
+    const before = backup.capture(target);
+    assert(backup.available(target,before));
+    assert.throws(()=>backup.restore(target,[...entries,device],before),backup.Notice);
+    assert.deepEqual([...target],[unrelated,...marker]);
+    target.set(...device);
+    assert.equal(backup.available(target,before),false);
+    assert.throws(()=>backup.restore(target,entries,before),/already/);
+    assert.deepEqual([...target],[unrelated,...marker,device]);
+    target.delete(permission);
+    target.setItem = (k,v)=>{
+        target.set(k,v);
+        if (k==='spellcoco.history.v1') target.set(...device);
+    };
+    assert.throws(()=>backup.restore(target,entries,before),backup.Notice);
+    assert.deepEqual([...target],[unrelated,...marker,device]);
+});
+
+test('v107.1 links without profile or stopped fields still support manual history',()=>{
+    const roles = sampleGame().players.map(p=>p.name);
+    const legacy = [
+        record('history.v1',{v:1,pairs:[{...pair,names:roles,classic:true}],baseline:null}),
+        record('games',{[code]:{seat:1,me:roles[1],opp:roles[0]}}),
+        record('bindings.v1',{v:1,matches:[{id:'GAME02',pair:id,names:roles,a:0,scope:code}]})
+    ];
+    const target = new Storage();
+    backup.restore(target,legacy,[]);
+    const c = seat(target);
+    assert(c.run('Records.knownRoom(NET.code,Records.pair(game.id).id)&&!Records.stopped(game.id)'));
+    assert.equal(c.run('AutoHistory.resume(NET.code,NET.myName)'),'');
+    assert.deepEqual(requests(c),[]);
+    c.run('Partners.grant(1,Records.pair(game.id).id)');
+    assert.deepEqual(c.sent.map(m=>[m.op,m.mask]),[['want',1]]);
+    assert.deepEqual([...target],legacy);
+});
 
 test('authenticated private file, exact raw data, random salt and nonce, no readable personal content',async()=>{
     const original = new Storage([unrelated,...source]);
@@ -87,6 +179,8 @@ test('ambiguous, unexpected or malformed keys cannot be imported',()=>{
         record('pending.BADOP',{q:20,m:{...m,op:'push'}}),
         record('history.v1',{v:1,pairs:[{...pair,secret:null}],baseline:null}),
         record('bindings.v1',{v:1,matches:[{}]}),record('customWords',['BAD WORD']),
+        record('bindings.v1',{v:1,matches:[],stopped:true}),
+        record('bindings.v1',{v:1,matches:[],stopped:['TESTROOM01/GAME01/EXTRA']}),
         record('comfort.v1',null),record('favourites.v1',[{v:1}])]) {
         const existing = entry===source[0] ? source : source.filter(([k])=>k!==entry[0]);
         assert.throws(()=>backup.restore(store,[...existing,entry],[]),backup.Notice);

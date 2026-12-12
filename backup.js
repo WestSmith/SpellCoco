@@ -18,6 +18,7 @@ const SpellCocoBackup = (() => {
         return entries.every(([k,s]) =>
             k === namespace+'usual.v1' && s === 'false' || k === namespace+'zoom4' && s === '1');
     }
+    const available=(store,entries)=>fresh(entries)&&store.getItem('spellcoco-device.history.v1')===null;
     function capture(store) {
         try {
             const rows = [];
@@ -66,7 +67,9 @@ const SpellCocoBackup = (() => {
                 && (d.first===null || play(d.first)) && Array.isArray(d.bonus) && d.bonus.length===26);
             case 'history.v1': return v?.v===1 && Array.isArray(v.pairs) && v.pairs.every(pair)
                 && (v.baseline===null || object(v.baseline));
-            case 'bindings.v1': return v?.v===1 && Array.isArray(v.matches) && v.matches.every(r=>gameId(r?.id)
+            case 'bindings.v1': return v?.v===1 && Array.isArray(v.matches)
+                && (v.stopped===undefined || Array.isArray(v.stopped) && v.stopped.every(k=>matches(k,/^[A-Za-z0-9]{4,64}[/][A-Za-z0-9]{4,24}$/)))
+                && v.matches.every(r=>gameId(r?.id)&&(r.auto===undefined||matches(r.auto,/^[a-f0-9]{16}$/))
                 && seat(r.a) && pairId(r.pair) && names(r.names)
                 && (['local','legacy'].includes(r.scope) || room(r.scope)));
         }
@@ -168,7 +171,9 @@ const SpellCocoBackup = (() => {
     function restore(store,entries,before) {
         validate(entries);
         const start = capture(store);
-        requireValid(fresh(start) && JSON.stringify(start)===JSON.stringify(before),occupied);
+        // A device-only authorization is never exported or inherited. This
+        // also covers an otherwise empty profile with a leftover preference.
+        requireValid(available(store,start)&&JSON.stringify(start)===JSON.stringify(before),occupied);
         const original = new Map(start), applied = [];
         try {
             for (const [k,v] of entries) {
@@ -179,7 +184,7 @@ const SpellCocoBackup = (() => {
                 applied.push([k,v,old]);
             }
             const expected = new Map([...start,...entries]), last = capture(store);
-            requireValid(last.length===expected.size && last.every(([k,v])=>expected.get(k)===v));
+            requireValid(available(store,start)&&last.length===expected.size && last.every(([k,v])=>expected.get(k)===v));
         } catch {
             let clean = true;
             for (const [k,v,old] of applied.reverse()) {
@@ -195,7 +200,7 @@ const SpellCocoBackup = (() => {
                 : 'Restore was interrupted. Some data may remain. Keep the backup and try in another empty browser profile.');
         }
     }
-    return {capture,fresh,summary,validate,checkSize,seal,open,restore,Notice,occupied};
+    return {capture,fresh,available,summary,validate,checkSize,seal,open,restore,Notice,occupied};
 })();
 
 if (typeof module!=='undefined') module.exports = SpellCocoBackup;
@@ -239,7 +244,7 @@ if (typeof document!=='undefined') (() => {
         el('restore-form').hidden = false;
         el('restore-preview').hidden = true;
         const local = b.capture(store), empty = b.fresh(local);
-        text('restore-hint',empty ? 'Check the contents before you decide. Nothing changes until you confirm.'
+        text('restore-hint',b.available(store,local) ? 'Check the contents before you decide. Nothing changes until you confirm.'
             : 'You can check a file here. To protect your games, restore is available only in an empty browser profile.');
         el('backup-form').hidden = empty;
         if (empty) text('backup-summary','No saved games or settings yet. Play a game or save a preference first.');
@@ -325,7 +330,7 @@ if (typeof document!=='undefined') (() => {
             const data = await b.open(new Uint8Array(await file.arrayBuffer()),password,scope);
             if (!active()) return;
             forget(); status('');
-            const before = b.capture(store), empty = b.fresh(before);
+            const before = b.capture(store), empty = b.available(store,before);
             text('backup-date',new Date(data.created).toLocaleString(undefined,{dateStyle:'long',timeStyle:'short'}));
             text('restore-summary',b.summary(data.entries));
             text('preview-hint',empty ? 'Close any other SpellCoco tabs. Restore these games and settings here?' : b.occupied);

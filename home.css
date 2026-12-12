@@ -182,6 +182,7 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #setup-panel.simple :is(.settings-section>.setup-head,.mode-grid,.setting-row,.settings-stack,#local-players-panel .setting-hint,#solo-panel .setting-hint),
 #setup-panel:not(.simple) #customize,#setup-records:has(.stats-box.hidden) {display:none}
 #setup-panel.simple[data-mode=join] .start-row:has(button:disabled) {display:none}
+#setup-panel.simple.known-profile :is(#online-host-panel,#online-join-panel) .setting-row {display:flex}
 #lobby .setup-head {font:600 1.23rem/1.2 var(--rounded);color:var(--coco-cream);margin:0 0 12px}
 #lobby #mood-heading {margin:17px 0 10px}
 .mode-grid,.moods {display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,47%)),1fr))}

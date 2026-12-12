@@ -127,7 +127,7 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
 #letter-ref {--icon:var(--letter)}
 #rules-long,#lw-ref {--icon:var(--trophy)}
 #rules-words,.dict-checker {--icon:var(--book)}
-#pair-lobby,#pair-game {--icon:var(--pair)}
+#pair-lobby,#pair-game,#settings-pair {--icon:var(--pair)}
 #copy-link-btn,.ir-btn {--icon:var(--link)}
 #open-favourites,.pin-star,.pinned .shortcut-copy,#pick-save[aria-pressed=true] {--icon:var(--starred)}
 .shortcut-copy,#pick-save {--icon:var(--star)}
