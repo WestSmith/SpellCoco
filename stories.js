@@ -16,7 +16,7 @@ const Stories = (() => {
     function mark(){
         const yes=!!held();
         el('pick-save').setAttribute('aria-pressed',String(yes));
-        put('pick-save',yes?'★ Saved':'☆ Save');
+        put('pick-save',yes?'Saved':'Save');
         el('pick-save').setAttribute('aria-label',yes?'Saved. Remove from favourites':'Save to favourites on this device');
         show('open-favourites',saved().length>0);
     }

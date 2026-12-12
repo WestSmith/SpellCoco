@@ -29,6 +29,7 @@ async function layout(b,w,h,text=100){
     const tile=await p.locator('#grid .tile').last().boundingBox();assert(tile.y+tile.height<=Math.max(260,h-275)+1||w>=840);
     await p.setViewportSize({width:w,height:h});await p.reload();await p.waitForFunction(()=>dictFileLoaded);
     await capture('resume');
+    if(process.env.AXE&&w===375)await audit(p);
     await p.click('#usual');assert(await p.locator('#modal-replace').isVisible());
     await p.keyboard.press('Escape');assert.equal(await save(),initial);
     await p.click('#resume-banner .btn-submit');await p.waitForFunction(()=>game?.tiles.length===25);
@@ -62,6 +63,9 @@ async function invite(b){
     await waiting.reload();
     await waiting.waitForSelector('#my-games .mg-mine');
     await shot(waiting,'your-turn');
+    if(process.env.AXE)await audit(waiting);
+    const remove=await waiting.locator('#my-games .mg-mine .mg-x').boundingBox();
+    assert(remove.width>=44&&remove.height>=44);
     await waiting.click('#my-games .mg-mine .mg-join');
     await waiting.waitForFunction(()=>game&&game.myTurn&&NET.connected);
     assert.deepEqual(await info(host),await info(guest));

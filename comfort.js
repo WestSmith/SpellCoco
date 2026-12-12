@@ -11,7 +11,6 @@ const Comfort = (() => {
         document.body.classList.toggle('strong-ink', prefs.contrast);
         document.body.classList.toggle('number-path', prefs.numbers);
         el('btn-mute').setAttribute('aria-pressed', String(soundEnabled));
-        el('btn-mute').innerText = soundEnabled ? '🔊' : '🔇';
         el('btn-mute').classList.toggle('active', soundEnabled);
         el('sound-toggle').checked = el('comfort-sound').checked = soundEnabled;
         el('volume-slider').value = el('comfort-volume').value = prefs.volume;
@@ -74,7 +73,10 @@ function setupDialogs() {
         'modal-zoomies-confirm': closeZoomiesConfirm,
         'modal-comfort': () => document.getElementById('modal-comfort').classList.add('hidden')
     };
-    const visible = e => !!e?.getClientRects().length && !e.disabled && !e.closest('[inert]');
+    // A collapsed details element can retain layout boxes for its children.
+    // Only its summary can take focus, even when those boxes are non-empty.
+    const visible = e => !!e?.getClientRects().length && !e.disabled &&
+        !e.closest('[inert],details:not([open]) > :not(summary)');
     const stops = d => [...d.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
         .filter(e => e.tabIndex >= 0 && visible(e));
     // WebKit doesn't focus a pointer-activated button by default. Remember
@@ -135,7 +137,17 @@ function setupDialogs() {
         if (e.key !== 'Tab') return;
         const list = stops(top);
         if (!list.length) { e.preventDefault(); top.focus(); return; }
-        const i = list.indexOf(document.activeElement);
+        const active = document.activeElement;
+        const i = list.indexOf(active);
+        // Saving a shortcut moves focus to its heading so a second Enter
+        // cannot immediately remove it. Resume navigation at that heading.
+        if(i<0 && active.id==='shortcut-title'){
+            const after=list.findIndex(item=>active.compareDocumentPosition(item)&Node.DOCUMENT_POSITION_FOLLOWING);
+            const slot=after<0?list.length:after;
+            e.preventDefault();
+            list[(slot+(e.shiftKey?-1:0)+list.length)%list.length].focus();
+            return;
+        }
         // Safari can skip buttons during native Tab navigation. A modal
         // always follows its own visible controls in document order.
         e.preventDefault();

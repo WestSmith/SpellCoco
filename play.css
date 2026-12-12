@@ -45,7 +45,6 @@ body.still *,body.still *::after,body.still *::before {animation:none!important;
 body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-border:#9992da;--purple-hi:#f0c2ff;--blue-hi:#b9d3ff;--pink-hi:#ffadd8;--tile-sel-face:#af0054;--tile-sel-face-alt:#970342;--tile-path-face:#2345a0;--tile-path-face-alt:#163183}
 .strong-ink :is(.logo,.modal-content h1,.winner-banner,#word-display.valid,#round-indicator,.round-overlay .round-text) {color:var(--coco-cream);-webkit-text-fill-color:currentColor;background:none;filter:none}
 .strong-ink .player-gems {border-color:currentColor}
-.strong-ink :is(.btn-submit,.btn-start) {background:#9a0657;color:white;border:2px solid #ffaace}
 .strong-ink .tile {outline:1px solid #fff}
 .strong-ink .tile:focus-visible {outline:4px solid var(--gold-hi)}
 @media (max-width:839px) {

@@ -17,7 +17,7 @@
 .recap-word-name {overflow-wrap:anywhere;max-width:100%}
 .recap-word-score {margin-left:auto}
 .view-play {padding:6px 10px;color:var(--ink);background:var(--bg-elevated);font-size:.94rem;border:1px solid var(--purple-hi)}
-#open-favourites {color:var(--purple-hi)}
+#open-favourites {color:var(--honey)}
 #modal-favourites {z-index:150}
 #modal-favourites header {container-type:normal;padding:0;flex-wrap:wrap}
 #modal-favourites header button {margin-left:auto;white-space:nowrap}
@@ -71,8 +71,8 @@
 .pick-options {grid-area:options;display:flex;gap:8px;align-items:stretch}
 #pick-compare {border:2px solid var(--pink-hi);flex:1;color:var(--coco-cream)}
 #pick-compare.absent {visibility:hidden}
-#pick-save {color:var(--gold-hi);border-color:var(--gold-hi)}
-.pick-sheet button:disabled,#modal-pick button:disabled {opacity:.55}
+#pick-save {color:var(--honey);border-color:var(--honey)}
+
 #pick-notice {grid-area:notice;text-align:center;color:var(--coco-eyes-hi)}
 #pick-notice:empty {display:none}
 @media(max-width:705px) {
@@ -126,7 +126,6 @@
 
 
 #modal-gameover .winner-banner {background:none;color:var(--gold-hi);-webkit-text-fill-color:currentColor;filter:none}
-#modal-gameover #btn-rematch {background:linear-gradient(110deg,#ac125d,#772baa);border:1px solid var(--pink-hi)}
 #pick-board {--tile-path-face:#375bcb;--tile-path-face-alt:#264bb7;--tile-sel-face:#d1156d;--tile-sel-face-alt:#aa115f}
 #pick-notice:not(:empty) {min-height:1.3em;font-weight:700}
 @media (min-width:706px) and (min-height:521px) {

@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v106.1 — A familiar place to play
+
+- Players and rules sit together on larger screens. Start stays close on phones.
+- Home shows the saved players and scoring preset. Game setup keeps the shortcut, its current contents and its controls together.
+- Coco shows his own three moods. Actions and settings share shapes, lettering, icons and focus treatment across the game.
+
 SPELLCOCO v106 — Our games, by invitation
 
 - Live boards keep unplayed alternatives hidden until the recap. Legacy suggestions with an unknown dictionary source show points only.

@@ -80,11 +80,6 @@
 .practice-sheet .action-buttons {grid-area:actions}
 .practice-sheet .action-buttons button {min-height:44px;padding:8px 10px;max-width:none}
 .practice-sheet .action-buttons .btn-clear {flex:.62}
-.practice-sheet .action-buttons .btn-submit:enabled {background:linear-gradient(110deg,#b00b5a,#7742b9)}
-.practice-sheet .action-buttons button:disabled {
-    opacity:1;background:var(--bg-panel-hi);color:var(--ink-dim);
-    border:1px solid var(--bg-border);box-shadow:none;
-}
 @media (max-width:520px), (max-height:700px) {
     #modal-practice .practice-sheet {padding:7px 14px 14px;gap:8px}
     #practice-grid {width:min(100%,clamp(274px,calc(100dvh - 268px),410px))}

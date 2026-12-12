@@ -27,6 +27,24 @@ const Home = (() => {
             if(e.key==='Escape'&&!el('lobby').classList.contains('hidden')&&!e.defaultPrevented){e.preventDefault();back()}
         });
         drawShortcut();
+        // Pickers update on click, while text/number fields commit on change.
+        const panel=el('setup-panel');
+        // When the last visible row opens, show some of the settings just
+        // revealed. The Start button can cover the end of a short sheet.
+        for(const section of panel.querySelectorAll('.settings-acc'))section.addEventListener('toggle',()=>{
+            if(!section.open||!section.offsetHeight)return;
+            const summary=section.querySelector('summary'),launch=section.closest('.launch-sheet');
+            const edge=Math.min(launch.getBoundingClientRect().bottom,panel.querySelector('.start-row').getBoundingClientRect().top);
+            const row=summary.getBoundingClientRect();
+            if(row.top>launch.getBoundingClientRect().top+24&&edge-row.bottom<120)
+                summary.scrollIntoView({block:'start',inline:'nearest'});
+        });
+        for(const event of ['click','input','change'])panel.addEventListener(event,e=>{
+            if(e.target.closest('#home-shortcut'))return;
+            if(e.target.closest('input,.side-btn,.choice-btn,.lw-preset-btn,.lw-tier-add-btn,.lw-tier-remove')){
+                drawShortcut(UI_MODE,e.type==='input'?e.target:null);
+            }
+        });
         document.addEventListener('visibilitychange',refreshTurns);
         window.addEventListener('online',refreshTurns);
         const views = document.querySelectorAll('.choice-btn,.side-btn,.lw-preset-btn');
@@ -59,31 +77,83 @@ const Home = (() => {
             },true);
         }
     }
-    function drawShortcut(){
-        el('usual').classList.toggle('hidden',!shortcut);
-        el('unpin-setup').classList.toggle('hidden',!shortcut);
-        if(!shortcut)return;
-        const {cfg,mode}=shortcut;
-        const label=s=>s?.type==='Guest'?s.guest:s?.type;
-        const title=mode==='solo'?'Coco · '+cfg.solo.mood:mode==='host'?'Host online as '+label(cfg.onlineSide)
+    // Replacing a button’s text during an input blur can cancel the click that
+    // caused it on WebKit. Keep focused and pressed controls intact.
+    function put(node,value){if(node.textContent!==value)node.textContent=value}
+    const label=s=>s?.type==='Guest'?s.guest:s?.type;
+    const presetName=cfg=>cfg.lwPreset==='keith'?'Keith Mode':cfg.lwPreset==='custom'?'Custom':'Original';
+    function describe({cfg,mode}){
+        const mood=String(cfg.solo?.mood||'cozy')||'cozy';
+        const title=mode==='solo'?label({...cfg.solo,type:cfg.solo?.you})+' vs Coco · '+mood[0].toUpperCase()+mood.slice(1)
+            :mode==='host'?'Host as '+label(cfg.onlineSide)
             :label(cfg.seats[1])+' & '+label(cfg.seats[2]);
-        el('usual-desc').textContent=title+' · '+(cfg.lwPreset==='keith'?'Keith Mode':cfg.lwPreset==='custom'?'Custom':'Original');
+        return title+' · '+presetName(cfg);
+    }
+    // Compare the rules used by this game, ignoring sound, cloud checks and
+    // unused seats. They can change without replacing the shortcut.
+    function gameChoices(mode,cfg){
+        const player=s=>[s?.type,label(s)];
+        const who=mode==='solo'?[player({...cfg.solo,type:cfg.solo?.you}),cfg.solo?.mood]:
+            mode==='host'?player(cfg.onlineSide):[player(cfg.seats[1]),player(cfg.seats[2])];
+        return JSON.stringify([who,+cfg.startGems,+cfg.boardGems,cfg.cocoEnabled!==false,
+            cfg.cocoEnabled!==false&&+cfg.cocoCost,+cfg.hintCost,+cfg.zoomiesCost,
+            ['DL','TL','2W','3W'].map(key=>cfg.mults?.[key]!==false),
+            cfg.lwPreset,cfg.lwPreset==='custom'&&[!!cfg.lwStack,cfg.customTiers]]);
+    }
+    function drawShortcut(m=UI_MODE,editing=null){
+        const save=el('pin-setup'),remove=el('unpin-setup'),box=el('home-shortcut');
+        const cfg=currentSettings();
+        // The actual name/tier commits on change. Preview an edit immediately
+        // so that the Update button can be reached before the input loses focus.
+        if(editing?.closest('.guest-name-row')){
+            const guest=sanitizeGuestName(editing.value);
+            if(m==='solo')cfg.solo={...cfg.solo,guest};
+            else if(m==='host')cfg.onlineSide.guest=guest;
+            else if(m==='local'){
+                const n=editing.id==='seat1-guest-name'?1:2;
+                cfg.seats={...cfg.seats,[n]:{...cfg.seats[n],guest}};
+            }
+        }else if(editing?.classList.contains('lw-tier-num')){
+            const index=[...document.querySelectorAll('.lw-tier-num')].indexOf(editing);
+            cfg.customTiers=cfg.customTiers.map((t,i)=>i===index?{...t,bonus:Math.max(1,parseInt(editing.value)||1)}:t);
+        }
+        const same=shortcut?.mode===m&&gameChoices(m,cfg)===gameChoices(m,shortcut.cfg);
+        const saved=shortcut?describe(shortcut):'';
+        put(el('preset-label'),presetName(cfg));
+        el('usual').classList.toggle('hidden',!shortcut);
+        put(el('usual-desc'),saved);
+        box.classList.toggle('hidden',m==='join'&&!shortcut);
+        box.classList.toggle('pinned',!!shortcut);
+        remove.classList.toggle('hidden',!shortcut);
+        save.classList.toggle('hidden',same||m==='join');
+        put(save,shortcut?'Update':'Save');
+        save.setAttribute('aria-label',shortcut?'Update our usual game with these players and rules':'Save as our usual game');
+        put(el('shortcut-state'),shortcut?(same?'':'On Home · ')+saved:'Save these players and rules to Home.');
+        put(el('pin-note'),same?'On Home':shortcut&&m!=='join'?'This setup is different.':'');
+        box.classList.toggle('changed',!!shortcut&&!same&&m!=='join');
     }
     function pin(){
         if(UI_MODE==='join')return;
         const cfg=saveSettings()&&lsGet('spellcoco.settings',null);
         if(cfg&&lsSet(key,{mode:UI_MODE,cfg})){
+            const note=shortcut?'Updated on Home':'Saved on Home';
             shortcut={mode:UI_MODE,cfg};drawShortcut();
-            el('pin-note').textContent='Saved on this device. Use “Play our usual game” on Home.';
+            el('pin-note').textContent=note;
+            el('shortcut-title').focus({preventScroll:true});
+            el('home-shortcut').scrollIntoView({block:'nearest',inline:'nearest'});
         }else el('pin-note').textContent='Couldn’t save on this device.';
     }
     function unpin(){
-        if(lsSet(key,false)){shortcut=null;drawShortcut();el('pin-note').textContent='Shortcut removed.'}
+        if(!lsSet(key,false)){el('pin-note').textContent='Couldn’t remove this shortcut.';return}
+        shortcut=null;drawShortcut();
+        el('pin-note').textContent='Shortcut removed.';
+        el(UI_MODE==='join'?'start-comfort':'pin-setup').focus({preventScroll:true});
     }
     function quick(){
         if(!shortcut)return;
         // Retain the current device sound and cloud lookup choices.
-        restoreSettings({...shortcut.cfg,sound:soundEnabled,cloudAssist:el('cfg-cloud-assist').checked});
+        // The custom tier editor mutates its own array. Never lend it the saved one.
+        restoreSettings({...JSON.parse(JSON.stringify(shortcut.cfg)),sound:soundEnabled,cloudAssist:el('cfg-cloud-assist').checked});
         renderOnlineSide();renderSeatPickers();
         if(shortcut.mode==='host'){mode('host',true);return}
         setMode(shortcut.mode);
@@ -102,7 +172,7 @@ const Home = (() => {
     function changed(m){
         if(!ready)return;
         el('pin-note').textContent='';
-        el('pin-setup').classList.toggle('hidden',m==='join');
+        drawShortcut(m);
         el('setup-panel').dataset.mode=m;
         el('setup-panel').classList.toggle('simple',simple);
     }
@@ -153,7 +223,8 @@ const Home = (() => {
     }
     function expand(){
         simple=false;changed(UI_MODE);el('lobby-heading').textContent='Game setup';
-        el('lobby-heading').focus();
+        chooser().querySelector('.modal-content').scrollTop=0;
+        el('lobby-heading').focus({preventScroll:true});
     }
     function back(){
         setMode('local');simple=false;

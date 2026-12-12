@@ -222,6 +222,6 @@ async function match(browser,versions) {
 }
 
 run(async browser=>{
-    const results=await Promise.allSettled([[106,102],[102,106],[102,102]].map(v=>match(browser,v)));
+    const results=await Promise.allSettled([[106.1,102],[102,106.1],[102,102]].map(v=>match(browser,v)));
     for(const result of results)if(result.status==='rejected')throw result.reason;
 }, process.env.CHROME ? {channel:'chrome'} : {});

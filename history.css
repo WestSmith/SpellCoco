@@ -2,7 +2,7 @@
 .pair-link {letter-spacing:0;font-size:1rem;color:var(--purple-hi);font-weight:700}
 #pair-game {order:9;background:transparent;padding:8px 12px;border:1px solid #8377be;min-height:44px}
 #pair-recap {margin:-8px 0 10px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;justify-content:center;font-size:1rem}
-#pair-after {color:var(--purple-hi);text-decoration:underline;text-underline-offset:4px}
+#pair-after {color:var(--ink-soft);margin:4px 0 8px}
 #pair-warning:empty,#pair-state:empty {display:none}
 #pair-warning {color:var(--gold-hi)}
 #modal-partners,#modal-album {z-index:156}
@@ -22,17 +22,11 @@
 /* WebKit draws a small, dark native box even at double text size. Keep the
    real checkbox, its label and keyboard behaviour, and use system colours
    and appearance when the player has requested them. */
-@media (forced-colors:none) {
-    .book-tick input {appearance:none;background:#100e36;border:2px solid var(--purple-hi);border-radius:6px;cursor:pointer;display:grid;place-items:center}
-    .book-tick input:checked {background:#a80c58;border-color:var(--pink-hi)}
-    .book-tick input:checked::before {content:"";width:32%;height:57%;border:solid white;border-width:0 3px 3px 0;transform:translateY(-10%) rotate(45deg)}
-}
 .book-tick+.book-tick {border-top:1px solid #7971ac70}
 .book-tick small {display:block;font-size:.98rem;line-height:1.3;color:var(--ink-soft);font-weight:400;margin-top:3px}
 #pair-yes {border:1px solid #9784cc;padding:2px 14px 8px;min-width:0;border-radius:14px}
 #pair-yes legend {color:var(--coco-cream);font-weight:700;padding:0 6px}
-.book-button {color:white;background:#9c0a51;letter-spacing:0;font-size:1.07rem;margin-top:14px;padding:12px 20px;border:1px solid var(--pink-hi);width:100%;min-height:46px}
-.book-button:disabled {color:var(--ink-soft);background:#342b60;border-color:#756fa8}
+.book-button {margin-top:14px;width:100%}
 #pair-state {color:var(--gold-hi);font-weight:700;margin:12px 0}
 #pair-forget {text-decoration:underline;color:var(--pink-hi);padding:6px 0}
 .album-empty,.album-scores {text-align:center;margin:22px 0 10px}

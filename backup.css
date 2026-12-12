@@ -64,8 +64,7 @@ label.reveal {display:flex; align-items:center; gap:.6rem; width:fit-content; ma
 .hint {font-size:.94rem; margin-top:.45rem}
 .primary {
     display:block; width:100%; font-size:1.22rem; min-height:52px; margin:.75rem 0 .5rem;
-    text-align:center; text-decoration:none; color:white; background:#ab115d;
-    border:2px solid #ff82b9; box-shadow:0 4px 0 #710d45;
+    text-align:center; text-decoration:none;
 }
 .plain {display:flex; justify-content:center; align-items:center; width:100%; color:var(--soft); margin-top:.7rem}
 #backup-status:not(:empty),#backup-error:not(:empty) {margin-top:1rem; font-weight:700}

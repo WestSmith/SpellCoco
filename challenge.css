@@ -70,12 +70,6 @@
     flex:1;min-width:0;max-width:none;min-height:46px;letter-spacing:0;padding:8px;
     font-size:1rem;line-height:1.15;
 }
-#challenge-submit:enabled,#challenge-copy {
-    color:white;background:linear-gradient(110deg,#b00b5a,#7742b9);
-}
-#challenge-controls button:disabled {
-    opacity:1;background:var(--bg-panel-hi);color:var(--ink-dim);border:1px solid var(--bg-border);box-shadow:none;
-}
 #challenge-compare button,.challenge-actions button {
     color:var(--ink);border:1px solid #9987c9;border-radius:12px;background:#242258;overflow-wrap:anywhere;
 }

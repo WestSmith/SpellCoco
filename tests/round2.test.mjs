@@ -212,7 +212,7 @@ test('Zoomies copy in the confirmation and README says multiplier positions chan
   assert.match(modal,/multiplier types survive in new spots/);
   assert.match(readme,/Zoomies[^\n]*multiplier types survive in new positions/);
   const changelog=readFileSync(new URL('../CHANGELOG.md',import.meta.url),'utf8');
-  assert.equal(changelog.match(/SPELLCOCO (v\d+)/)[1],html.match(/const APP_VERSION='(v\d+)'/)[1]);
+  assert.equal(changelog.match(/SPELLCOCO (v\d+(?:\.\d+)*)/)[1],html.match(/const APP_VERSION='(v\d+(?:\.\d+)*)'/)[1]);
 });
 
 for(const mood of ['sleepy','cozy','zoomies'])test(`Solo ${mood} completes a human and Coco turn without online operation tracking`,()=>{

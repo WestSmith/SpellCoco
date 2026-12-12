@@ -232,8 +232,8 @@ test('queued merges retain event identity even when their original event window 
 
 test('release label, local shell assets, cache and newest changelog entry agree',()=>{
   const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
-  const html=read('index.html'),sw=read('sw.js'),version=html.match(/const APP_VERSION='(v\d+)'/)[1];
-  assert.equal(read('CHANGELOG.md').match(/^SPELLCOCO (v\d+)/m)[1],version);
+  const html=read('index.html'),sw=read('sw.js'),version=html.match(/const APP_VERSION='(v\d+(?:\.\d+)*)'/)[1];
+  assert.equal(read('CHANGELOG.md').match(/^SPELLCOCO (v\d+(?:\.\d+)*)/m)[1],version);
   assert.ok(sw.includes(`'spellcoco-${version}'`));
   assert.ok(html.includes(`src="engine.js?v=${version}"`));
   for(const [,name,v] of (html+read('backup.html')).matchAll(/(?:src|href)="([\w.-]+\.(?:js|css))\?v=([^"]+)"/g)){
