@@ -9,12 +9,12 @@ npm ci --prefix tools/preview --ignore-scripts --no-audit --no-fund
 export LAB="$(mktemp -d)"
 npm install --prefix "$LAB" --no-audit --no-fund playwright@1.56.1 @axe-core/playwright@4.14.1
 "$LAB/node_modules/.bin/playwright" install chromium webkit
-export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107.1"
+export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107.2"
 export PORT=4483 LEGACY_PORT=4482 AXE=1 SHOTS="$LAB/images"
-mkdir -p "$LAB/v102" "$LAB/v107" "$LAB/v107.1"
+mkdir -p "$LAB/v102" "$LAB/v107.1" "$LAB/v107.2"
 git archive safety/v102-main | tar -x -C "$LAB/v102"
-git archive review/v107 | tar -x -C "$LAB/v107"
 git archive review/v107.1 | tar -x -C "$LAB/v107.1"
+git archive review/v107.2 | tar -x -C "$LAB/v107.2"
 node tools/preview.mjs --root "$SNAPSHOT_ROOT" --port "$PORT" --data "$LAB/rooms" \
     --legacy-root "$LAB/v102" --legacy-port "$LEGACY_PORT" &
 preview_pid=$!
@@ -25,7 +25,7 @@ The three tags are local review checkpoints. If working in another checkout, use
 ## Exercise the game
 
 ```sh
-for suite in play home interface comfort keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs matches privacy invite-cache backup
+for suite in play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names matches privacy invite-cache backup
 do
     node "tools/browser/$suite.cjs" || break
 done
@@ -34,6 +34,7 @@ kill -INT "$preview_pid"
 
 - Set `CHROME=1` for installed Google Chrome or `ENGINE=webkit` for Playwright WebKit. Keep each run’s screenshots in its own `SHOTS` directory. Omit `SHOTS` to skip screenshots. The rollback script uses Chromium’s network and profile controls.
 - `play` covers the board, touch and nested dialogs. `home` exercises invitations, pinned games and the keyboard at reduced viewport heights. `keyboard` and `magnification` check focus position, text wrapping and navigation. `AXE=1` runs selected WCAG 2.0/2.1 A and AA checks. Automated audits cannot replace people using assistive technology.
+- `settings` checks all three gear buttons, keyboard return, reflow, shared settings, dictionary checks and storage failures.
 - `interface` checks the Home shortcut, setup navigation, focus order, touch targets, large text and secondary actions.
 - `replay-space` exercises partial results and replay-only retries under storage pressure. `place` checks the score’s text box, dictionary and scores, backward text selection and a held Escape while resizing on a live turn.
 - `speech` plays through both seats with a four-line message, enlarged text and Extra time. It checks tap dismissal, the spoken name, keyboard return and an unobstructed Submit.
@@ -41,14 +42,14 @@ kill -INT "$preview_pid"
 - `paw` plays all six stories and a complete ten-turn game, revisits an earned word, and checks that the viewer leaves storage untouched. `paw-layout` checks enlarged touch layouts and reopens the story with the server shut down.
 - `practice` and `challenge` use independent boards. `stories` plays the prescribed controlled refill, tests motion and changes the dictionary under a saved replay. `album` checks 1,200 synthetic matches.
 - `matches` plays real deals with a second browser and against Coco, checking turn order, duplicate delivery, recap and rematch. `recovery` interrupts a paid swap before transmission, rejoins and verifies one refund. Its local test also exercises competing tabs.
-- `pairs` tests consent and distinct identities. `privacy` requires the second client to run the earlier archive on the same local relay. `invite-cache` and `backup` each stop a temporary local server before visiting an uncached invitation or restoring an encrypted backup from the cached app. Both use `SNAPSHOT_ROOT` when provided.
+- `pairs` tests consent and distinct identities. `same-names` checks two separate pairs choosing identical profiles and opting into the original totals. `privacy` requires the second client to run the earlier archive on the same local relay. `invite-cache` and `backup` each stop a temporary local server before visiting an uncached invitation or restoring an encrypted backup from the cached app. Both use `SNAPSHOT_ROOT` when provided.
 
 ## Restore previous versions with disposable copies
 
 ```sh
 node --test tools/preview/preview.test.mjs
-node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v107" \
-    --current "$LAB/v107.1" --work "$LAB/rehearsals"
+node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v107.1" \
+    --current "$LAB/v107.2" --work "$LAB/rehearsals"
 ```
 
 The rehearsal builds independent profiles, room snapshots and cached shells. It writes a results file below the requested work directory. Use only test data in this directory. Room snapshots and browser profiles can contain test identity material. The game’s password-protected backup does not include the relay’s storage.

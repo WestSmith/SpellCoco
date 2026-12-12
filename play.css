@@ -8,15 +8,45 @@ button.definable:focus-visible {outline-offset:0}
 button.definable:hover {color:var(--gold-hi);text-decoration:underline}
 .btn-icon {min-width:40px;min-height:44px}
 #btn-comfort {font-size:1.32rem;color:var(--ink-soft)}
-#modal-comfort {z-index:230}
-.preferences {width:400px}
-.preferences label {display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--bg-border);text-align:left;font-weight:700}
-.preferences small,.prefs-hint {display:block;color:var(--ink-soft);font-size:.92rem;font-weight:400;line-height:1.35}
+#modal-comfort {z-index:230;padding:10px}
+.preferences {
+    width:clamp(460px,29rem,600px);padding:18px clamp(14px,4vw,26px) 20px;
+    max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);text-align:left;
+    font:700 1.055rem/1.25 var(--reading)
+}
+.preferences h2,#settings-scope {text-align:center}
+/* Leave the last action in reach without covering a setting or focus ring.
+   When even one row won't fit, the entire sheet scrolls as a single column. */
+@media (min-height:220px) {
+    .modal-content.preferences {display:flex;flex-direction:column}
+    #settings-body {
+        margin:0 -8px;padding:0 8px;overflow:auto;overscroll-behavior:contain;
+        scrollbar-width:thin;scroll-padding-block:12px;min-height:min(42dvh,4.2rem)
+    }
+    .preferences #settings-done {flex:none}
+}
+#settings-scope {margin-top:3px;font-weight:400;line-height:1.25}
+.preferences section {margin-top:14px}
+.preferences h3 {
+    display:flex;align-items:center;gap:8px;font:600 1.23rem/1.2 var(--rounded);color:var(--honey);
+    padding-bottom:4px;border-bottom:1px solid var(--rule)
+}
+.preferences label {display:flex;justify-content:space-between;align-items:center;min-height:45px;padding:7px 0;scroll-margin-block:6px}
+.preferences small {display:block;color:var(--ink-soft);font-size:.95rem;font-weight:400;line-height:1.27;margin-top:2px}
 .preferences input[type=checkbox] {width:24px;height:24px;flex-shrink:0;accent-color:var(--pink-deep)}
 .preferences select {font:inherit;padding:9px;border-radius:8px;background:var(--bg-input);color:white;max-width:60%}
-.preferences input[type=range] {max-width:58%;accent-color:var(--pink-hi);height:32px}
-.preferences button {margin-top:6px;width:100%;max-width:none;min-height:44px}
-.prefs-hint {margin:6px auto 14px}
+.preferences input[type=range] {accent-color:var(--pink-hi);height:36px}
+.preferences button {margin-top:12px;width:100%;max-width:none;min-height:46px}
+#volume-percent {color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:.18em}
+#comfort-status:not(:empty),#cloud-setup-status:not(:empty) {color:var(--honey);font-weight:700;margin:6px 0}
+@media(max-height:700px) {
+    .preferences {padding-block:12px 15px}
+    .preferences section {margin-top:10px}
+    .preferences label {min-height:44px;padding-block:4px}
+}
+@media(max-height:400px) {
+    .preferences #settings-done {margin-top:8px;padding-block:4px}
+}
 /* Wait for the first players before measuring. Otherwise a browser can
    keep the font size of the empty bar from before Home was magnified. */
 .player-bar:not(:empty) {container:scores / inline-size}

@@ -2,6 +2,12 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.2 — Settings at a glance
+
+- Open the gear from Home, Game setup or the board. Accessibility comes first, followed by sound and dictionary preferences.
+- See the volume as a percentage. Change Cloud word check from either Settings or Game setup. Both use your current preference. Turning it off cancels a pending check and keeps your letters selected.
+- Pair history explains where the original totals are kept. How games are counted and shared stays the same.
+
 SPELLCOCO v107.1 — Room for Coco’s voice
 
 - Short lines sit beside Coco when there is room. Longer messages stay clear of Submit and the focused letter. They can scroll in very short windows.

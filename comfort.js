@@ -1,4 +1,4 @@
-// Device-only display preferences. No changes to CONFIG, serialized boards or the relay.
+// Browser settings. No changes to CONFIG, serialized boards or the relay.
 const Comfort = (() => {
     const key = 'spellcoco.comfort.v1';
     const system = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,29 +13,50 @@ const Comfort = (() => {
         el('btn-mute').setAttribute('aria-pressed', String(soundEnabled));
         el('btn-mute').classList.toggle('active', soundEnabled);
         el('sound-toggle').checked = el('comfort-sound').checked = soundEnabled;
-        el('volume-slider').value = el('comfort-volume').value = prefs.volume;
-        soundVolume = prefs.volume / 100;
+        showVolume();
         el('comfort-motion').checked = reduced();
         el('comfort-motion').disabled = system.matches;
         el('motion-origin').textContent = system.matches ? 'On in system settings' : 'Still board and paused replays';
         if (reduced() && REPLAY.playing) replayToggle();
     }
-    function save() {
-        if (!lsSet(key, prefs)) el('comfort-status').textContent = 'Changes will last for this visit only.';
+    const unsaved = new Set();
+    const temporary = 'Couldn’t save all settings. Changes may be lost on reload.';
+    function report(name, saved) {
+        if (saved) unsaved.delete(name); else unsaved.add(name);
+        el('comfort-status').textContent = unsaved.size ? temporary : '';
+        if (name === 'cloudAssist') el('cloud-setup-status').textContent = saved ? '' : temporary;
+    }
+    function save() { report(key, lsSet(key, prefs)); }
+    // Change just this preference. The open board may have been set up by
+    // a friend, and their rules must not replace this browser’s saved game.
+    function deviceSetting(name, value) {
+        let cfg;
+        try { cfg = JSON.parse(localStorage.getItem('spellcoco.settings') ?? '{}'); }
+        catch { return report(name, false); }
+        if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) return report(name, false);
+        report(name, lsSet('spellcoco.settings', {...cfg, [name]:value}));
+    }
+    function cloud(on) {
+        el('cfg-cloud-assist').checked = el('comfort-cloud').checked = on;
+        deviceSetting('cloudAssist', on);
+        game?.cloudPreferenceChanged(on);
     }
     function sound(on) {
         soundEnabled = on;
         refresh();
         if (on) initAudio(); else updateAudioPrompt();
-        // Retain the v102 sound key, without overwriting a different local setup during online play.
-        const cfg = lsGet('spellcoco.settings', null);
-        if (cfg) lsSet('spellcoco.settings', {...cfg, sound: on});
-        else saveSettings();
+        deviceSetting('sound', on);
+    }
+    function showVolume() {
+        soundVolume = prefs.volume / 100;
+        el('volume-slider').value = el('comfort-volume').value = prefs.volume;
+        el('volume-percent').textContent = prefs.volume + '%';
+        for (const id of ['volume-slider', 'comfort-volume'])
+            el(id).setAttribute('aria-valuetext', prefs.volume + '%');
     }
     function volume(v) {
         prefs.volume = Math.max(0, Math.min(100, Number(v) || 0));
-        soundVolume = prefs.volume / 100;
-        el('volume-slider').value = el('comfort-volume').value = prefs.volume;
+        showVolume();
         save();
     }
     function init() {
@@ -51,6 +72,18 @@ const Comfort = (() => {
         el('comfort-speech').value = prefs.speech;
         el('comfort-speech').onchange = e => { prefs.speech = Number(e.target.value); save(); };
         el('comfort-sound').onchange = e => sound(e.target.checked);
+        el('comfort-cloud').checked = el('cfg-cloud-assist').checked;
+        el('comfort-cloud').onchange = el('cfg-cloud-assist').onchange = e => cloud(e.target.checked);
+        el('settings-body').addEventListener('focusin', e => {
+            const available = Math.min(el('settings-body').clientHeight, el('modal-comfort').clientHeight) - 32;
+            // Include the explanation when it fits. In very short windows
+            // keep the control itself in view, even if the label is taller.
+            for (const group of [e.target.closest('section'), e.target.closest('label')]) {
+                if (!group || group.offsetHeight > available) continue;
+                group.scrollIntoView({block:'nearest',inline:'nearest'});
+                break;
+            }
+        });
         system.addEventListener?.('change', refresh);
         refresh();
     }
@@ -113,7 +146,10 @@ function setupDialogs() {
             const target = visible(first) ? first : (top.id === 'modal-start' || top.id === 'modal-gameover')
                 ? top.querySelector('h1') : stops(top)[0];
             (target || top).focus({preventScroll:true});
-            if (!closing) top.querySelector('.modal-content').scrollTop = 0;
+            if (!closing) {
+                top.querySelector('.modal-content').scrollTop = 0;
+                if (top.id === 'modal-comfort') document.getElementById('settings-body').scrollTop = 0;
+            }
         }
     }
     const observer = new MutationObserver(sync);

@@ -1697,15 +1697,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v107.1">
-    <link rel="stylesheet" href="home.css?v=v107.1">
-    <link rel="stylesheet" href="practice.css?v=v107.1">
-    <link rel="stylesheet" href="stories.css?v=v107.1">
-    <link rel="stylesheet" href="history.css?v=v107.1">
-    <link rel="stylesheet" href="challenge.css?v=v107.1">
-    <link rel="stylesheet" href="controls.css?v=v107.1">
-    <link rel="stylesheet" href="place.css?v=v107.1">
-    <link rel="stylesheet" href="paw.css?v=v107.1">
+    <link rel="stylesheet" href="play.css?v=v107.2">
+    <link rel="stylesheet" href="home.css?v=v107.2">
+    <link rel="stylesheet" href="practice.css?v=v107.2">
+    <link rel="stylesheet" href="stories.css?v=v107.2">
+    <link rel="stylesheet" href="history.css?v=v107.2">
+    <link rel="stylesheet" href="challenge.css?v=v107.2">
+    <link rel="stylesheet" href="controls.css?v=v107.2">
+    <link rel="stylesheet" href="place.css?v=v107.2">
+    <link rel="stylesheet" href="paw.css?v=v107.2">
 </head>
 <body>
 
@@ -1721,7 +1721,7 @@
             <div class="logo-row"><span class="coco-mark-slot mark-sm"></span><div class="logo">Spell<wbr>Coco<small>Word Duel · <span class="app-version" aria-label="version"></span></small></div></div>
             <div class="header-right">
                 <div class="sound-controls">
-                    <button class="btn-icon" id="btn-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" title="Comfort" aria-label="Comfort settings"></button>
+                    <button class="btn-icon" id="btn-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-controls="modal-comfort"></button>
                     <button class="btn-icon" id="btn-mute" aria-label="Game sounds" aria-pressed="true" onclick="toggleMute()" title="Toggle sound"></button>
                     <input type="range" class="volume-slider" id="volume-slider" aria-label="Volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
                 </div>
@@ -1852,7 +1852,7 @@
         <nav class="home-footer" aria-label="Game options">
             <button id="open-setup" onclick="Home.mode('local',true)">Game setup</button>
             <button id="open-album" onclick="Album.open()">History</button>
-            <button id="home-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">Comfort</button>
+            <button id="home-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" aria-haspopup="dialog" aria-controls="modal-comfort">Settings</button>
         </nav>
         <p class="app-version-start"><span class="app-version"></span></p>
       </div>
@@ -2094,7 +2094,8 @@
                 <span>Cloud word check</span>
                 <label class="toggle-switch"><input type="checkbox" id="cfg-cloud-assist" aria-label="Cloud word check" checked><span class="toggle-slider"></span></label>
             </div>
-            <div class="setting-hint" style="margin-top:0;">If a word you play isn't in the local list, SpellCoco asks the online dictionary — real words count and join your custom words. Needs internet.</div>
+            <p id="cloud-setup-status" role="status"></p>
+            <div class="setting-hint" style="margin-top:0;">When you submit a word missing from the local list, SpellCoco checks it online. Accepted words join your custom words.</div>
 
             <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bg-border);">
                 <p style="font-weight:700;margin-bottom:7px;color:var(--ink);font-size:0.98rem;">Custom words <span style="font-weight:400;color:var(--ink-dim);font-size:0.85rem;">(optional)</span></p>
@@ -2111,7 +2112,7 @@
         </div>
             </div>
         </details>
-            <button type="button" class="setup-row" id="start-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')">Comfort</button>
+            <button type="button" class="setup-row" id="start-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" aria-haspopup="dialog" aria-controls="modal-comfort">Settings</button>
             <div id="home-shortcut" role="group" aria-labelledby="shortcut-title" aria-describedby="shortcut-state">
               <div class="shortcut-copy">
                 <h3 id="shortcut-title" tabindex="-1" aria-describedby="shortcut-state">Our usual game</h3>
@@ -2196,7 +2197,7 @@
                 <label for="pair-select" class="book-label">Which history?</label>
                 <select id="pair-select"></select>
                 <label class="book-tick hidden" id="pair-reverse-row"><input type="checkbox" id="pair-reverse"><span id="pair-reverse-label">Switch sides</span></label>
-                <label class="book-tick hidden" id="pair-classic-row"><input type="checkbox" id="pair-classic"><span>Add our games to the Keith &amp; Shawn record on this device <small>Both people must choose this. Earlier totals stay here.</small></span></label>
+                <label class="book-tick hidden" id="pair-classic-row"><input type="checkbox" id="pair-classic"><span>Add our games to the Keith &amp; Shawn record on this device <small>Both players must agree. Matching names in other browsers can’t change these totals.</small></span></label>
             </div>
             <div id="pair-local">
                 <p class="book-info" id="pair-slots"></p>
@@ -2464,31 +2465,44 @@
     </div>
 </div>
 
-<div id="modal-comfort" class="modal hidden">
+<div id="modal-comfort" class="modal hidden" aria-describedby="settings-scope">
     <div class="modal-content preferences">
-        <h2>Comfort</h2>
-        <p class="prefs-hint">For this device, in every game.</p>
-        <label><span>Reduce motion<small id="motion-origin"></small></span><input type="checkbox" id="comfort-motion"></label>
-        <label>Higher contrast<input type="checkbox" id="comfort-contrast"></label>
-        <label>Number the path<input type="checkbox" id="comfort-numbers"></label>
-        <label>Coco’s speech<select id="comfort-speech"><option value="1">Usual</option><option value="1.75">Longer</option><option value="3">Extra time</option></select></label>
-        <label>Game sounds<input type="checkbox" id="comfort-sound"></label>
-        <label>Volume<input type="range" min="0" max="100" id="comfort-volume" oninput="setVolume(this.value)"></label>
+      <div id="settings-body">
+        <h2 data-initial-focus>Settings</h2>
+        <p id="settings-scope">For every game in this browser</p>
+        <section aria-labelledby="settings-access">
+            <h3 id="settings-access">Accessibility</h3>
+            <label><span><span id="motion-label">Reduce motion</span><small id="motion-origin"></small></span><input type="checkbox" id="comfort-motion" aria-labelledby="motion-label" aria-describedby="motion-origin"></label>
+            <label><span>Higher contrast</span><input type="checkbox" id="comfort-contrast"></label>
+            <label><span>Number the path</span><input type="checkbox" id="comfort-numbers"></label>
+            <label><span>Time to read Coco’s messages</span><select id="comfort-speech"><option value="1">Usual</option><option value="1.75">Longer</option><option value="3">Extra time</option></select></label>
+        </section>
+        <section aria-labelledby="settings-audio">
+            <h3 id="settings-audio">Sound</h3>
+            <label><span>Game sounds</span><input type="checkbox" id="comfort-sound"></label>
+            <label><span>Volume <span id="volume-percent" aria-hidden="true"></span></span><input type="range" min="0" max="100" id="comfort-volume" oninput="setVolume(this.value)"></label>
+        </section>
+        <section aria-labelledby="settings-words">
+            <h3 id="settings-words">Dictionary</h3>
+            <label for="comfort-cloud"><span>Cloud word check</span><input type="checkbox" id="comfort-cloud" checked aria-describedby="cloud-help"></label>
+            <p id="cloud-help">If a word you submit is missing from the local list, check it online.</p>
+        </section>
         <p role="status" id="comfort-status"></p>
-        <button class="btn-submit" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
+      </div>
+      <button class="btn-submit" id="settings-done" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v107.1"></script>
-<script src="comfort.js?v=v107.1"></script>
-<script src="home.js?v=v107.1"></script>
-<script src="practice.js?v=v107.1"></script>
-<script src="picks.js?v=v107.1"></script>
-<script src="stories.js?v=v107.1"></script>
-<script src="history.js?v=v107.1"></script>
-<script src="partners.js?v=v107.1"></script>
-<script src="challenge.js?v=v107.1"></script>
-<script src="place.js?v=v107.1"></script>
-<script src="paw.js?v=v107.1"></script>
+<script src="engine.js?v=v107.2"></script>
+<script src="comfort.js?v=v107.2"></script>
+<script src="home.js?v=v107.2"></script>
+<script src="practice.js?v=v107.2"></script>
+<script src="picks.js?v=v107.2"></script>
+<script src="stories.js?v=v107.2"></script>
+<script src="history.js?v=v107.2"></script>
+<script src="partners.js?v=v107.2"></script>
+<script src="challenge.js?v=v107.2"></script>
+<script src="place.js?v=v107.2"></script>
+<script src="paw.js?v=v107.2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -2619,7 +2633,7 @@ function restoreSettings(cfg=lsGet('spellcoco.settings',null)){
             cfg.zoomiesCost='4';lsSet('spellcoco.settings',cfg);
         }
         lsSet('spellcoco.zoom4',1);
-        document.getElementById('cfg-cloud-assist').checked=cfg.cloudAssist!==false; // v45: default ON
+        document.getElementById('comfort-cloud').checked=document.getElementById('cfg-cloud-assist').checked=cfg.cloudAssist!==false; // v45: default ON
         document.querySelectorAll('.mult-toggle').forEach(l=>{
             const cb=l.querySelector('input');
             if(cfg.mults&&cfg.mults[l.dataset.mult]!==undefined){cb.checked=cfg.mults[l.dataset.mult];l.classList.toggle('active',cb.checked)}
@@ -5879,6 +5893,19 @@ class Game{
         this.endTurn(event);
     }
 
+    cloudPreferenceChanged(on){
+        if(this!==game||this.over||this._dead)return;
+        const cancel=!on&&this.cloudPending;
+        if(cancel){
+            // A reply already in flight cannot submit the word, even after
+            // re-enabling the setting and checking the same selection again.
+            this.cloudRequest=null;
+            this.cloudPending=false;
+            document.querySelector('#word-area .inline-note')?.remove();
+        }
+        if(cancel||this.selection.length)quietUI();
+    }
+
     // v45: word isn't in the local list — check it online (v72: lookupWord,
     // the same Wiktionary-first lookup the define feature uses). Real word → added to custom words
     // (addCustomWord also broadcasts to the opponent in online games, so the
@@ -5891,7 +5918,7 @@ class Game{
             &&this.round===request.round&&this.turnIndex===request.turn
             &&this.selection.join(',')===request.selection&&this.calculateCurrentScore().word===w;
         quietUI();this.note('📡 Checking '+w+'…');
-        lookupWord(w)
+        lookupWord(w,current)
             .then(({found})=>{
                 if(!current())return;
                 if(found){
@@ -6618,7 +6645,7 @@ function wiktSense(h){
     if(i<0||(head&&!/^terms relating to\b/i.test(head)))return head;
     return h.slice(i).split(/<li\b[^>]*>/i).slice(1).map(x=>htmlToText(x.split(/<ol\b/i)[0])).find(Boolean)||head;
 }
-function lookupWord(w){
+function lookupWord(w,stillWanted=()=>true){
     const lw=encodeURIComponent(String(w).toLowerCase());
     return fetchJson('https://en.wiktionary.org/api/rest_v1/page/definition/'+lw,8000)
         .then(j=>{
@@ -6632,11 +6659,15 @@ function lookupWord(w){
             });
             return {found,defs,src:'wiktionary'};
         })
-        .catch(()=>fetchJson('https://api.dictionaryapi.dev/api/v2/entries/en/'+lw,8000).then(j=>{
-            const defs=[];
-            ((Array.isArray(j)&&j[0]&&j[0].meanings)||[]).forEach(m=>{const d=m.definitions&&m.definitions[0];if(d&&d.definition)defs.push({pos:String(m.partOfSpeech||''),text:String(d.definition)})});
-            return {found:Array.isArray(j)&&j.length>0,defs,src:'dictionaryapi'};
-        }));
+        .catch(error=>{
+            // A check switched off mid-request must not contact the fallback.
+            if(!stillWanted())throw error;
+            return fetchJson('https://api.dictionaryapi.dev/api/v2/entries/en/'+lw,8000).then(j=>{
+                const defs=[];
+                ((Array.isArray(j)&&j[0]&&j[0].meanings)||[]).forEach(m=>{const d=m.definitions&&m.definitions[0];if(d&&d.definition)defs.push({pos:String(m.partOfSpeech||''),text:String(d.definition)})});
+                return {found:Array.isArray(j)&&j.length>0,defs,src:'dictionaryapi'};
+            });
+        });
 }
 function defineWord(w){
     w=String(w||'').toUpperCase();
@@ -6699,7 +6730,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v107.1';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107.2';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){

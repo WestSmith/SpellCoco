@@ -159,7 +159,7 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #lobby-heading,.preferences h2,#replace-heading {
     font:600 1.9rem/1.12 var(--rounded);color:var(--coco-cream);margin:0;text-wrap:balance
 }
-.preferences h2,#replace-heading {margin-bottom:12px}
+#replace-heading {margin-bottom:12px}
 #friend-routes {margin-bottom:0}
 #friend-routes .route {font-size:1.2rem}
 #friend-routes .route::before {

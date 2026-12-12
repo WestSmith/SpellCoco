@@ -31,7 +31,8 @@
     --play:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 5a2.2 2.2 0 0 1 3.3-2l12 7a2.3 2.3 0 0 1 0 4l-12 7A2.2 2.2 0 0 1 5 19z'/></svg>");
     --tune:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'><path d='M3 6h4m6 0h8M3 17h9m6 0h3'/><circle cx='10' cy='6' r='3'/><circle cx='15' cy='17' r='3'/></svg>");
     --book:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>");
-    --heart:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 20C9 17 2.4 13.4 2.4 8.5 2.4 3 9 1.8 12 6.6 15 1.8 21.6 3 21.6 8.5 21.6 13.4 15 17 12 20Z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/></svg>");
+    --gear:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linejoin='round'><path d='M10.4 2h3.2l.6 2.5 1.5.6 2.2-1.3 2.3 2.3-1.3 2.2.6 1.5 2.5.6v3.2l-2.5.6-.6 1.5 1.3 2.2-2.3 2.3-2.2-1.3-1.5.6-.6 2.5h-3.2l-.6-2.5-1.5-.6-2.2 1.3-2.3-2.3 1.3-2.2-.6-1.5-2.5-.6v-3.2l2.5-.6.6-1.5-1.3-2.2 2.3-2.3 2.2 1.3 1.5-.6Z'/><circle cx='12' cy='12' r='3.4'/></svg>");
+    --access:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='10'/><circle cx='12' cy='6.8' r='1.55' stroke='none' fill='black'/><path d='M6.9 9.4q5.1 1.6 10.2 0M12 10.5v3m-2.6 4.2 2.6-4.6 2.6 4.6'/></svg>");
     --history:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v5l4 2' stroke='black' stroke-width='2.1' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
     --pair:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='9' cy='8' r='4'/><path d='M2 20a7 6 0 0 1 14 0m0-16a4 4 0 0 1 0 8m2 2q4 1 4 6'/></svg>");
     --star:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m12 2 3.1 6.45 7 1-5 4.9 1.2 6.9-6.3-3.3-6.3 3.3 1.2-6.9-5-4.9 7-1Z' fill='none' stroke='black' stroke-linejoin='round' stroke-width='2'/></svg>");
@@ -100,7 +101,7 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
     background:#29244f;border:1.5px solid #736c9b;color:#c0bbdf;box-shadow:none;
     text-shadow:none;opacity:1;cursor:not-allowed;filter:none
 }
-:is(#home-back,#home-comfort,#open-setup,#open-album,#open-favourites,.start-row .btn-start:enabled,
+:is(#home-back,#home-comfort,#open-setup,#open-album,#open-favourites,.preferences h3,.start-row .btn-start:enabled,
     #resume-banner .btn-submit,.setup-row,.settings-acc>summary,#copy-link-btn,#lobby-unlock-audio,#unlock-audio,.ir-btn,
     .btn-icon,.btn-ability,#btn-replay-final,#btn-rematch,#pick-save,#pick-prev,#pick-next,#replay-prev,#replay-next,#pair-game,.dict-checker>summary,.lw-ref>summary)::before,
 :is(.route,.setup-row,.settings-acc>summary,.dict-checker>summary,.lw-ref>summary,#pair-game)::after,
@@ -116,7 +117,10 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
 :is(.settings-acc,.dict-checker,.lw-ref)>summary::after {transform:rotate(90deg)}
 :is(.settings-acc,.dict-checker,.lw-ref)[open]>summary::after {transform:rotate(-90deg)}
 #home-back {--icon:var(--back)}
-#home-comfort,#start-comfort,#btn-comfort {--icon:var(--heart)}
+#home-comfort,#start-comfort,#btn-comfort {--icon:var(--gear)}
+#settings-access {--icon:var(--access)}
+#settings-audio {--icon:var(--volume)}
+#settings-words {--icon:var(--book)}
 #open-setup,#customize,#rules-play {--icon:var(--tune)}
 #open-album,#setup-records,#btn-rematch {--icon:var(--history)}
 #rules-mults {--icon:var(--multi)}
@@ -144,7 +148,7 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
     .modal .modal-content,button,.route,.settings-acc,[role=button] {border:2px solid ButtonText;box-shadow:none}
     button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-4px}
     :is(button,summary,a,input,select,[role=button]):focus-visible {outline-color:Highlight}
-    :is(button,summary,.pin-star,.shortcut-copy h3)::before,:is(button,summary)::after {forced-color-adjust:none}
+    :is(button,summary,.pin-star,.shortcut-copy h3,.preferences h3)::before,:is(button,summary)::after {forced-color-adjust:none}
 }
 
 
@@ -236,11 +240,19 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
     outline:3px solid var(--honey);outline-offset:2px;border-color:#100c31;box-shadow:none
 }
 .dict-checker-row input {flex:1 1 7.5rem}
-.preferences label {border-color:var(--rule);flex-wrap:wrap;gap:8px}
-.preferences label>span {flex:1 1 8rem}
-.preferences select,.preferences input[type=range] {max-width:100%}
-.preferences input[type=range] {flex:0 1 42%}
+.preferences label {flex-wrap:wrap;gap:8px}
+.preferences label>span {flex:1 1 8rem;min-width:0}
+.preferences label:has(input[type=checkbox]) {display:grid;grid-template-columns:minmax(0,1fr) auto}
+.preferences select,.preferences input[type=range] {max-width:100%;min-width:0}
+.preferences input[type=range] {flex:1 1 48%}
 .preferences label:has(input[type=checkbox]:enabled) {cursor:pointer}
+#settings-body {container-type:inline-size}
+.preferences #settings-body h2 {font-size:clamp(1.18rem,15cqw,1.9rem)}
+.preferences #settings-body h3 {font-size:clamp(1rem,10cqw,1.23rem)}
+@container (max-width:10rem) {
+    .preferences h3::before {display:none}
+}
+#cloud-help {font:400 .95rem/1.27 var(--reading);margin-top:-4px;padding-bottom:3px}
 @media (forced-colors:none){
     :is(.preferences,.book-tick,.mult-toggle,.reveal) input[type=checkbox] {
         appearance:none;display:grid;place-items:center;flex:none;

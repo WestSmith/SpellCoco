@@ -186,6 +186,53 @@ for (const [name, change] of [
   assert.equal(c.run('isValidWord("ZZ")'), false);
 });
 
+test('turning off Cloud word check keeps the path and blocks a late fallback request', async () => {
+  let reject, calls = 0;
+  const c = cloudClient(() => { calls++; return new Promise((_, fail) => { reject = fail; }); });
+  c.run('Comfort.init();game.submitWord();document.getElementById("comfort-cloud").onchange({target:{checked:false}})');
+  reject(new Error('unreachable')); await flush();
+  assert.equal(calls, 1);
+  assert.equal(c.run('game.cloudPending'), false);
+  assert.equal(c.els.get('cfg-cloud-assist').checked, false);
+  assert.equal(c.els.get('btn-submit').disabled, true);
+  assert.equal(c.run('game.selection.join()'), '0,1');
+  assert.equal(c.run('game.turns.length'), 0);
+});
+
+test('a previous lookup for the same word cannot answer a later submission', async () => {
+  const replies = [];
+  const c = cloudClient(() => new Promise(r => replies.push(r)));
+  c.run('Comfort.init();game.submitWord();const opt=document.getElementById("comfort-cloud");opt.onchange({target:{checked:false}});opt.onchange({target:{checked:true}});game.submitWord()');
+  assert.equal(replies.length, 2);
+  replies[0](wiktReply()); await flush();
+  assert.equal(c.run('game.cloudPending'), true);
+  assert.equal(c.run('isValidWord("ZZ")'), false);
+  replies[1](wiktReply()); await flush();
+  assert.equal(c.run('game.players[0].wordsPlayed.length'), 1);
+  assert.equal(c.run('game.cloudPending'), false);
+});
+
+test('changing a cloud preference online leaves the saved rules, match and room alone', () => {
+  const c = cloudClient();
+  c.saved.set('spellcoco.settings',JSON.stringify({startGems:'7',sound:false,customTiers:[{len:6,bonus:14}]}));
+  c.run('Comfort.init();NET.mode="host";NET.async=true;NET.myIndex=0;NET.connected=true;NET.code="TESTONLY"');
+  const game = c.run('JSON.stringify(game.serialize())');
+  c.sent.length=0;
+  c.run('document.getElementById("cfg-cloud-assist").onchange({target:{checked:false}})');
+  assert.deepEqual(c.sent, []);
+  assert.equal(c.run('JSON.stringify(game.serialize())'),game);
+  assert.deepEqual(JSON.parse(c.saved.get('spellcoco.settings')),{startGems:'7',sound:false,customTiers:[{len:6,bonus:14}],cloudAssist:false});
+  assert.equal(c.els.get('comfort-cloud').checked, false);
+});
+
+test('a settings edit leaves unreadable setup data available for recovery', () => {
+  const c = client();
+  c.saved.set('spellcoco.settings','{"seats":');
+  c.run('Comfort.init();document.getElementById("comfort-cloud").onchange({target:{checked:false}});Comfort.volume(24)');
+  assert.equal(c.saved.get('spellcoco.settings'),'{"seats":');
+  assert.match(c.els.get('comfort-status').textContent,/Couldn’t save/);
+});
+
 test('cloud lookup errors release the pending Submit button', async () => {
   const c = cloudClient(() => Promise.reject(new Error('offline')));
   c.run('game.submitWord()'); await flush();

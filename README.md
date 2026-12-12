@@ -47,7 +47,7 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 - Best-possible score feedback after a played word, then word reveals and efficiency in the recap
 - Replay swaps, shuffles and the word path from any round by opening a player’s card
 - Tap any played word for its definition
-- Comfort controls for motion, speech duration, sound, contrast and path numbering
+- Settings for motion, reading time, contrast, path numbering, sound and Cloud word check
 - From a tile, press **D** to look up a word. Press **Escape** in the dictionary or scores to return to that tile with your path intact
 - Coco’s Pick connects a play, the refill and a partner’s reply. Save favourites on this device or preview an anonymous board challenge before copying its link
 - History starts privately. Both players can opt in to a shared score record. The original household and solo totals stay separate
