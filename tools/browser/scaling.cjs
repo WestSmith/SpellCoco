@@ -54,7 +54,7 @@ async function inspect(p,w,h,scale,online){
         distinct($('.logo'),$('.header-right'));
         distinct($('#word-display'),$('#score-preview'));
         distinct($('#score-preview'),$('#btn-submit'));
-        const tile=$('#grid .tile'),value=tile.querySelector('.tile-value');
+        const tile=$('#grid .tile'),letter=tile.firstElementChild,value=tile.querySelector('.tile-value');
         test(all('#grid .tile').length===25&&all('#grid .tile[aria-pressed=true]').length===3,'Board selection');
         test($('#word-display').innerText==='PAW'&&$('#score-preview').innerText.includes('10 points'),'Preview changed');
         const leader=all('.player-card')[0];
@@ -76,7 +76,7 @@ async function inspect(p,w,h,scale,online){
         const bonus=$('#grid .tile[data-id="12"]');
         test(bonus?.querySelector('.tile-multiplier')?.getAttribute('aria-hidden')==='true'&&
             /double word/.test(bonus.textContent),'Missing spoken word bonus');
-        test(font(tile)>=30.3&&font(value)>=15,'Letter or corner type too small');
+        test(font(letter)>=30.3&&font(value)>=15,'Letter or corner type too small');
         if(innerWidth>=840&&innerHeight>=400){
             // v102's frame is bounded by 88vmin, 560px and the available
             // column. Do not let the dictionary steal height from the board.
@@ -84,7 +84,7 @@ async function inspect(p,w,h,scale,online){
             const board=Math.min(560,Math.min(innerWidth,innerHeight)*.88,space-Math.min(400,Math.max(320,space*.34))-22);
             test(box($('.grid-frame')).width>=board-2,'Frame smaller than the classic layout '+board);
             if(scale===150&&innerWidth===960){
-                test(font(tile)>=45.5&&font(value)>=23,'Letters failed to grow');
+                test(font(letter)>=45.5&&font(value)>=23,'Letters failed to grow');
                 test(font(leader.querySelector('.player-score'))>=41.9,'Score failed to grow');
             }
         }
@@ -92,11 +92,50 @@ async function inspect(p,w,h,scale,online){
             const side=box($('.side-panel')),floor=side.height?side.bottom:innerHeight;
             test(box($('#btn-submit')).bottom<=floor+1,'Submit below usable area '+box($('#btn-submit')).bottom+' > '+floor);
         }
-        return {failures,letter:font(tile),value:font(value),score:font(leader.querySelector('.player-score')),board:box($('.grid-frame')).width};
+        return {failures,letter:font(letter),value:font(value),score:font(leader.querySelector('.player-score')),board:box($('.grid-frame')).width};
     },{scale,online});
     if(stats.failures.length||(!online&&w===960&&scale===150))await shot(p,'zoom-'+name);
     assert.deepEqual(stats.failures,[],name+' '+JSON.stringify(stats));
     return stats;
+}
+// A reading style can enlarge letters independently of the page and force
+// extra spacing inside every span. Walk every tile on an overflowing board.
+// Firefox's native Text Only setting is also a separate manual check.
+async function enlargedBoard(p){
+    await resize(p,960,467,100);
+    await p.evaluate(()=>{
+        document.querySelector('#text-test').textContent=`
+            #grid .tile {font-size:78px!important}
+            #grid .tile::before {font-size:22px!important}
+            #grid .tile,#grid .tile span {line-height:1.5!important;font-weight:900!important;letter-spacing:.12em!important}
+        `;
+        game.focusTile(0,true);
+    });
+    const walk=Array.from({length:25},(_,i)=>i%10<5?i:i+4-2*(i%5));
+    for(const [index,id] of walk.entries()){
+        if(index){
+            const move=id-walk[index-1];
+            await p.keyboard.press(move===5?'ArrowDown':move===1?'ArrowRight':'ArrowLeft');
+        }
+        const state=await p.evaluate(()=>{
+            const e=document.activeElement,rect=n=>n.getBoundingClientRect(),r=rect(e);
+            const g=rect(document.getElementById('grid')),panel=rect(document.querySelector('.grid-panel'));
+            const f=e.firstElementChild;
+            const price=e.querySelector('.tile-value'),mark=e.querySelector('.tile-multiplier');
+            const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+            return [Number(e.dataset.id),e.contains(hit),r.top>=Math.max(0,panel.top)-1&&r.bottom<=Math.min(innerHeight,panel.bottom)+1,
+                r.top>=g.top-1&&r.bottom<=g.bottom+1,g.height>g.width,
+                rect(f).width<r.width+1&&parseFloat(getComputedStyle(f).fontSize)>55,
+                rect(price).width<r.width/2, !mark||rect(mark).height<r.height*.28];
+        });
+        assert.deepEqual(state,[id,true,true,true,true,true,true,true],'Enlarged tile '+id+' '+JSON.stringify(state));
+    }
+    assert.deepEqual(await p.evaluate(()=>game.selection),[13,19,24]);
+    await resize(p,960,467,100);
+    assert(await p.evaluate(()=>{
+        const g=document.getElementById('grid').getBoundingClientRect();
+        return Math.abs(g.height-g.width)<1;
+    }),'Normal board is square again');
 }
 async function check(b){
     const p=await screen(b,1280,800);
@@ -129,6 +168,7 @@ async function check(b){
         game.cocoTimerActive=false;game.updateTimerDisplay();game.updateUI();
         document.getElementById('net-pill').classList.add('hidden');
     });
+    await enlargedBoard(p);
     // Crossing the desktop threshold relocates the dictionary. Keep both
     // the editing caret and the pending selection while it moves.
     const input=p.locator('#dict-check-input');
@@ -150,6 +190,6 @@ async function check(b){
     await p.click('#btn-submit');
     await p.waitForFunction(()=>game.players[0].score===1058);
     await p.close();
-    console.log(scenarios.length*2,'window, text and clock checks. Dictionary focus preserved across four layout changes. PAW scored once.');
+    console.log(scenarios.length*2,'window, text and clock checks. All 25 enlarged tiles reached. Dictionary focus preserved across four layout changes. PAW scored once.');
 }
 run(check);

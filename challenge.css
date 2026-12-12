@@ -51,10 +51,9 @@
 #challenge-grid {--gutter:clamp(5px,1vmin,8px);user-select:none}
 #challenge-grid:not(.show-steps),#challenge-grid:not(.show-steps) .tile {touch-action:pinch-zoom}
 #challenge-grid .tile {font-size:clamp(18px,10.5cqw,45px)}
-#challenge-grid .tile-value {font-size:clamp(12px,5cqw,20px)}
-#challenge-grid .tile-multiplier {font-size:clamp(10px,3.65cqw,15px)}
-#challenge-grid .tile-gem {width:clamp(13px,5.5cqw,21px);height:clamp(12px,5cqw,20px);top:2px;right:2px}
-#challenge-grid .tile[data-path]::after {font-size:clamp(11px,3.6cqw,14px)}
+#challenge-grid {--point-type:clamp(12px,27.0cqw,20px);--badge-type:clamp(10px,19.7cqw,15px)}
+#challenge-grid .tile-gem {width:clamp(13px,29.7cqw,21px);height:clamp(12px,27.0cqw,20px);top:2px;right:2px}
+#challenge-grid {--step-type:clamp(11px,19.4cqw,14px)}
 #challenge-grid .tile:focus-visible {outline:3px solid var(--coco-eyes-hi);outline-offset:1px;z-index:2}
 #challenge-grid .tile[aria-disabled] {cursor:default;pointer-events:none;touch-action:auto}
 #challenge-result {

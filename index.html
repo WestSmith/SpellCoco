@@ -716,8 +716,8 @@
         .replay-sub{font-size:0.92rem;color:var(--ink-soft);margin:2px 0 12px}
         .replay-grid{width:min(100%,330px);margin:0 auto;--gutter:clamp(4px,1.2vw,7px)}
         .replay-grid .tile{font-size:min(11cqw,clamp(1.25rem,6vw,2rem));cursor:default;pointer-events:none}
-        .replay-grid .tile-multiplier{font-size:min(4.1cqw,clamp(0.62rem,2.2vw,0.8rem))}
-        .replay-grid .tile-gem{width:min(5.4cqw,18px);height:auto;aspect-ratio:24/22;top:1.3%;right:1.3%}
+        .replay-grid {--badge-type:min(22.1cqw,clamp(0.62rem,2.2vw,0.8rem))}
+        .replay-grid .tile-gem{width:min(29.2cqw,18px);height:auto;aspect-ratio:24/22;top:1.3%;right:1.3%}
         .replay-grid .tile.replay-mark{outline:3px solid var(--gold-hi);outline-offset:2px;animation:pop 0.35s cubic-bezier(0.175,0.885,0.32,1.275)}
         .replay-caption{min-height:2.8em;margin-top:14px;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.4}
         .replay-progress{font-size:0.85rem;color:var(--ink-soft);margin:2px 0 10px}
@@ -1716,7 +1716,7 @@
 <main id="app" inert>
     <div class="side-panel">
         <header>
-            <div class="logo-row"><span class="coco-mark-slot mark-sm"></span><div class="logo">SpellCoco<small>Word Duel · <span class="app-version" aria-label="version"></span></small></div></div>
+            <div class="logo-row"><span class="coco-mark-slot mark-sm"></span><div class="logo">Spell<wbr>Coco<small>Word Duel · <span class="app-version" aria-label="version"></span></small></div></div>
             <div class="header-right">
                 <div class="sound-controls">
                     <button class="btn-icon" id="btn-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" title="Comfort" aria-label="Comfort settings"></button>
@@ -1825,7 +1825,7 @@
       <div id="welcome">
         <div class="home-brand">
             <button type="button" id="pet-home" aria-label="Pet Coco to hear his purr" title="Pet Coco"></button>
-            <h1 id="welcome-title">SpellCoco</h1>
+            <h1 id="welcome-title">Spell<wbr>Coco</h1>
             <p class="coco-tribute">in loving memory of Coco, the very best <span class="tribute-tail">cat <span id="tribute-paws" aria-hidden="true">🐾</span></span></p>
         </div>
         <div id="resume-banner" class="resume-banner hidden">

@@ -57,10 +57,9 @@
 .pick-frame {grid-area:board;padding:12px 12px 16px;border-radius:20px;border:3px solid transparent;background:linear-gradient(165deg,#261444,#161632) padding-box,var(--flag-gradient) border-box}
 #pick-board {--gutter:6px}
 #pick-board .tile {cursor:default;font-size:clamp(24px,10.7cqw,42px)}
-#pick-board .tile-value {font-size:clamp(12px,4.9cqw,19px)}
-#pick-board .tile-multiplier {font-size:clamp(10px,3.7cqw,14px)}
-#pick-board .tile-gem {width:clamp(14px,5.6cqw,20px);height:clamp(13px,5.2cqw,19px);top:2px;right:2px}
-#pick-board .tile[data-path]::after {font-size:clamp(11px,3.8cqw,15px)}
+#pick-board {--point-type:clamp(12px,26.5cqw,19px);--badge-type:clamp(10px,20.0cqw,14px)}
+#pick-board .tile-gem {width:clamp(14px,30.2cqw,20px);height:clamp(13px,28.1cqw,19px);top:2px;right:2px}
+#pick-board {--step-type:clamp(11px,20.5cqw,15px)}
 #pick-board .fresh-letter {outline:3px solid var(--purple-hi);outline-offset:-3px}
 #pick-board .supplied {outline:3px solid #ffb343;outline-offset:-3px}
 #pick-board .fresh-letter.supplied {background:#ffda97;outline-color:#ff9935}
@@ -140,9 +139,7 @@
     #pick-quip {font-size:.84rem;padding:6px 8px}
     #pick-board {--gutter:4px}
     #pick-board .tile-gem {width:11px;height:11px;top:1px;right:1px}
-    #pick-board .tile-value {font-size:11px}
-    #pick-board .tile[data-path]::after {font-size:10px}
-    #pick-board .tile-multiplier {font-size:9px}
+    #pick-board {--point-type:11px;--step-type:10px;--badge-type:9px}
     #pick-points {font-size:.9rem}
     #pick-round {font-size:.66rem;letter-spacing:.04em}
     .pick-tabs {padding:2px}

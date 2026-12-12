@@ -32,7 +32,7 @@
 #pet-home .eyes-open,#pet-home.purring .eyes-closed {display:none}
 #pet-home.purring .eyes-open {display:block}
 .tribute-tail {white-space:nowrap}
-#tribute-paws {display:inline-flex;vertical-align:middle;transform:translateY(-.08em) rotate(-14deg)}
+#tribute-paws {display:inline-flex;margin-right:.24em;vertical-align:middle;transform:translateY(-.08em) rotate(-14deg)}
 #tribute-paws svg {width:1.02em;height:1.02em}
 #tribute-paws svg+svg {transform:translate(-.13em,-.19em) rotate(26deg)}
 .home-brand .coco-tribute {color:var(--coco-cream);font-size:clamp(.91rem,3.8vw,1rem);margin:6px auto 0;text-wrap:balance}
@@ -117,7 +117,7 @@ body:has(#modal-start:not(.hidden)) #app {visibility:hidden}
 }
 body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color:currentColor;background:none}
 #welcome,#lobby {container-type:inline-size}
-#modal-start h1 {font-size:clamp(40px,14cqw,3.5rem);white-space:nowrap}
+#modal-start h1 {font-size:clamp(40px,14cqw,3.5rem);max-width:100%;white-space:normal;line-height:1.16}
 .home-brand::before,.home-brand::after {font-size:min(1.4rem,6cqw)}
 @container (max-width:335px){
     #modal-start .route {padding-inline:10px;gap:10px}
@@ -127,6 +127,9 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #modal-start .home-brand .coco-tribute {font-size:clamp(.94rem,6cqw,1rem)}
 }
 .pair-tiles i {font-size:19px}
+@container (max-width:18rem) {
+    #modal-start h1 {font-size:clamp(40px,12cqw,2.4rem)}
+}
 @container (max-width:16.5rem) {
     #modal-start .home-footer {display:grid;grid-template-columns:minmax(0,1fr);padding-top:8px}
     #modal-start .home-footer button {flex-direction:row;justify-content:flex-start;gap:10px;--icon-size:1em}
