@@ -17,12 +17,15 @@ button.definable:hover {color:var(--gold-hi);text-decoration:underline}
 .preferences input[type=range] {max-width:58%;accent-color:var(--pink-hi);height:32px}
 .preferences button {margin-top:6px;width:100%;max-width:none;min-height:44px}
 .prefs-hint {margin:6px auto 14px}
-/* Keep the original rem-based names, scores and treat balances. The
-   balances can move below a four-digit score instead of getting smaller. */
-.player-bar {container:scores / inline-size}
-.player-card,.player-card:hover {
-    opacity:1;display:grid;align-items:center;align-content:start;grid-template-columns:minmax(0,1fr) auto;
-    gap:2px 5px;min-width:0;padding-inline:min(2.1cqw,12px)
+/* Wait for the first players before measuring. Otherwise a browser can
+   keep the font size of the empty bar from before Home was magnified. */
+.player-bar:not(:empty) {container:scores / inline-size}
+/* Keep hover styles out of the layout rules below. */
+.player-card,.player-card:hover {opacity:1}
+.player-card {
+    display:grid;align-items:center;align-content:start;grid-template-columns:minmax(0,1fr) auto;
+    gap:2px 5px;min-width:0;padding-inline:min(2.1cqw,12px);
+    transition:border-color .25s,box-shadow .25s
 }
 .player-name,.player-lastword {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0}
 .turn-tag {font-weight:700;color:var(--coco-cream);font-size:.85rem;letter-spacing:0;text-align:right}
@@ -30,27 +33,27 @@ button.definable:hover {color:var(--gold-hi);text-decoration:underline}
 .player-score {font-variant-numeric:tabular-nums}
 .player-gems {margin:0;white-space:nowrap;padding:2px 5px;text-align:center;letter-spacing:0;word-spacing:-.08em}
 .player-lastword {grid-column:1/-1;min-height:1.2em;line-height:1.2;margin:0;font-size:.88rem}
-@container scores (max-width:21.5rem){
+@container scores (max-width:21.5em){
     .player-card {padding-inline:6px}
     .player-gems {padding-inline:3px}
 }
 @media (min-width:620px) {
-    @container scores (max-width:23.8rem){
+    @container scores (max-width:23.8em){
         .player-totals {flex-direction:column;align-items:flex-start}
     }
 }
-@container scores (max-width:18.4rem){
+@container scores (max-width:18.4em){
     .player-totals {flex-direction:column;align-items:flex-start}
 }
-@container scores (max-width:16rem){
+@container scores (max-width:16em){
     .player-card {grid-template-columns:minmax(0,1fr)}
     .turn-tag {text-align:left;min-height:1.16em;line-height:1.16}
     .player-gems {word-spacing:-.13em}
 }
-@container scores (max-width:11.5rem){
+@container scores (max-width:11.5em){
     .player-card {padding-inline:4px}
-    .player-gems {font-size:.85rem;padding-inline:1px}
-    .player-score {font-size:1.65rem}
+    .player-gems {font-size:min(.85rem,10.4cqw);padding-inline:1px}
+    .player-score {font-size:min(1.65rem,17.4cqw)}
 }
 /* Reserve a steady spelling line for a turn, allowing very long words,
    larger font settings and the dictionary action to reflow vertically. */
@@ -151,6 +154,13 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         .action-zone {--spelling-height:4rem}
         .player-bar-wrap {margin-bottom:45px}
     }
+    /* At 250% display scaling plus page zoom a laptop can leave under
+       300 CSS pixels. Keep the board usable and keep the disclosure arrow. */
+    @media (max-width:295px) {
+        .grid-frame {padding-inline:4px}
+        #grid {--gutter:4px}
+        #app .dict-checker.quiet-row summary::before {display:none}
+    }
     @media (max-width:359px) {
         .header-right,.sound-controls {gap:1px}
         .round-pips {display:none}
@@ -169,7 +179,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) .mark-sm {visibility:visible}
         header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) ~ .round-indicator-row {left:14px}
         #app {padding-top:calc(3px + env(safe-area-inset-top));gap:3px}
-        .player-score {font-size:1.62rem}
+        .player-score {font-size:min(1.62rem,17.4cqw)}
         .action-zone {--spelling-height:3.9rem;gap:6px;margin-top:2px}
         .player-bar-wrap {margin-bottom:40px}
         .coco-lounge {width:104px;height:44px;bottom:-52px;left:calc(100% - 112px)}
@@ -227,6 +237,7 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
 }
 @container game-head (max-width:260px) {
     header .logo {display:none}
+    header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) .mark-sm {width:24px;height:24px}
 }
 /* All five boards use the same layout. A tile takes its type size from
    the board. The marks inside it use the width of that individual tile. */

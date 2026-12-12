@@ -4,7 +4,7 @@ const {screen,load,start,staged,run,assert,shot}=require('./helpers.cjs');
 const scenarios=[
     [1280,800,100],[960,453,100],[960,453,150],[960,467,150],[1024,518,200],
     [840,482,200],[839,482,150],[740,360,125],[640,350,100],[608,284,150],
-    [384,180,150],[390,844,200],[375,667,100],[320,568,100],[320,568,200],
+    [273,110,200],[384,180,150],[390,844,200],[375,667,100],[320,568,100],[320,568,200],
     [853,423,125],[1024,650,125],[1280,800,200]
 ];
 async function resize(p,width,height,percent){
@@ -35,7 +35,7 @@ async function inspect(p,w,h,scale,online){
                 Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1;
         };
         const distinct=(a,b)=>test(!overlap(a,b),'Overlap '+(a.id||a.className)+' / '+(b.id||b.className));
-        for(const el of all('header,.logo-row,.player-name,.player-score,.player-gems,.player-card,.turn-tag,#word-area,#word-display,#score-preview,.action-zone,.action-buttons button,.btn-ability,.btn-coco,.coco-info,#grid,#round-indicator').filter(visible)){
+        for(const el of all('header,.logo-row,.dict-checker summary,.player-totals,.player-name,.player-score,.player-gems,.player-card,.turn-tag,#word-area,#word-display,#score-preview,.action-zone,.action-buttons button,.btn-ability,.btn-coco,.coco-info,#grid,#round-indicator').filter(visible)){
             const r=box(el),id=el.id||el.className;
             test(el.scrollWidth<=el.clientWidth+2,'Clipped '+id+' '+(el.scrollWidth-el.clientWidth));
             test(r.left>=-1&&r.right<=innerWidth+1,'Outside window '+id);
@@ -137,7 +137,39 @@ async function enlargedBoard(p){
         return Math.abs(g.height-g.width)<1;
     }),'Normal board is square again');
 }
+// An extension can enlarge the type while Home is still open, before
+// the two players even exist. Test that first layout without a resize.
+async function enlargedStart(b){
+    const p=await screen(b,320,568,{isMobile:false,hasTouch:false});
+    await load(p);
+    await p.addStyleTag({content:'html{font-size:200%!important}body,body *{font-weight:900!important}'});
+    await start(p);await staged(p);
+    await p.evaluate(()=>{
+        game.players[0].score=1048;game.players[1].score=963;
+        game.players[0].gems=10;game.players[1].gems=9;
+        game.updateUI();
+    });
+    await p.evaluate(()=>document.fonts.ready);
+    await p.locator('.player-bar').scrollIntoViewIfNeeded();
+    const positions=()=>p.evaluate(()=>{
+        const fields=document.querySelectorAll('.player-name,.turn-tag,.player-score,.player-gems');
+        const bar=document.getElementById('player-list').getBoundingClientRect();
+        return Array.from(fields,e=>{
+            const r=e.getBoundingClientRect();
+            if(e.scrollWidth>e.clientWidth+2)throw Error('Clipped on first turn '+e.className);
+            return [r.left-bar.left,r.top-bar.top,r.width,r.height].map(Math.round);
+        });
+    });
+    const initial=await positions();
+    assert.equal(initial.length,8);
+    for(const i of [0,1]){
+        await p.locator('.player-card').nth(i).hover();
+        assert.deepEqual(await positions(),initial,'Scores shifted on hover for seat '+i);
+    }
+    await p.close();
+}
 async function check(b){
+    await enlargedStart(b);
     const p=await screen(b,1280,800);
     p.setDefaultTimeout(14000);
     await load(p);
@@ -190,6 +222,6 @@ async function check(b){
     await p.click('#btn-submit');
     await p.waitForFunction(()=>game.players[0].score===1058);
     await p.close();
-    console.log(scenarios.length*2,'window, text and clock checks. All 25 enlarged tiles reached. Dictionary focus preserved across four layout changes. PAW scored once.');
+    console.log(scenarios.length*2,'window, text and clock checks. Enlarged first turn and hover stable. All 25 enlarged tiles reached. Dictionary focus preserved across four layout changes. PAW scored once.');
 }
 run(check);

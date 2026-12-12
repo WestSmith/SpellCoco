@@ -8,6 +8,7 @@ SPELLCOCO v106.1 — A familiar place to play
 - Home shows the saved players and scoring preset. Game setup keeps the shortcut, its current contents and its controls together.
 - Coco shows his own three moods. Actions and settings share shapes, lettering, icons and focus treatment across the game.
 - The board again uses the space available in short browser windows. Text can grow in both scorecards, the spelling area and the Home menu. The dictionary remains below the board on desktop.
+- Scorecards account for text enlarged before the match starts. Pointing at either card keeps both names, scores and treat balances in place.
 - Zooming between one and two columns keeps the dictionary cursor. With text-only zoom or a large minimum font, rows can grow together to keep the bonus, path number and points clear of each letter.
 - Ability buttons announce the current treat price, including custom prices on a resumed game.
 
