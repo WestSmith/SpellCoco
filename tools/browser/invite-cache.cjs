@@ -2,11 +2,7 @@
 // unseen invitations. Browser-level offline emulation can block WebKit's
 // service worker before it ever sees the navigation.
 const { assert, screen, load, run, frames } = require('./helpers.cjs');
-const { spawn } = require('node:child_process');
-const { once } = require('node:events');
-const { mkdtempSync, rmSync } = require('node:fs');
-const { tmpdir } = require('node:os');
-const path = require('node:path');
+const withTemporaryPreview = require('./offline-server.cjs');
 
 async function check(browser,url,stop) {
     const p = await screen(browser,390,844);
@@ -58,25 +54,4 @@ async function check(browser,url,stop) {
     assert(frames.every(m=>m.op==='peek'));
     await p.context().close();
 }
-run(async browser=>{
-    const dir=mkdtempSync(path.join(tmpdir(),'spellcoco-invite-'));
-    const child=spawn(process.execPath,[path.resolve(__dirname,'../preview.mjs'),'--port','0','--data',dir]);
-    const exited=once(child,'exit');
-    async function stop() {
-        if (child.exitCode===null && child.signalCode===null) child.kill('SIGTERM');
-        await exited;
-    }
-    let log='';
-    child.stderr.on('data',chunk=>{log+=chunk;});
-    try {
-        for await (const chunk of child.stdout) {
-            log+=chunk;
-            const match=log.match(/Game: (http:\/\/127\.0\.0\.1:\d+\/)/);
-            if (match) return await check(browser,match[1],stop);
-        }
-        throw Error('Preview failed to start. '+log);
-    } finally {
-        await stop();
-        rmSync(dir,{recursive:true,force:true});
-    }
-});
+run(browser=>withTemporaryPreview((url,stop)=>check(browser,url,stop)));

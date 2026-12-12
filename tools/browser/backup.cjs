@@ -1,6 +1,8 @@
 // Start tools/preview.mjs separately. Disposable contexts only, no file leaves the browser tests.
 const {assert,url,screen,load,shot,run,audit,frames}=require('./helpers.cjs');
 const fs = require('node:fs');
+const withTemporaryPreview = require('./offline-server.cjs');
+const webkit=process.env.ENGINE==='webkit';
 const pageUrl = url+'backup.html', secret='d'.repeat(64), id='a'.repeat(32);
 const password='disposable test only';
 const code='TESTFOLDER';
@@ -50,20 +52,21 @@ async function upload(p,file,pw=password) {
 }
 async function browserTests(browser) {
     const events=[];
-    async function open(w,h,home=false) {
+    async function open(w,h,stop=null,origin=url) {
         const p=await screen(browser,w,h);
-        if (home) {
-            await load(p);
+        if (stop) {
+            await load(p,origin);
             await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
             await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
-            await p.context().setOffline(true);
+            await stop();
+            if(!webkit) await p.context().setOffline(true);
         }
         p.on('websocket',()=>events.push('socket'));
         p.on('request',req=>{
             if (['fetch','xhr','eventsource'].includes(req.resourceType())) events.push(req.resourceType());
         });
-        const response=await p.goto(pageUrl);
-        if (home) assert(response.fromServiceWorker(),'Private restore must work offline');
+        const response=await p.goto(origin+'backup.html');
+        if (stop) assert(response.fromServiceWorker(),'Private restore must work offline');
         await p.waitForSelector('#actions');
         return p;
     }
@@ -107,7 +110,7 @@ async function browserTests(browser) {
     await checkLayout(exporting,'protected');
     await exporting.context().close();
 
-    const recovering=await open(320,568,true);
+    const recovering=await withTemporaryPreview((origin,stop)=>open(320,568,stop,origin));
     const markers=await read(recovering);
     assert.deepEqual(Object.keys(markers).filter(k=>!['spellcoco.usual.v1','spellcoco.zoom4'].includes(k)),[]);
     assert(await recovering.locator('#restore-form').isVisible());
@@ -128,7 +131,8 @@ async function browserTests(browser) {
     assert.equal(await recovering.inputValue('#restore-password'),'');
     assert.deepEqual(await read(recovering),before);
     await checkLayout(recovering,'check-file');
-    await recovering.keyboard.press('Tab');
+    // On macOS, Option+Tab includes buttons in WebKit's keyboard order.
+    await recovering.keyboard.press(webkit&&process.platform==='darwin'?'Alt+Tab':'Tab');
     assert.equal(await focus(recovering),'restore-confirm');
     await recovering.keyboard.press('Enter');
     await recovering.waitForSelector('#restore-done');

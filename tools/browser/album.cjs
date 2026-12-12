@@ -6,7 +6,11 @@ run(async b=>{
     const p=await screen(b,375,667);
     await fixture(p);
     const data=await p.evaluate(()=>Picks.choose(game));
-    await p.click('#finish-home');await p.waitForFunction(()=>dictFileLoaded&&document.querySelector('#welcome')?.offsetWidth>0);
+    // Home is a full navigation. WebKit may create the new document
+    // before its inline script has declared the dictionary flag.
+    await Promise.all([p.waitForEvent('domcontentloaded'),p.click('#finish-home')]);
+    await p.waitForSelector('#welcome');
+    await p.waitForFunction(()=>dictFileLoaded);
     const result=await p.evaluate(sample=>{
         const duo=Records.newPair('local',['Ari','Bea']);
         const g={id:'freshmatch',players:[{name:'Ari',id:0,wordsPlayed:[]},{name:'Bea',id:1}]};
