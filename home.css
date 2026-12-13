@@ -24,7 +24,7 @@
     pointer-events:none
 }
 .home-brand::after {left:auto;right:18%;color:#86aaff;text-shadow:0 0 20px var(--blue-glow),17px 12px 0 #ad7ee6}
-#pet-home {display:block;position:relative;margin:auto;padding:0;line-height:0;background:none;width:172px;max-width:55%}
+#pet-home {display:block;position:relative;margin:auto;padding:0;line-height:0;background:none;width:192px;max-width:55%}
 #pet-home::before {content:'';position:absolute;top:calc(78% - 1px);left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--pink),var(--purple),var(--blue),transparent)}
 #pet-home svg {width:100%;position:relative;filter:drop-shadow(0 2px 3px #100b30)}
 #pet-home,#coco-lounge {-webkit-touch-callout:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -119,7 +119,7 @@
 }
 @media (max-height:630px) {
     .home-brand {margin-bottom:14px}
-    #pet-home {width:128px}
+    #pet-home {width:144px}
     .home-brand::before,.home-brand::after {top:28px}
     .route {padding-block:10px}
     .home-extras {margin:0}
@@ -494,7 +494,7 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #modal-start .launch-sheet:has(#welcome:not(.hidden)) {width:clamp(820px,42rem,1240px);--sheet-pad:18px}
     #modal-start .launch-sheet:has(#lobby #setup-panel.simple:not(.hidden)[data-mode=join]) {--sheet-pad:18px}
     #welcome .home-brand::before,#welcome .home-brand::after {font-size:22px}
-    #welcome #pet-home {width:112px}
+    #welcome #pet-home {width:124px}
     #modal-start #welcome .route {font-size:1.1rem;gap:9px;padding:3px 9px}
     #modal-start #welcome .route small {display:none}
     #modal-start #welcome .home-footer {padding-top:1px;margin-top:2px}

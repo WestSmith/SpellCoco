@@ -207,7 +207,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
 }
 @media not all and (min-width:840px) {
     #app {
-        --stack-gap:6px;--lounge-space:44px;--lounge-height:50px;--lounge-width:120px;
+        --stack-gap:6px;--lounge-space:44px;--lounge-height:56px;--lounge-width:134.4px;
         --stack-board:min(560px,max(88vw,17.5rem),max(88vmin,min(21rem,100dvh - 14px),min(20rem,340px)));
         gap:var(--stack-gap);container:duel / inline-size
     }
@@ -268,7 +268,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) ~ .round-indicator-row {left:14px}
         #app {
             padding-top:calc(3px + env(safe-area-inset-top));
-            --stack-gap:3px;--lounge-space:40px;--lounge-height:44px;--lounge-width:104px
+            --stack-gap:3px;--lounge-space:40px;--lounge-height:48px;--lounge-width:115.2px
         }
         .player-score {font-size:min(1.62rem,17.4cqw)}
         .action-zone {--spelling-height:3.9rem;gap:6px;margin-top:2px}

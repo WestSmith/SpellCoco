@@ -526,13 +526,26 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 }
 #app[data-closer=stack] #coco-lounge::after {display:none}
 @media (min-width:840px) and (min-height:466px) {
+    /* Leave the round on the opposite side and keep the same gap below
+       the scores. The short header and the mini-turn have their own fit. */
+    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-stage {
+        --rest-width:clamp(138px,43cqw,164px)
+    }
+    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-stage .coco-lounge {
+        width:var(--rest-width);height:calc(var(--rest-width) * 5 / 12);
+        bottom:calc(-55px - (var(--rest-width) - 150px) / 4)
+    }
+    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-stage .coco-lounge:not(.side-left) {
+        left:calc(100% - var(--rest-width) - 8px)
+    }
     #app[data-closer=usual]:not([data-snug]) .player-bar-stage {
-        --cat-height:63px;--cat-drop:57px;
-        --rest:calc(var(--cat-drop) - .22 * var(--cat-height))
+        --cat-width:clamp(150px,43cqw,176px);--cat-height:calc(var(--cat-width) * 5 / 12);
+        --rest:43.14px;--cat-drop:calc(var(--rest) + .22 * var(--cat-height))
     }
     #app[data-closer=usual]:not([data-snug]) .coco-lounge {
-        height:var(--cat-height);bottom:calc(-1 * var(--cat-drop))
+        width:var(--cat-width);height:var(--cat-height);bottom:calc(-1 * var(--cat-drop))
     }
+    #app[data-closer=usual]:not([data-snug]) .coco-lounge:not(.side-left) {left:calc(100% - var(--cat-width) - 8px)}
     #app[data-closer=usual]:not([data-snug]) .coco-lounge::after {display:none}
     #app[data-closer=usual]:not([data-snug]) .player-bar-stage::after {
         content:"";position:absolute;pointer-events:none;z-index:1;
@@ -542,7 +555,7 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
         background:
             var(--spark) center/18px 18px no-repeat,
             radial-gradient(circle at center,#f99cdba8,transparent 15px),
-            var(--swish) center/clamp(0px,100% - 282px,650px) 20px no-repeat,
+            var(--swish) center/clamp(0px,100% - 2 * var(--cat-width),650px) 20px no-repeat,
             linear-gradient(90deg,transparent,#f98abd 7%,#cc8df8 44%,#7aa3ff 93%,transparent) center/100% 2px no-repeat
     }
 }

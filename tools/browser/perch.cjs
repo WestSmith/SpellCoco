@@ -1,5 +1,5 @@
-// Check the drawing, including its viewBox transform. Measuring the 150 by
-// 63 container alone misses a floating cat. Both ends of the ledge count.
+// Check the drawing, including its viewBox transform. Measuring just the
+// container misses a floating cat. Both ends of the ledge count.
 const {run,screen,load,start,staged,assert,shot}=require('./helpers.cjs');
 const cases=[
     [1453,885],[1280,720],[1910,945,150],[1360,635,150],
@@ -15,7 +15,12 @@ run(async b=>{
     const p=await screen(b,1453,885);
     await load(p);await start(p);await staged(p);
     await p.evaluate(()=>{
-        cocoSayReset();const sheet=document.createElement('style');
+        cocoSayReset();
+        clearTimeout(game._loungeTimer);
+        game.players[0].lastWord='CALCIFUGE';
+        game.players[1].lastWord='WANIER';
+        game.updateUI();
+        const sheet=document.createElement('style');
         sheet.id='reader';document.head.append(sheet);
     });
     const failures=[];
@@ -42,7 +47,9 @@ run(async b=>{
                 };
                 const mode=get('#app').dataset.closer,frame=rect('.grid-frame');
                 const ledge=mode==='stack'?frame.top:line(cat)??line(stage);
-                const issues=[];
+                const issues=[],width=box(svg).width;
+                if(innerWidth===1453&&width<175)issues.push('desktop resting pose too small');
+                if(innerWidth===390&&width<134)issues.push('phone resting pose too small');
                 if(!Number.isFinite(ledge)||ledge>fur.y+1.8||ledge<fur.y-2)issues.push('belly above or below support');
                 if(tail.y<=ledge||paw.y<=ledge)issues.push('tail and toes should hang over the edge');
                 if(mode==='stack'){
@@ -50,10 +57,13 @@ run(async b=>{
                     if(paw.y>rect('#grid').top+.5)issues.push('paw in first row');
                 }
                 if([...document.querySelectorAll('.player-score,.player-gems,.player-lastword,.player-name')].some(e=>{
-                    const r=box(e),face=pos(59,46);
-                    return r.width&&r.height&&face.y>r.top&&face.y<r.bottom&&face.x>r.left&&face.x<r.right;
-                }))issues.push('face covering score');
-                return {mode,issues,ledge,belly:fur.y,paw:paw.y,tail:tail.y};
+                    const r=box(e);
+                    return r.width&&r.height&&[[59,46],[22,12],[89,8],[154,28]].some(([x,y])=>{
+                        const tip=pos(x,y);
+                        return tip.y>r.top&&tip.y<r.bottom&&tip.x>r.left&&tip.x<r.right;
+                    });
+                }))issues.push('Coco covering score');
+                return {mode,issues,width,ledge,belly:fur.y,paw:paw.y,tail:tail.y};
             });
             if(result.issues.length){
                 failures.push({width,height,scale,left,...result});
