@@ -6,6 +6,7 @@ SPELLCOCO v107.7 — Coco on the ledge · Local review
 
 - Coco peeks over the logo with one paw hanging further down. His resting pose follows his white bib, pale orange stripes and white-tipped tail. He has different expressions at setup, during the game and at the finish.
 - When play changes sides, Coco gets up and walks across the ledge. Reduced motion moves him directly to his new spot. You can keep spelling while he walks. Score messages wait for him to settle and a focused message stays open.
+- Coco keeps his full size as he stands. His paws stay planted between steps and he slows before turning to curl up. He takes more steps on wider ledges. If the display struggles to keep up, the stars and gem glow hold still until he settles.
 - The private preview can play a recording on a tap or loop it while you hold Coco. Audio files stay outside the source tree.
 - Settings, room information and sound share one row. The room button opens the roster and rejoin details. The board keeps its size and the frame follows its rounded corners.
 - While you watch, you can see the word and its local dictionary result. If both players allow pointing and the room supports it, choose Point to a tile to share a temporary paw print. An ordinary tap explains whose turn it is. Neither action uses treats or plays a letter.

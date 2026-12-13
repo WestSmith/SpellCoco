@@ -207,10 +207,14 @@ const Place = (() => {
                 if(!stack&&mode==='usual'){
                     const stage=rect(list),current=rect(list.querySelector('.active')||list);
                     const base=Math.min(face.bottom-6,rect(actions).top-3,wordBox.top-6);
+                    // On very wide screens his resting spot moves inward.
+                    // Follow the cat with the point of the speech bubble.
+                    const inset=lounge.classList.contains('side-left')?face.left-stage.left:stage.right-face.right;
+                    const span=face.width+Math.max(0,inset-8);
                     const beside=(ledge,avoid,bottom=base)=>{
                         if(stage.width-ledge<145||Math.abs(bottom-face.bottom)>=20)return false;
                         bubble.style.setProperty('--ledge',ledge+'px');
-                        bubble.style.setProperty('--tip',Math.min(65,ledge-face.width-6)+'px');
+                        bubble.style.setProperty('--tip',Math.min(65,ledge-span-6)+'px');
                         bubble.style.setProperty('--baseline',(stage.bottom-bottom)+'px');
                         bubble.classList.add('speech-by');
                         if(clear(avoid))return true;
@@ -219,8 +223,8 @@ const Place = (() => {
                     };
                     // Neither the score nor Coco's quip should cover a balance.
                     // The empty prompt can lend him space until the first tap.
-                    const outer=Math.ceil(Math.max(face.width+20,current.width+4));
-                    const inner=Math.ceil(face.width+20);
+                    const inner=Math.ceil(span+20);
+                    const outer=Math.max(inner,Math.ceil(current.width+4));
                     if(score&&beside(outer,targets))return;
                     if(beside(inner,targets))return;
                     // At large type a second line can miss the ledge by just

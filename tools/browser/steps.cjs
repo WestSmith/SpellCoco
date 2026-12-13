@@ -3,7 +3,22 @@
 const {run,screen,load,start,staged,assert,shot}=require('./helpers.cjs');
 const duel=require('./duel.cjs');
 const cat='#coco-lounge';
-const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
+const frame=p=>p.evaluate(async()=>{
+    await document.fonts.ready;
+    // The visual viewport and layout viewport can finish a resize on
+    // different frames, particularly when switching to an ultrawide.
+    let stable=0,prev='';
+    const el=document.getElementById('coco-lounge');
+    for(let i=0;i<100;i++){
+        await new Promise(requestAnimationFrame);
+        const {x,y,width}=el.getBoundingClientRect();
+        const pos=[innerWidth,innerHeight,x,y,width].join(',');
+        stable=prev===pos?stable+1:0;
+        if(stable>=8)return;
+        prev=pos;
+    }
+    throw Error('The ledge did not settle');
+});
 const switchSides=async p=>p.evaluate(()=>{
     cocoSayReset();game.turnIndex=1-game.turnIndex;quietUI();
     const timer=game._loungeTimer;
@@ -13,14 +28,15 @@ const switchSides=async p=>p.evaluate(()=>{
 const settled=async(p,left)=>{
     await p.waitForFunction(left=>{
         const el=document.querySelector('#coco-lounge');
-        return !el.querySelector('.coco-stride')&&!el.classList.contains('is-walking')&&
+        return !el.querySelector('.coco-stride')&&!el.matches('.is-walking,.pause-sparkles')&&
            el.classList.contains('side-left')===left&&el.style.translate===''&&
            getComputedStyle(el.querySelector('.coco-at-rest')).visibility==='visible';
     },left);
 };
 const travel=async (p,left,label)=>{
-    const before=await p.locator(cat).boundingBox();
-    await p.focus(cat);await switchSides(p);
+    await p.focus(cat);await frame(p);
+    const before=await p.locator(cat).evaluate(el=>el.getBoundingClientRect().toJSON());
+    await switchSides(p);
     await p.waitForSelector(cat+' .coco-stride',{state:'attached'});
     const check=await p.evaluate(()=>{
         const el=document.getElementById('coco-lounge'),rig=el.querySelector('.coco-stride');
@@ -29,8 +45,18 @@ const travel=async (p,left,label)=>{
         const visible=rig.getAttribute('aria-hidden')==='true'&&el.getAttribute('role')==='button';
         const frames=[],contacts=feet.map(()=>new Set());
         const floor=new DOMPoint(0,77).matrixTransform(rig.getScreenCTM()).y;
+        // The old rig kept its outer box at full width even as his face
+        // shrank 18%. Compare the actual drawing, independent of head tilt.
+        const size=node=>{
+            const m=node.getScreenCTM();
+            return Math.hypot(m.a,m.b);
+        };
+        const face=rig.querySelector('[data-head] > path');
+        const original=size(el.querySelector('.coco-at-rest .coco-head path'));
+        const torso=rig.querySelector('[data-flank]');
+        const restingWidth=el.querySelector('.coco-at-rest .coco-ribs path').getBBox().width;
         return new Promise(resolve=>{
-            const next=()=>{
+            const next=now=>{
                 if(!rig.isConnected){
                     resolve({visible,stillFocused:document.activeElement===el,frames,
                         same:JSON.stringify(game.serialize().tiles)===state,contacts:contacts.map(s=>s.size)});
@@ -38,34 +64,59 @@ const travel=async (p,left,label)=>{
                 }
                 const b=el.getBoundingClientRect(),a=rig.getScreenCTM();
                 const y=new DOMPoint(0,77).matrixTransform(a).y;
-                const head=rig.querySelector('[data-head]').getBoundingClientRect();
+                const coat=torso.getBBox();
                 const contact=Math.max(...feet.map(f=>f.getBoundingClientRect().bottom));
-                frames.push([b.x,b.width,y-floor,head.width,y-contact]);
-                feet.forEach((f,i)=>contacts[i].add(f.lastElementChild.getAttribute('d')));
+                // The first toe mark sits .8 units above the sole, with
+                // the far legs another unit back in the picture.
+                const prints=feet.map((f,i)=>{
+                    const toe=f.lastElementChild,pt=toe.getPointAtLength(0);
+                    contacts[i].add(toe.getAttribute('d'));
+                    const ground=f.dataset.paw.startsWith('near')?76.2:75.2;
+                    // Measure the mark on the page. WebKit's SVG screen CTM
+                    // omits the mirror on the enclosing HTML button.
+                    return Math.abs(pt.y-ground)<.001?toe.getBoundingClientRect().left:null;
+                });
+                frames.push([b.x,b.width,y-floor,size(face)/original,y-contact,coat.width/restingWidth,coat.height,now,prints]);
                 requestAnimationFrame(next);
             };
-            next();
+            requestAnimationFrame(next);
         });
     });
     await settled(p,left);
-    const after=await p.locator(cat).boundingBox();
+    const after=await p.locator(cat).evaluate(el=>el.getBoundingClientRect().toJSON());
     const dx=after.x-before.x;
     assert(left?dx<0:dx>0);
     assert(check.visible&&check.stillFocused&&check.same,'Preserve the button, focus and board');
     assert.equal(check.contacts.length,4);
     assert(check.contacts.every(n=>n>=4),'All four paws step');
-    let prev=0,middle=0;
-    for(const [x,w,drop,head,gap] of check.frames){
+    let prev=0,planted=0;
+    const middle=[];
+    for(const [x,w,drop,scale,gap,length,height,now,prints] of check.frames){
         const u=(x-before.x)/dx;
         assert(Math.abs(drop)<.75,'feet move vertically off ledge');
         assert(gap<1.5,'all four feet floating during the turn');
-        assert(Math.abs(w-before.width)<1&&head>w*.23,'pose flattened');
-        assert(u>=prev-.01&&u<=1.01,'changing direction mid-step');
-        if(u>.18&&u<.82)middle++;
+        assert(Math.abs(w-before.width)<1&&Math.abs(scale-1)<.005,'face changed size');
+        assert(u>=prev-.01&&u<=1.01,JSON.stringify({label,prev,u,x,from:before.x,to:after.x}));
+        if(u>0&&u<1){
+            const prior=middle.at(-1);
+            if(prior&&now-prior.now<120)prints.forEach((px,i)=>{
+                if(px===null||prior.prints[i]===null)return;
+                assert(Math.abs(px-prior.prints[i])<.25,'a planted paw slid on the ledge');
+                planted++;
+            });
+            middle.push({x,now,prints});
+        }
+        if(u>.18&&u<.82){
+            assert(length>.97&&height>43,'torso shrank during the walk');
+        }
         prev=u;
     }
-    assert(middle>=2,'He must cover the ground between players');
-    console.log(label,Math.round(dx)+'px',check.frames.length,'frames',check.contacts,'paw poses');
+    const cruise=middle.filter(f=>Math.abs((f.x-before.x)/dx-.5)<.32);
+    assert(planted>=4&&cruise.length>=2,'He must step across the ledge');
+    const first=cruise[0],last=cruise.at(-1);
+    const pace=1000*Math.abs(last.x-first.x)/(before.width*(last.now-first.now));
+    assert(pace>0.55&&pace<0.93,'Unexpected pace in drawing widths per second: '+pace);
+    console.log(label,Math.round(dx)+'px',check.frames.length,'frames',pace.toFixed(2),'widths/sec',check.contacts,'paw poses');
 };
 run(async b=>{
     const p=await screen(b,1396,823,{reducedMotion:'no-preference'});
@@ -79,6 +130,9 @@ run(async b=>{
     await travel(p,false,'Large text right');
     await shot(p,'steps-compact');
     await big.evaluate(e=>e.remove());
+    await p.setViewportSize({width:3440,height:1440});await frame(p);
+    await travel(p,true,'Ultrawide left');
+    await travel(p,false,'Ultrawide right');
     await p.setViewportSize({width:390,height:844});await frame(p);
     await travel(p,true,'Phone left');
     await travel(p,false,'Phone right');
@@ -100,6 +154,31 @@ run(async b=>{
     await p.waitForSelector(cat+' .coco-stride');
     await p.setViewportSize({width:1280,height:740});
     await settled(p,false);
+    // One late paint should leave the sky alone. Two consecutive slow
+    // ones should pause the background but leave the round indicator live.
+    const lights=await p.evaluate(()=>{
+        const el=document.querySelector('#coco-lounge'),raf=window.requestAnimationFrame;
+        const state=(selector,pseudo)=>getComputedStyle(document.querySelector(selector),pseudo).animationPlayState;
+        const read=()=>[state('.star'),state('.tile-gem','::before'),state('.round-pip.current')];
+        let paint;
+        try{
+            window.requestAnimationFrame=fn=>{paint=fn;return 0};
+            CocoWalk.go(el,true);
+            const t=performance.now();
+            paint(t+80);paint(t+96);paint(t+176);
+            const isolated=read();
+            paint(t+256);
+            const slow=read();
+            CocoWalk.stop();
+            return [isolated,slow,read()];
+        }finally{
+            window.requestAnimationFrame=raf;
+            CocoWalk.stop();
+            el.classList.remove('side-left');
+        }
+    });
+    const normal=['running','running','running'];
+    assert.deepEqual(lights,[normal,['paused','paused','running'],normal]);
     await p.evaluate(()=>CocoWalk.go(document.querySelector('#coco-lounge'),true));
     await p.waitForSelector(cat+' .coco-stride');
     await p.evaluate(()=>retireGame());

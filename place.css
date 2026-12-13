@@ -550,6 +550,10 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     position:absolute;inset:0;pointer-events:none;overflow:visible
 }
 #coco-lounge .coco-stride * {animation:none}
+/* Keep each glow at its present brightness. Timer, tile feedback and
+   turn indicators stay live. The lights resume when the walk ends. */
+body:has(#coco-lounge.pause-sparkles) :is(.star,.particle,.nebula),
+body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:paused}
 #app .player-bar-wrap:has(.is-walking) .small-round {opacity:0;transition:none}
 #app .player-bar-wrap .small-round {transition:opacity 120ms ease-out}
 @media (min-width:840px) and (min-height:466px) {
@@ -559,7 +563,9 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
         --max-rest:clamp(186px,26dvh,224px);
         --cat-width:min(51cqw,var(--max-rest));
         --cat-height:calc(var(--cat-width) * 5 / 12);
-        --cat-inset:clamp(-4px,50cqw - var(--cat-width),8px);
+        /* A long display gives the players more room. Keep Coco on their
+           halves, within a few strides of each other even on an ultrawide. */
+        --cat-inset:max(clamp(-4px,50cqw - var(--cat-width),8px),50cqw - 2.3 * var(--cat-width));
         --cat-drop:calc(var(--cat-height) - 6px);
         --rest:calc(var(--cat-drop) - .22 * var(--cat-height));
         margin-bottom:max(0px,var(--cat-drop) - 58px)
