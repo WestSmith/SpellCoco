@@ -1512,13 +1512,13 @@
         <header>
             <div class="logo-row"><span class="coco-mark-slot mark-sm"></span><div class="logo">Spell<wbr>Coco<small>Word Duel · <span class="app-version" aria-label="version"></span></small></div></div>
             <div class="header-right">
-                <div class="sound-controls">
+                <div class="sound-controls" role="group" aria-label="Game controls">
                     <button class="btn-icon" id="btn-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-controls="modal-comfort"></button>
                     <button class="btn-icon" id="btn-mute" aria-label="Game sounds" aria-pressed="true" onclick="toggleMute()" title="Toggle sound"></button>
-                    <input type="range" class="volume-slider" id="volume-slider" aria-label="Volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
+                    <button type="button" id="net-pill" class="net-pill hidden" aria-label="Room details" aria-haspopup="dialog" aria-controls="modal-room" onclick="RoomTools.open()"></button>
                 </div>
+                <input type="range" class="volume-slider" id="volume-slider" aria-label="Volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
                 <div id="timer-display" role="timer" aria-label="Seconds remaining" class="hidden">--</div>
-                <div id="net-pill" class="net-pill hidden" role="img" aria-label="Connection"></div>
             </div>
         </header>
         <button type="button" id="unlock-audio" class="ingame-room hidden" onclick="initAudio()">Enable game sound</button>
@@ -1970,6 +1970,24 @@
         <div class="swap-grid">
             <div id="swap-options"></div>
             <button type="button" class="btn-clear" onclick="closeSwapModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-room" class="modal hidden turn-sheet">
+    <div class="modal-content">
+        <div class="sheet-head">
+            <h3>Room details</h3>
+            <button type="button" class="plain sheet-close" aria-label="Close room details" title="Close" onclick="RoomTools.close()"></button>
+        </div>
+        <div class="room-people" role="status" aria-atomic="true">
+            <p><strong id="room-me"></strong> <span id="room-mine"></span></p>
+            <p><strong id="room-them"></strong> <span id="room-theirs"></span></p>
+        </div>
+        <div id="room-switch">
+            <h4>Switching browsers?</h4>
+            <p>Copy the link, close this game, then open the link in your other browser and choose your own name.</p>
+            <button type="button" class="plain" id="room-link" onclick="copyRejoinLink(this)">Copy room link</button>
         </div>
     </div>
 </div>
@@ -2840,9 +2858,9 @@ const NET={
     },
     setPill(icon,cls,label){const p=document.getElementById('net-pill');if(!p)return;
         updateNetDots();   // v65: every connection-state change refreshes the card dots
-        if(!icon){p.classList.add('hidden');return}
+        if(!icon){p.classList.add('hidden');RoomTools.close();return}
         p.className='net-pill '+(cls||'');
-        p.title=label||'';p.setAttribute('aria-label',label||'');},
+        p.title='Room details'+(label?' · '+label:'');p.setAttribute('aria-label',p.title);},
     sendStart(){
         // v42: tell the joiner their FINAL (possibly deduped) identity
         let gn=null;
@@ -2874,6 +2892,7 @@ function netDotState(mine){
         if(NET.connected)return['ok','connected'];
         return navigator.onLine===false?['bad','offline']:['warn','reconnecting…'];
     }
+    if(!NET.connected)return['warn','status unknown'];
     if(NET.oppPresent===true)return['ok','online'];
     if(NET.oppPresent===false)return['bad','offline'];
     return['warn','status unknown'];
@@ -2887,6 +2906,7 @@ function updateNetDots(){
         const nm=game&&game.players[i]?game.players[i].name+' — ':'';
         el.setAttribute('aria-label',nm+lab);
     });
+    RoomTools.refresh();
 }
 function hostGame(){ if(NET.useAsync){hostGameAsync();return} if(NET.useRelay){hostGameRelay();return} _hostGameP2P(); }
 function joinGame(){ if(NET.useAsync){joinGameAsync();return} if(NET.useRelay){joinGameRelay();return} _joinGameP2P(); }
@@ -3861,9 +3881,10 @@ function copyInGameCode(){
 function copyRejoinLink(btn){
     if(!NET.code)return;
     const link=buildShareLink();
+    if(btn?.dataset?.copying)return;
     const orig=btn?btn.textContent:'';
     const bar=document.getElementById('ingame-rejoin');
-    const done=()=>{if(bar)bar.classList.add('copied');if(btn)btn.textContent='✓ Link copied!';setTimeout(()=>{if(bar)bar.classList.remove('copied');if(btn)btn.textContent=orig;},2800);};
+    const done=()=>{if(bar)bar.classList.add('copied');if(btn){btn.dataset.copying='true';btn.textContent='✓ Link copied!'}setTimeout(()=>{if(bar)bar.classList.remove('copied');if(btn){delete btn.dataset.copying;btn.textContent=orig}},2800);};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done).catch(()=>window.prompt('Send your partner this link to rejoin:',link));
     else window.prompt('Send your partner this link to rejoin:',link);
 }
@@ -6105,6 +6126,7 @@ class Game{
         });
 
         document.getElementById('recap-section').innerHTML=html;
+        RoomTools.close();
         document.getElementById('modal-gameover').classList.remove('hidden');
     }
 

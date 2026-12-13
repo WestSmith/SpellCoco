@@ -27,7 +27,7 @@ function gameHtml(html, host) {
     .replace('await Notification.requestPermission()', '"denied"')
     .replace(/await reg\.pushManager\.subscribe\(\{[^\n]+\}\)/, 'null')
     .replace('<title>SpellCoco</title>', '<title>SpellCoco · Local preview</title>')
-    .replace('</head>', '<style>#push-row{display:none!important}</style></head>');
+    .replace('</head>', '<style>#push-row{display:none!important}#game-tools .room-tools{background:none!important}</style></head>');
   if (!page.includes('fonts/fonts.css')) page = page.replace('</head>', '<link rel="stylesheet" href="fonts/fonts.css"></head>');
   if (/\.workers\.dev|Notification\.requestPermission\(|\.pushManager\.subscribe\(/.test(page))
     throw new Error('Unknown online configuration. Update the preview isolation rules.');

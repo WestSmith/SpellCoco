@@ -339,21 +339,58 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     background-image:linear-gradient(107deg,#ff68ad 3%,#d68bf7 52%,#7da8ff 95%);
     background-size:100%;animation:none;letter-spacing:.002em
 }
-#app header .net-pill:not(.bad) {border-color:transparent;background:transparent;--icon-size:24px}
-/* The connection light is read-only. Give it the same spacing as the
-   other symbols, with a divider where the pressable controls end. */
-@container sidebar (min-width:25em) {
-    #app header .net-pill:not(.bad) {position:relative;margin-left:6px}
-    #app header .net-pill:not(.bad)::after {
-        content:"";position:absolute;left:-4px;top:20%;height:60%;width:1px;background:var(--rule)
-    }
+/* One raised strip. Each segment is a real key, with the same touch
+   target and keyboard treatment whether there are two or three. */
+#app header .sound-controls {
+    display:inline-flex;gap:0;flex:none;padding:0;isolation:isolate;
+    background:var(--key-face);box-shadow:var(--key-shadow);border-radius:var(--control-radius)
 }
-#app header .btn-icon,#app .dict-checker-btn,#app .action-zone .btn-replay,
+#app header .sound-controls button {
+    box-sizing:border-box;position:relative;flex:0 0 44px;
+    width:44px;min-width:44px;height:44px;padding:0;cursor:pointer;
+    background:transparent;border:none;border-radius:var(--control-radius);
+    box-shadow:none;--icon-size:22px;transition:background-color .12s,color .12s
+}
+#app header .sound-controls button+button::after {
+    content:"";position:absolute;width:1px;left:0;top:23%;height:54%;background:#b7a6ec7d
+}
+#app header .sound-controls button:is(:hover,:focus-visible) {background:#584b9385}
+#app header .sound-controls button:focus-visible {outline:3px solid var(--honey);outline-offset:-3px}
+#app header .sound-controls button:active {background:#100d2e99;transform:none}
+#app header .sound-controls button:active::before {transform:translateY(2px)}
+#app header .net-pill.bad {color:#ffb5bb}
+@container game-head (min-width:33em) {
+    #app header:not(:has(#timer-display:not(.hidden))) .volume-slider {display:block;flex:none;width:72px;margin-inline-start:4px}
+}
+#modal-room .modal-content {width:26rem}
+#modal-room .room-people {margin:.9em 0;font:500 1.08rem/1.25 var(--reading)}
+#modal-room .room-people p {
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    gap:.32em 1em;border-bottom:1px solid var(--rule);margin:0;padding:.7em 0
+}
+#modal-room .room-people strong {color:var(--ink);font:580 1.13em/1.2 var(--rounded);max-width:100%}
+#modal-room .room-people span {display:flex;align-items:center;gap:.53em;max-width:100%}
+#modal-room .room-people span::before {content:"";width:.58em;height:.58em;background:currentColor;border-radius:50%;flex:none}
+#modal-room .room-people .ok {color:#98efc6}
+#modal-room .room-people .warn {color:var(--honey)}
+#modal-room .room-people .warn::before {border-radius:1px;transform:rotate(45deg)}
+#modal-room .room-people .bad {color:#ffb2c4}
+#modal-room .room-people .bad::before {border:2px solid currentColor;background:none}
+#room-switch h4 {margin:1.1em 0 .3em;font:580 1.15rem/1.2 var(--rounded);color:var(--ink)}
+#room-switch p {margin:0 0 1em;line-height:1.42}
+#room-link {display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;font:550 1.07rem/1.2 var(--rounded);min-height:46px;padding:.42em}
+#room-link::before {content:"";flex:none;width:1.1em;height:1.1em;mask:var(--copy) center/contain no-repeat;background:currentColor}
+#room-link[data-copying]::before {mask-image:var(--check)}
+@media (forced-colors:active) {
+    #app header .sound-controls button {border:1px solid ButtonText}
+    #app header .sound-controls button:focus-visible {outline-color:Highlight}
+    #modal-room .room-people span::before,#room-link::before {background:ButtonText;forced-color-adjust:none}
+}
+#app .dict-checker-btn,#app .action-zone .btn-replay,
 #app .grid-panel .dict-checker[open]:is([data-layout=inline],[data-layout=short])>summary {
     background:var(--key-face);box-shadow:var(--key-shadow);border:0;border-radius:var(--control-radius)
 }
-#app header .btn-icon:is(:hover,:focus-visible) {background:#51468d;outline-offset:-2px}
-#app header .btn-icon:active,#app .dict-checker-btn:active,#app .action-zone .btn-replay:active {box-shadow:none}
+#app .dict-checker-btn:active,#app .action-zone .btn-replay:active {box-shadow:none}
 #app #round-indicator {
     text-transform:none;color:#e9e2ff;-webkit-text-fill-color:currentColor;
     background:none;animation:none;letter-spacing:.025em;font-family:var(--rounded);font-weight:600
@@ -553,6 +590,8 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     margin:8px 0 4px;border-radius:var(--control-radius);color:var(--ink-soft);
     background:linear-gradient(148deg,#241e4aeb,#1b1741df);
     box-shadow:inset 0 1px #837ab0a8,inset 0 -3px #433a75;
+}
+#game-tools,#room-link {
     --copy:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='8' width='13' height='13' rx='2.5'/><path d='M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5'/></svg>");
     --bell:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9a6 6 0 0 1 12 0c0 3.5 1 5.4 2 6.5a1 1 0 0 1-.7 1.6H4.7a1 1 0 0 1-.7-1.6C5 14.4 6 12.5 6 9ZM10 20a2.5 2.5 0 0 0 4 0M12 2v1'/></svg>")
 }

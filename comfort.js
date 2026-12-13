@@ -163,6 +163,7 @@ function setupDialogs() {
     const dialogs = [...document.querySelectorAll('.modal')];
     if (!dialogs.length) return;
     const exits = {
+        'modal-room': RoomTools.close,
         'modal-history': closeHistoryModal,
         'modal-define': () => { DEF_PENDING = null; document.getElementById('modal-define').classList.add('hidden'); },
         'modal-wordreq': () => answerWordRequest(false),

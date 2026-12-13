@@ -432,3 +432,35 @@ const Place = (() => {
     }
     return {init};
 })();
+
+// The globe reports this device's connection. Only the roster can say
+// whether the other seat is also here. Neither name is markup.
+const RoomTools=(()=>{
+    const el=id=>document.getElementById(id);
+    const close=()=>el('modal-room')?.classList.add('hidden');
+    function refresh(){
+        const sheet=el('modal-room');
+        if(!sheet||sheet.classList.contains('hidden'))return;
+        if(!game||game.over||NET.mode==='local')return close();
+        function change(id,str){
+            const node=el(id);
+            if(node.textContent!==str)node.textContent=str;
+        }
+        const mine=NET.myIndex,them=1-mine;
+        change('room-me',(game.players[mine]?.name||NET.myName||'Player')+' (you)');
+        change('room-them',game.players[them]?.name||NET.oppName||'Other player');
+        for(const self of [true,false]){
+            const id=self?'room-mine':'room-theirs';
+            const [state,label]=netDotState(self);
+            el(id).className=state;
+            change(id,state==='ok'?'Connected':state==='bad'?(self?'Offline':'Away'):
+                label==='status unknown'?'Unknown':'Reconnecting…');
+        }
+        el('room-switch').classList.toggle('hidden',!(NET.async&&NET.code));
+    }
+    function open(){
+        if(!game||game.over||NET.mode==='local')return;
+        el('modal-room').classList.remove('hidden');refresh();
+    }
+    return {open,close,refresh};
+})();
