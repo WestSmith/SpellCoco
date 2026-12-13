@@ -2,6 +2,11 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.6 — Watch a word take shape
+
+- After the first letter, your opponent’s word turns green with “✓ Valid here” or coral with “✗ Not found here”. The result follows the tiles as they add or remove letters.
+- The check uses the dictionary on your device. Your opponent may have different personal words or get a match from the cloud when they submit.
+
 SPELLCOCO v107.5 — Rejoin with your name
 
 - Connected players appear in grey with “Already connected”. Only available players can be selected.

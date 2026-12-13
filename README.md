@@ -49,6 +49,7 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 - Tap any played word for its definition
 - Settings for motion, reading time, contrast, path numbering, sound and Cloud word check
 - From a tile, press **D** to look up a word. Press **Escape** in the dictionary or scores to return to that tile with your path intact
+- Watch an online opponent spell. After the first letter, **✓ Valid here** and **✗ Not found here** reflect your own word list. Your opponent’s personal words and cloud checks can differ.
 - Coco’s Pick connects a play, the refill and a partner’s reply. Save favourites on this device or preview an anonymous board challenge before copying its link
 - History starts privately. Both players can opt in to a shared score record. The original household and solo totals stay separate
 - **History → Under Coco’s paw** lets you play the last turn of six sample games. A hidden word can also appear in Coco’s Pick after a complete, confirmed match. That discovery belongs to the open recap. Saving the pick keeps the original pair of plays

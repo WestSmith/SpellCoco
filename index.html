@@ -1706,15 +1706,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v107.5">
-    <link rel="stylesheet" href="home.css?v=v107.5">
-    <link rel="stylesheet" href="practice.css?v=v107.5">
-    <link rel="stylesheet" href="stories.css?v=v107.5">
-    <link rel="stylesheet" href="history.css?v=v107.5">
-    <link rel="stylesheet" href="challenge.css?v=v107.5">
-    <link rel="stylesheet" href="controls.css?v=v107.5">
-    <link rel="stylesheet" href="place.css?v=v107.5">
-    <link rel="stylesheet" href="paw.css?v=v107.5">
+    <link rel="stylesheet" href="play.css?v=v107.6">
+    <link rel="stylesheet" href="home.css?v=v107.6">
+    <link rel="stylesheet" href="practice.css?v=v107.6">
+    <link rel="stylesheet" href="stories.css?v=v107.6">
+    <link rel="stylesheet" href="history.css?v=v107.6">
+    <link rel="stylesheet" href="challenge.css?v=v107.6">
+    <link rel="stylesheet" href="controls.css?v=v107.6">
+    <link rel="stylesheet" href="place.css?v=v107.6">
+    <link rel="stylesheet" href="paw.css?v=v107.6">
 </head>
 <body>
 
@@ -2524,17 +2524,17 @@
       <button class="btn-submit" id="settings-done" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v107.5"></script>
-<script src="comfort.js?v=v107.5"></script>
-<script src="home.js?v=v107.5"></script>
-<script src="practice.js?v=v107.5"></script>
-<script src="picks.js?v=v107.5"></script>
-<script src="stories.js?v=v107.5"></script>
-<script src="history.js?v=v107.5"></script>
-<script src="partners.js?v=v107.5"></script>
-<script src="challenge.js?v=v107.5"></script>
-<script src="place.js?v=v107.5"></script>
-<script src="paw.js?v=v107.5"></script>
+<script src="engine.js?v=v107.6"></script>
+<script src="comfort.js?v=v107.6"></script>
+<script src="home.js?v=v107.6"></script>
+<script src="practice.js?v=v107.6"></script>
+<script src="picks.js?v=v107.6"></script>
+<script src="stories.js?v=v107.6"></script>
+<script src="history.js?v=v107.6"></script>
+<script src="partners.js?v=v107.6"></script>
+<script src="challenge.js?v=v107.6"></script>
+<script src="place.js?v=v107.6"></script>
+<script src="paw.js?v=v107.6"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -5221,7 +5221,7 @@ const BUILT_IN_WORDS=["THE","AND","FOR","ARE","BUT","NOT","YOU","ALL","ANY","CAN
 // re-added without rebuilding the index.
 let trie=WordEngine.Trie.fromWords(BUILT_IN_WORDS),trieBuilt=false;
 let baseWordCount=trie.words;
-let dictFileLoaded=false;
+let dictFileLoaded=false,dictLoading=true;
 let customWords=[],privateBase=false,privateExtras=false;
 const remoteWords=new Set();   // added by the opponent this session (not saved locally)
 function buildTrie(ws){trie=WordEngine.Trie.fromWords(ws);trieBuilt=true}
@@ -5332,7 +5332,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     const custP=fetchWordList('custom_words.txt').then(t=>{customWords=parseWordList(t,15);const st=document.getElementById('custom-status');st.innerText='✓ '+customWords.length+' custom words (auto)';return true}).catch(()=>false);
     Promise.all([dictP,custP]).then(([text])=>{
         const done=loaded=>{
-            dictFileLoaded=loaded;
+            dictFileLoaded=loaded;dictLoading=false;
             if(loaded)Stories.refresh();
             const ds=document.getElementById('dict-status');
             ds.innerText=loaded?`✓ ${baseWordCount.toLocaleString()} words!`:'Using the small built-in dictionary';
@@ -5352,9 +5352,10 @@ function buildBaseIndex(text,onReady){
     let settled=false,w=null,watchdog=null;
     const install=t=>{
         if(job!==_indexJob)return;
-        if(!t||!t.words){onReady(false);return}
+        if(!t||!t.words){onReady(false);refreshWatchedWord();return}
         baseWordCount=t.words;addExtraWords(t);trie=t;trieBuilt=true;
         onReady(true);
+        refreshWatchedWord();
         st.innerHTML='✓ Index ready';st.style.color='var(--pink-hi)';
         if(game){game.showToast(`📖 ${t.words.toLocaleString()} words`);prewarmSolver()}
     };
@@ -5373,8 +5374,8 @@ function loadDictionary(input){const f=input.files[0];if(!f)return;const r=new F
 function processDictionaryText(text){
     const ds=document.getElementById('dict-status');
     if(!hasUsableWords(text)){ds.innerText='No usable words — use 2–25 letters, A–Z only';return false}
-    dictFileLoaded=false;ds.innerText='Building dictionary…';
-    buildBaseIndex(text,ok=>{if(!ok){ds.innerText='No usable words — use 2–25 letters, A–Z only';return}
+    dictFileLoaded=false;dictLoading=true;ds.innerText='Building dictionary…';refreshWatchedWord();
+    buildBaseIndex(text,ok=>{dictLoading=false;if(!ok){ds.innerText='No usable words — use 2–25 letters, A–Z only';return}
         dictFileLoaded=true;ds.innerText=`✓ ${baseWordCount.toLocaleString()} words (A–Z only)`;ds.style.color='var(--pink-hi)'});
     return true;
 }
@@ -5398,11 +5399,28 @@ function rebuildWithCustom(onReady){
     setTimeout(()=>{
         trie.clearBit(WordEngine.EXTRA);addExtraWords(trie);trieBuilt=true;
         if(onReady)onReady();
+        refreshWatchedWord();
         st.innerHTML='✓ Index ready';st.style.color='var(--pink-hi)';
         if(game)game.showToast(`📖 ${trie.words.toLocaleString()} words`);
     },50);
 }
 function isValidWord(w){if(typeof w!=='string'||w.length<2)return false;return trie.hasWord(w.toUpperCase())}
+// An invite can restore a selection before the full word list arrives.
+// Recheck it locally, without sending a move or asking the cloud.
+function refreshWatchedWord(){
+    if(game&&!game.over&&!game._dead&&!game.myTurn&&!game.currentPlayer.isCoco&&game.selection.length>1)
+        showWatchedCheck(game.calculateCurrentScore().isValid);
+}
+function showWatchedCheck(found){
+    // Only the speller can check the cloud, add a word or submit. Private
+    // lists can differ, so describe the result on this device.
+    const wd=document.getElementById('word-display'),sp=document.getElementById('score-preview');
+    wd.classList.toggle('listed',found);
+    wd.classList.toggle('unlisted',!found&&dictFileLoaded);
+    sp.style.color='';
+    sp.innerText=found?'✓ Valid here':dictFileLoaded?'✗ Not found here':
+        dictLoading?'Loading dictionary…':'Limited word list';
+}
 // v45: cloud word check — is the toggle on and do we (probably) have internet?
 function cloudAssistOn(){const t=document.getElementById('cfg-cloud-assist');return !!(t&&t.checked)&&navigator.onLine!==false}
 
@@ -6484,15 +6502,16 @@ class Game{
         if(Number.isInteger(focused))this.focusTile(focused);
         const calc=this.calculateCurrentScore();
         const wd=document.getElementById('word-display'),sp=document.getElementById('score-preview');
+        const watching=!this.myTurn&&!solo&&!this.over&&!!calc.word;
+        // Let readers review the letters and the verdict together on demand.
+        // This is deliberately outside the live region used for turn changes.
+        wd.setAttribute('aria-hidden',String(!watching));
         if(calc.word){
-            wd.innerText=calc.word;wd.className=calc.isValid?'valid':'';
+            wd.innerText=calc.word;wd.className=this.myTurn&&calc.isValid?'valid':'';
             srAnnounceTurn(this);
-            if(!this.myTurn){
-                // v101: someone else's word in progress (Coco padding across the board
-                // in solo, or an online opponent's live selection). Their partial words
-                // are not a verdict for this player, and must never offer "+ add word".
-                // Plain letters (no green shimmer, no red) and one steady line.
-                wd.className='';
+            if(watching&&calc.word.length>=2){
+                showWatchedCheck(calc.isValid);
+            }else if(!this.myTurn){
                 sp.innerText=solo?'🐾 Coco is hunting for a word…':`${this.currentPlayer.name} is spelling…`;
                 sp.style.color='var(--ink-dim)';
             }else if(calc.isValid){
@@ -6676,8 +6695,7 @@ function showDefineModal(w,html){
     document.getElementById('modal-define').classList.remove('hidden');
 }
 let DEF_PENDING=null;
-// v70: screen-reader announcements — turn hand-offs and submitted words only
-// (the word display churns on every letter of a drag, so it stays aria-hidden).
+// v70: announce turn hand-offs and submitted words, never each letter of a drag.
 let _srAt=0;
 function srSay(t){const el=document.getElementById('sr-status');if(!el)return;const d=Math.max(30,_srAt-Date.now());_srAt=Date.now()+d+1200;setTimeout(()=>{el.textContent='';setTimeout(()=>{el.textContent=t},30)},d)}
 function srAnnounceTurn(g){if(!g||g.over)return;const k=g.round+':'+g.turnIndex;if(g._srTurn===k)return;g._srTurn=k;const p=g.currentPlayer;if(!p)return;srSay((g.myTurn&&NET.mode!=='local'?'Your turn':p.name+"'s turn")+', round '+g.round)}
@@ -6792,7 +6810,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v107.5';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107.6';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){

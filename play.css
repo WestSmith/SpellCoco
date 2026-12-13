@@ -94,6 +94,11 @@ button.definable:hover {color:var(--gold-hi);text-decoration:underline}
 #word-display.long {font-size:clamp(1rem,6.2cqw,1.8rem);letter-spacing:.03em}
 #word-display.very-long {font-size:clamp(1rem,4.45cqw,1.3rem);letter-spacing:0}
 #word-display.empty {text-wrap:balance}
+/* Watching an opponent. Both lines change together, even during rapid
+   backtracking. The text and symbols also work in forced colours. */
+#word-display:is(.listed,.unlisted) {transition:none}
+#word-display.listed, #word-display.listed + #score-preview {color:var(--coco-eyes-hi)}
+#word-display.unlisted, #word-display.unlisted + #score-preview {color:#ff9bad}
 #score-preview {margin:0;line-height:1.15;font-size:clamp(.95rem,5.2cqw,1.05rem);max-width:100%;overflow-wrap:anywhere}
 #score-preview:empty {display:none}
 #score-preview .add-word-btn {min-height:32px;margin:0 0 0 6px;padding:4px 9px;color:var(--purple-hi);font-size:.95rem;vertical-align:middle}
