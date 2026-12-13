@@ -459,7 +459,7 @@ const RoomTools=(()=>{
         if(!game||game.over||NET.mode==='local')return close();
         function change(id,str){
             const node=el(id);
-            if(node.textContent!==str)node.textContent=str;
+            if(node&&node.textContent!==str)node.textContent=str;
         }
         const mine=NET.myIndex,them=1-mine;
         change('room-me',(game.players[mine]?.name||NET.myName||'Player')+' (you)');
@@ -472,6 +472,13 @@ const RoomTools=(()=>{
                 label==='status unknown'?'Unknown':'Reconnecting…');
         }
         el('room-switch').classList.toggle('hidden',!(NET.async&&NET.code));
+        // A new browser can only see moves the room has received.
+        const waiting=NET.pendingStart||NET.pendingMove;
+        const blocked=waiting||!NET.connected||!NET.open()||navigator.onLine===false;
+        el('room-switch').classList.toggle('unsaved',!!blocked);
+        const saved='Copy the link and close this tab. Open the link in your other browser and choose your own name.';
+        const wait=NET.pendingStart?'the room saves this game':waiting?'your move saves':'you reconnect';
+        change('room-switch-note',blocked?'Keep this game open until '+wait+'. You can copy the link now.':saved);
     }
     function open(){
         if(!game||game.over||NET.mode==='local')return;
@@ -494,7 +501,9 @@ const Pointing=(()=>{
     const ready=g=>!!(g&&!g.over&&!g._dead&&g.tiles?.length===25&&enabled&&peer===true&&
         paired()&&!NET.pendingStart&&!NET.pendingMove&&cleanGameId(g.id)&&Number.isSafeInteger(NET.rev)&&NET.rev>=0);
     const watching=g=>g&&!g._dead&&!g.over&&NET.mode!=='local'&&!g.myTurn;
-    const key=g=>[NET.code,g.id,NET.rev,g.turnIndex,g.round,boardCode(g.tiles)].join('|');
+    // Countdown ticks advance the room revision without moving a tile.
+    // Bind the local gesture to its board and check the live revision on the wire.
+    const key=g=>[NET.code,g.id,g.turnIndex,g.round,boardCode(g.tiles)].join('|');
     const valid=id=>Number.isInteger(id)&&id>=0&&id<25;
     function clear(){
         if(task)clearTimeout(task);

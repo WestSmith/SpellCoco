@@ -1998,7 +1998,7 @@
         </label>
         <div id="room-switch">
             <h4>Switching browsers?</h4>
-            <p>Copy the link, close this game, then open the link in your other browser and choose your own name.</p>
+            <p id="room-switch-note" role="status" aria-atomic="true"></p>
             <button type="button" class="plain" id="room-link" onclick="copyRejoinLink(this)">Copy room link</button>
         </div>
     </div>
@@ -2859,7 +2859,9 @@ const NET={
         if(this.async&&(durable||this.pendingMove||state.over||state.turnIndex!==this.myIndex)){this.pendingMove={m:m,q:m.q,at:Date.now()};this.savePending();}
         if(this.pendingStart){this.pendingStart.m.state=state;this.pendingStart.stateQ=m.q;this.pendingStart.stateBase=m.base;this.saveStart()}
         if(this.async&&state.over){this.endingMoves.set(m.q,m);this.saveEndings()}
-        this.send(m);return m;
+        this.send(m);
+        if(this.pendingMove)RoomTools.refresh();
+        return m;
     },
     // v73: display-only selection preview for the opponent's screen; never stored
     sendSel(g){this.send({type:'livesel',ids:[...g.selection],r:g.round,t:g.turnIndex})},
@@ -3273,6 +3275,7 @@ function asyncOnMessage(m){
             if(game&&!game.over){if(m.reason==='error')game.note('📡 The room hiccupped — your move will be re-sent');else if(m.reason!=='bad-state'&&m.reason!=='stale')game.note('⏳ Hang on — not your turn yet');}   // v71: a stale selection sync is adopted silently
             break;}
     }
+    RoomTools.refresh();
 }
 // v58: one recap per finished room — a player who missed the live ending still
 // gets their stats recorded on rejoin, and nobody double-counts.
@@ -5589,6 +5592,7 @@ class Game{
         st=sanitizeNetState(st);   // v67: same rule as fromState — never trust the wire
         if(!validPlayableState(st)){console.warn('SpellCoco: ignored a malformed state push');return;}   // v67.2: keep the current board rather than crash
         if(st.over||st.turnIndex!==this.turnIndex||st.round!==this.round){
+            this.cancelGesture();
             clearInterval(this.timerInterval);this.timerInterval=null;
             clearTimeout(this._expireTimer);this._expireTimer=null;
         }
@@ -5601,6 +5605,7 @@ class Game{
         // Classic connections send the live tile path inside a board snapshot.
         if(liveTiles&&!this.over&&!this.myTurn&&this.id===st.id&&this.turnIndex===st.turnIndex&&
             this.round===st.round&&board(this.tiles)===board(st.tiles))this.playSelectionChange(st.sel);
+        if((st.id&&this.id!==st.id)||board(this.tiles)!==board(st.tiles))this.cancelGesture();
         if(st.id){if(this.id!==st.id)cocoSayReset();this.id=st.id;}
         this.round=st.round;this.turnIndex=st.turnIndex;if(typeof st.startIndex==='number')this.startIndex=st.startIndex;
         this.players=st.players;this._cocoChatter=st.chatter;
@@ -5838,6 +5843,8 @@ class Game{
         // A spectator gesture must begin and finish on the same tile. A drag
         // across the board, or a turn change under a finger, is never a point.
         let pressed=null;
+        this.cancelGesture=()=>{this.isDragging=false;pressed=null};
+        const owns=e=>pressed&&e.isPrimary!==false&&pressed.pointer===e.pointerId;
         // v62: swap-target taps are handled RIGHT HERE in pointerdown. The old
         // path early-returned and waited for a `click`, which iOS Safari doesn't
         // reliably synthesize on this drag-managed grid — so on iPhone the swap
@@ -5849,19 +5856,32 @@ class Game{
             if(soundEnabled)initAudio(); // First tap unlocks audio on iOS.
             if(this._dead||this.over||e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
             const id=gt(e.clientX,e.clientY);
-            if(!this.myTurn){pressed={id,pointer:e.pointerId};return}
+            if(pressed&&pressed.pointer!==e.pointerId)return;
+            if(!this.myTurn){pressed={id,pointer:e.pointerId,watch:true};return}
             if(this.pendingSwap){if(id!==null)this.openSwapModal(id);e.preventDefault();return}
-            if(id!==null){this.isDragging=true;this.handleTileClick(id)}
+            if(id!==null){pressed={id,pointer:e.pointerId};this.isDragging=true;this.handleTileClick(id)}
             e.preventDefault();
         });
-        listen('pointermove',e=>{if(this._dead||!this.isDragging||this.pendingSwap)return;const id=gt(e.clientX,e.clientY);if(id!==null&&!this.selection.includes(id)){const l=this.selection[this.selection.length-1];if(l!==undefined&&this.isAdjacent(this.tiles[l],this.tiles[id]))this.selectTile(this.tiles[id])}e.preventDefault()});
-        const end=()=>{this.isDragging=false;pressed=null};
-        listen('pointerup',e=>{
-            if(pressed&&pressed.pointer===e.pointerId){
-                const {id}=pressed;
-                if(id!==null&&!this.myTurn&&gt(e.clientX,e.clientY)===id)Pointing.tap(this,id);
+        listen('pointermove',e=>{
+            if(!owns(e)||this._dead||this.over||this.pendingSwap)return;
+            const id=gt(e.clientX,e.clientY);
+            if(pressed.watch){
+                if(id!==null&&id!==pressed.id)this.cancelGesture();
+                return;
             }
-            end();
+            if(!this.isDragging||!this.myTurn)return;
+            if(id!==null&&!this.selection.includes(id)){
+                const last=this.selection.at(-1);
+                if(last!==undefined&&this.isAdjacent(this.tiles[last],this.tiles[id]))this.selectTile(this.tiles[id]);
+            }
+            e.preventDefault();
+        });
+        const end=e=>{if(owns(e))this.cancelGesture()};
+        listen('pointerup',e=>{
+            if(!owns(e))return;
+            const {id,watch}=pressed;
+            this.cancelGesture();
+            if(watch&&id!==null&&!this.myTurn&&gt(e.clientX,e.clientY)===id)Pointing.tap(this,id);
         });
         listen('pointercancel',end);listen('pointerleave',end);
     }
@@ -6039,6 +6059,7 @@ class Game{
 
     endTurn(event){
         if(this._dead||this.over)return;   // v66 / v68: never advance a finished game
+        this.cancelGesture();
         if(this.timerInterval)clearInterval(this.timerInterval);
         this.timerInterval=null;
         clearTimeout(this._expireTimer);this._expireTimer=null;   // v68: a word submitted inside the expiry grace must not end the turn twice

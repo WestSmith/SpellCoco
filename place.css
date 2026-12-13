@@ -399,6 +399,7 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 #modal-room .room-people .bad::before {border:2px solid currentColor;background:none}
 #room-switch h4 {margin:1.1em 0 .3em;font:580 1.15rem/1.2 var(--rounded);color:var(--ink)}
 #room-switch p {margin:0 0 1em;line-height:1.42}
+#room-switch.unsaved p {color:var(--honey);font-weight:550}
 #room-link {display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;font:550 1.07rem/1.2 var(--rounded);min-height:46px;padding:.42em}
 #room-link::before {content:"";flex:none;width:1.1em;height:1.1em;mask:var(--copy) center/contain no-repeat;background:currentColor}
 #room-link[data-copying]::before {mask-image:var(--check)}
