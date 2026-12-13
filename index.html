@@ -5104,17 +5104,46 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioCtx&
 function playTone(f,dur,type='sine',vol=1){if(!soundEnabled)return;withAudio(ctx=>{
 const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,ctx.currentTime);g.gain.setValueAtTime(vol*soundVolume*0.3,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)})}
 const SFX={tileSelect(){playTone(880,0.08,'sine',0.6)},tileDeselect(){playTone(440,0.06,'sine',0.3)},submit(){playTone(523,0.12,'sine',0.7);setTimeout(()=>playTone(659,0.12,'sine',0.7),80);setTimeout(()=>playTone(784,0.15,'sine',0.8),160)},longWord(){playTone(523,0.1,'sine',0.8);setTimeout(()=>playTone(659,0.1,'sine',0.8),100);setTimeout(()=>playTone(784,0.1,'sine',0.8),200);setTimeout(()=>playTone(1047,0.25,'sine',1),300)},invalid(){playTone(200,0.2,'square',0.4)},shuffle(){for(let i=0;i<5;i++)setTimeout(()=>playTone(300+Math.random()*400,0.05,'sine',0.3),i*40)},swap(){playTone(600,0.15,'triangle',0.5)},timerWarn(){playTone(440,0.1,'square',0.5)},gameOver(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,0.3,'sine',0.6),i*200))},cocoAttack(){playTone(330,0.15,'sawtooth',0.6);setTimeout(()=>playTone(440,0.15,'sawtooth',0.7),120);setTimeout(()=>playTone(550,0.2,'sawtooth',0.8),240)}};
-// v56: a soft purr when you pet the lounging Coco. Plays on a deliberate tap even
-// if game SFX are muted (the tap is the gesture that unlocks audio); the volume
-// slider still applies. Low carriers + a ~25 Hz tremolo create the purr "roll".
-let purrCtx=null,purrEndsAt=0;   // v78: one purr at a time — rapid taps used to stack voices into a buzz
-// The optional short excerpt belongs to this page alone. There is no media
-// request, autoplay, pitch shift, random number or room event.
-let petBuffer=null,petVoice=null,petSeam=false;
-function tapSeconds(){return petBuffer?petBuffer.duration/(petSeam&&petBuffer.duration>4?2:1):1.5}
+// A recording of Coco. Keep his rhythm, with no pitch shift or gameplay RNG.
+// Warming the samples does not create an AudioContext or hold up the word list.
+let petBuffer=null,petVoice=null,petSeam=false,petPCM=null,petRequest=null,petIntent=0;
+function tapSeconds(){return petBuffer?petBuffer.duration/(petSeam&&petBuffer.duration>4?2:1):petRequest?3.399:1.5}
 function petTime(){return Math.round(tapSeconds()*1000)}
+function preparePurr(){
+    if(petPCM||petBuffer||document.getElementById('pet-sample')?.content)return;
+    if(!petRequest)petRequest=fetchPurr().finally(()=>{petRequest=null});
+    return petRequest;
+}
+async function fetchPurr(){
+    const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),12000);
+    try{
+        const reply=await fetch('coco-purr.wav?v='+APP_VERSION,{
+            signal:controller.signal,mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',priority:'low'
+        });
+        if(!reply.ok)return;
+        // The distributed loop is a fixed, untagged PCM WAV. Reject partial
+        // replies and HTML error pages. A new gesture can retry a failed read.
+        const wav=await reply.arrayBuffer();
+        if(wav.byteLength!==652652)return;
+        const v=new DataView(wav);
+        if(v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645||
+           v.getUint32(12)!==0x666d7420||v.getUint32(16,true)!==16||
+           v.getUint16(20,true)!==1||v.getUint16(22,true)!==1||v.getUint32(24,true)!==48000||
+           v.getUint16(34,true)!==16||v.getUint32(36)!==0x64617461||
+           v.getUint32(40,true)!==wav.byteLength-44)return;
+        petPCM=new DataView(wav,44);
+    }catch{/* Leave the blink available even when the sound is unavailable. */}
+    finally{clearTimeout(deadline)}
+}
 function recordedPurr(ctx){
     if(petBuffer)return petBuffer;
+    if(petPCM){
+        const buffer=ctx.createBuffer(1,petPCM.byteLength/2,48000),data=buffer.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=petPCM.getInt16(i*2,true)/32768;
+        petPCM=null;petSeam=true;
+        return petBuffer=buffer;
+    }
+    // The standalone review can also carry the samples inline.
     const sample=document.getElementById('pet-sample');
     const pcm=sample?.content?.textContent,rate=Number(sample?.dataset?.rate);
     if(!pcm||pcm.length>1024000||![16000,22050,24000,44100,48000].includes(rate))return null;
@@ -5131,9 +5160,10 @@ function recordedPurr(ctx){
     }catch{return null}
 }
 function stopRecordedPurr(soft=false){
+    ++petIntent;
     if(!petVoice)return;
     const {source,gain,ctx,hold}=petVoice;
-    petVoice=null;purrEndsAt=0;
+    petVoice=null;
     hold?.end();
     const t=ctx.currentTime;
     gain.gain.cancelScheduledValues(t);
@@ -5141,27 +5171,29 @@ function stopRecordedPurr(soft=false){
     source.stop(ctx.state==='running'?t+(soft ? .30 : .035):t);
 }
 function updateRecordedPurr(){
-    if(!petVoice)return;
     if(!soundVolume)return stopRecordedPurr();
+    if(!petVoice)return;
     petVoice.gain.gain.setTargetAtTime(soundVolume*.65,petVoice.ctx.currentTime,.012);
 }
 function playPurr(hold=null){
+    if(!soundVolume||petVoice||document.hidden)return;
     initAudio();
-    if(audioCtx)recordedPurr(audioCtx);
-    const mutedPet=!soundEnabled;
-    withAudio(ctx=>{
-    const t=ctx.currentTime, dur=tapSeconds(), vol=Math.max(0,soundVolume);
-    if(hold&&(!hold.live||!petSeam))return;
-    if((!soundEnabled&&!mutedPet)||vol<=0||(purrCtx===ctx&&t<purrEndsAt)) return;
-    purrCtx=ctx; purrEndsAt=t+dur;
-    if(petBuffer){
+    if(!audioCtx)return;
+    const request=++petIntent,asked=Date.now();
+    // v56 lets a deliberate short pet on the ledge work with game tones muted.
+    // A mute change, a hidden tab or releasing a hold cancels even a pending pet.
+    const current=()=>request===petIntent&&soundVolume>0&&!document.hidden&&
+        (hold?hold.live&&soundEnabled:Date.now()-asked<=AUDIO_LATE_MS);
+    const start=()=>withAudio(ctx=>{
+        if(!current()||petVoice||!recordedPurr(ctx)||(hold&&!petSeam))return;
+        const t=ctx.currentTime,dur=tapSeconds(),vol=soundVolume;
         const source=ctx.createBufferSource(),gain=ctx.createGain(),envelope=ctx.createGain();
         source.buffer=petBuffer;
         gain.gain.setValueAtTime(vol*.65,t);
         if(petSeam){
             envelope.gain.setValueAtTime(0,t);
             envelope.gain.linearRampToValueAtTime(1,t+Math.min(.09,dur*.2));
-            if(hold){source.loop=true;purrEndsAt=Infinity}
+            if(hold)source.loop=true;
             else{
                 envelope.gain.setValueAtTime(1,t+dur-Math.min(.27,dur*.4));
                 envelope.gain.linearRampToValueAtTime(0,t+dur);
@@ -5170,31 +5202,15 @@ function playPurr(hold=null){
         source.connect(envelope);envelope.connect(gain);gain.connect(ctx.destination);
         petVoice={source,gain,ctx,hold};
         source.onended=()=>{
-            if(petVoice?.source===source){petVoice=null;purrEndsAt=0;hold?.end()}
+            if(petVoice?.source===source){petVoice=null;hold?.end()}
             source.disconnect();gain.disconnect();envelope.disconnect();
         };
         source.start(t);
         if(!hold)source.stop(t+dur);
-        return;
-    }
-    const master=ctx.createGain();
-    master.gain.setValueAtTime(0.0001,t);
-    master.gain.exponentialRampToValueAtTime(0.32*vol,t+0.3);
-    master.gain.setValueAtTime(0.32*vol,t+dur-0.45);
-    master.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=300; lp.Q.value=0.6;
-    master.connect(lp); lp.connect(ctx.destination);
-    [62,93].forEach((f,i)=>{
-        const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(f,t);
-        const cg=ctx.createGain(); const base=i?0.22:0.4; cg.gain.setValueAtTime(base,t);
-        const lfo=ctx.createOscillator(); lfo.type='sine';
-        lfo.frequency.setValueAtTime(23,t); lfo.frequency.linearRampToValueAtTime(27,t+dur);   // the roll speeds up slightly
-        const lg=ctx.createGain(); lg.gain.setValueAtTime(base*0.9,t);
-        lfo.connect(lg); lg.connect(cg.gain);
-        o.connect(cg); cg.connect(master);
-        o.start(t); lfo.start(t); o.stop(t+dur); lfo.stop(t+dur);
     });
-    });
+    const loading=preparePurr();
+    if(loading)loading.then(()=>{if(current()&&petPCM)start()});
+    else start();
 }
 function toggleMute(){Comfort.sound(!soundEnabled)}
 function setVolume(v){Comfort.volume(v)}
@@ -7050,6 +7066,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     soundEnabled=soundToggle.checked;
     Comfort.init();
     Home.init();
+    if(document.querySelector('#pet-home'))preparePurr();
     enableLongPets();
     Stories.init();
     Paw.init();

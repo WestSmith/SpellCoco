@@ -1,7 +1,8 @@
 // A normal click, including assistive activation, is always a short pet.
 // The long pet exists only when a prepared, seamless recording is present.
 function enableLongPets(){
-    if(document.getElementById('pet-sample')?.dataset?.loop!=='true')return;
+    const sample=document.getElementById('pet-sample');
+    if(sample&&sample.dataset.loop!=='true')return;
     let press=null;
     function end(cancelled=false){
         const h=press;
@@ -16,13 +17,13 @@ function enableLongPets(){
     const cancel=()=>end(true);
     for(const id of ['pet-home','coco-lounge']){
         const el=document.getElementById(id);
-        el.title='Pet Coco. Hold or press and hold Space for a longer purr.';
+        el.title='Pet Coco. Hold him or hold Space for a longer purr.';
         el.setAttribute('aria-description',el.title);
         let swallow=false;
         function start(key,pointer){
             if(press||el.classList.contains('purring'))return;
             swallow=false;
-            if(soundEnabled)initAudio();
+            if(soundEnabled){initAudio();preparePurr()}
             const h=press={key,pointer,el,live:true,end(){
                 el.classList.remove('purring','long-pet');
                 if(press===h)press=null;
@@ -55,12 +56,13 @@ function enableLongPets(){
         el.addEventListener('lostpointercapture',e=>{if(e.pointerId===press?.pointer)cancel()});
     }
     document.addEventListener('keyup',e=>{if(e.key===' '&&press?.key){e.preventDefault();end()}},true);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()},true);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){cancel();stopRecordedPurr(true)}},true);
     document.addEventListener('pointerup',e=>{if(e.pointerId===press?.pointer)end()},true);
     document.addEventListener('pointercancel',cancel,true);
     window.addEventListener('blur',cancel);
-    window.addEventListener('pagehide',cancel);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+    const leave=()=>{cancel();stopRecordedPurr()};
+    window.addEventListener('pagehide',leave);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
 }
 
 // Home owns navigation. No Game exists until an explicit start or a room welcome.

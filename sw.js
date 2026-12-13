@@ -25,9 +25,14 @@ const SHELL = ['./', 'index.html', 'engine.js?v=v107.7', 'comfort.js?v=v107.7', 
   'apple-touch-icon-180.png', 'coco-mark.svg', 'custom_words.txt', 'dictionary.txt'];
 const SHELL_TIMEOUT = 3000;
 const installed = new Set(SHELL.map(p => new URL(p, self.location.href).href));
+const purr = new URL('coco-purr.wav?v=v107.7', self.location.href).href;
 
 self.addEventListener('install', (e) => e.waitUntil(
-  caches.open(CACHE).then((c) => c.addAll([...installed]))
+  caches.open(CACHE).then(c => Promise.all([
+    c.addAll([...installed]),
+    // A missing sound should never prevent the game from installing.
+    c.addAll([purr]).catch(() => {})
+  ]))
     .then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', (e) => e.waitUntil(
@@ -65,7 +70,7 @@ function keep(req, res) {
     : copy;
   return caches.open(CACHE).then((c) => c.put(key, stored)
     .then(() => c.keys())
-    .then((reqs) => Promise.all(reqs.filter((r) => !installed.has(r.url) && !path.endsWith('/engine.js') &&
+    .then((reqs) => Promise.all(reqs.filter((r) => r.url !== purr && !installed.has(r.url) && !path.endsWith('/engine.js') &&
       new URL(r.url).pathname === path && r.url !== key).map((r) => c.delete(r)))))
     .catch(() => {});
 }
@@ -89,7 +94,7 @@ self.addEventListener('fetch', (e) => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin || req.headers.has('range')) return;
   if (url.pathname.endsWith('/sw.js')) return;
-  if (installed.has(url.href) && url.searchParams.has('v')) {
+  if (url.href === purr || (installed.has(url.href) && url.searchParams.has('v'))) {
     e.respondWith(cached(req).then(hit => hit || fromNetwork(req, e, true)));
     return;
   }

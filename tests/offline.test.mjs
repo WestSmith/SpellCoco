@@ -26,6 +26,8 @@ test('install alone precaches every local dependency and dictionary for first of
   const w=worker();await w.event('install');w.setMode('offline');
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const engine=html.match(/src="(engine.js\?v=[^"]+)"/)[1];
+  const purr='coco-purr.wav?v='+html.match(/const APP_VERSION='([^']+)'/)[1];
+  assert.ok((await w.get(purr)).ok);
   for(const path of ['', 'index.html',engine,'dictionary.txt','custom_words.txt','manifest.json','icon-192.png','icon-512.png','icon-512-maskable.png','apple-touch-icon-180.png','coco-mark.svg'])
     assert.ok((await w.get(path,path==='')).ok,path);
 });

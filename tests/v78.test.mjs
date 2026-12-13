@@ -14,7 +14,8 @@ function audio(c, initial = 'suspended') {
     refuse() { this.pending.splice(0).forEach(p => p.fail(new Error('InvalidStateError'))); }
     param() { return { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} }; }
     createOscillator() { const ac = this; return { frequency: this.param(), connect() {}, start(t) { ac.started.push(t ?? ac.currentTime); }, stop() {} }; }
-    createGain() { return { gain: this.param(), connect() {} }; }
+    createBufferSource() { const ac = this; return { connect() {}, disconnect() {}, start(t) { ac.started.push(t); }, stop() {} }; }
+    createGain() { return { gain: this.param(), connect() {}, disconnect() {} }; }
     createBiquadFilter() { return { frequency: this.param(), Q: this.param(), connect() {} }; }
   };
   let now = 1e6;
@@ -67,13 +68,14 @@ test('any tap re-wakes audio after a call, not only the board', () => {
 
 test('tapping Coco quickly gives one purr, not a stack of them', () => {
   const c = client(), a = audio(c, 'running');
+  c.run('petBuffer={duration:6.798};petSeam=true');
   const coco = c.els.get('coco-lounge');
   for (let i = 0; i < 12; i++) coco.listeners.click.forEach(f => f({}));
   const voice = a.ac().started.length;
-  assert.equal(voice, 4, 'two carriers and their two tremolo oscillators');
+  assert.equal(voice, 1, 'only one recorded source, even with game tones muted');
   c.run('playPurr();playPurr()');
   assert.equal(a.ac().started.length, voice, 'even a direct call waits for the current purr');
-  a.ac().currentTime = 1.6; c.fireDelay(1500);
+  a.ac().currentTime = 3.4; c.run('petVoice.source.onended()'); c.fireDelay(3399);
   coco.listeners.click.forEach(f => f({}));
   assert.equal(a.ac().started.length, voice * 2, 'once it ends, the next pet purrs again');
 });

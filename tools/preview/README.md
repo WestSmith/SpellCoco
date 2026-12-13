@@ -1,6 +1,6 @@
 # Local playtest
 
-An optional `--purr <mono.wav>` adds an untagged 16-bit mono PCM excerpt of up to eight seconds to the first local game. Use only a clip you want included in that preview, outside the checkout. The preview passes the samples directly to Web Audio. The second client and ordinary builds retain the original sound. No media URL, source movie or source file path is served. As with other game assets, a browser can cache a copy of the local preview.
+The game ships with one cleaned, untagged 6.8-second recording in `coco-purr.wav`. An optional `--purr <mono.wav>` overrides it for the first local game only. Keep test recordings outside the checkout. The override embeds up to eight seconds of untagged 16-bit mono PCM directly in the preview. A browser can cache that copy. The server never exposes the input file path or any original movie.
 
 For a seamless recording with quiet breath boundaries, add `--loop-purr`. A tap plays a short excerpt. Hold Coco with a pointer or Space to keep listening. Releasing, leaving the page or pressing Escape ends the long pet.
 

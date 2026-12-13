@@ -54,6 +54,10 @@ test('both origins serve isolated game assets and reject cross-origin peers', { 
     assert.match(html, /function pushSupported\(\)\{return false\}/);
     assert.match(html, /fonts\/fonts\.css/);
     assert.ok((await fetch(url + 'fonts/fonts.css')).ok);
+    const clip = await fetch(url + 'coco-purr.wav');
+    assert.equal(clip.headers.get('content-type'), 'audio/wav');
+    assert.deepEqual(Buffer.from(await clip.arrayBuffer()), readFileSync(join(root, 'coco-purr.wav')));
+    assert.equal((await fetch(url + 'other.wav')).status, 404);
     const backup = await fetch(url + 'backup.html');
     assert.equal(backup.status, 200);
     assert.match(backup.headers.get('content-security-policy'), /connect-src 'none'/);

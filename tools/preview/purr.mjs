@@ -1,4 +1,4 @@
-// One opt-in, trimmed recording for the local study. Never serve an input file
+// Optional inline preview override. Never serve an arbitrary input file
 // or its name. Reject containers with extra chunks (tags, covers, provenance).
 export function purrTag(wav, loop = false) {
   const tag = i => wav.toString('ascii', i, i + 4);

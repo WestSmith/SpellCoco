@@ -6,9 +6,9 @@ const ip = '127.0.0.1';
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wav': 'audio/wav'
 };
-const assets = /^\/(?:(?:index|backup)\.html|manifest\.json|(?:custom_words|dictionary)\.txt|[\w-][\w.-]*\.(?:js|css|png|svg)|fonts\/[\w-][\w.-]*\.(?:css|woff2))$/;
+const assets = /^\/(?:(?:index|backup)\.html|manifest\.json|coco-purr\.wav|(?:custom_words|dictionary)\.txt|[\w-][\w.-]*\.(?:js|css|png|svg)|fonts\/[\w-][\w.-]*\.(?:css|woff2))$/;
 const privatePage = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; " +
   "connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
