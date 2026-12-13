@@ -6,7 +6,7 @@ function show(c) {
     c.run('game.showPlayerHistory(0)');
     return c.els.get('history-body').innerHTML;
 }
-const read = html => html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const read = html => html.replace(/<\/?i>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
 test('word history keeps the score, treats and turn details, and only reveals played words during a game', () => {
     const c=client(),s=state(1,2);
@@ -21,7 +21,9 @@ test('word history keeps the score, treats and turn details, and only reveals pl
     const before=c.run('JSON.stringify(game.serialize())');
     const live=show(c);
     assert.equal(c.run('JSON.stringify(game.serialize())'),before);
-    assert.equal(read(c.els.get('history-player-name').innerHTML),'Word history for Keith 64 pts');
+    assert.equal(read(c.els.get('history-player-name').innerHTML),'Keith’s scorecard 64 pts');
+    assert.equal(live.match(/class="score-letters"/g).length,2);
+    assert.equal(live.match(/aria-label="Define /g).length,2);
     assert.doesNotMatch(live,/WASHING|SWINGING|J→G|64 pts/);
     assert.deepEqual([...live.matchAll(/defineWord\('([A-Z]+)'\)/g)].map(m=>m[1]),['PIETY','SAWING']);
     assert.equal(read(live),'2 words 6 treats earned 3 treats spent '+

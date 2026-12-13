@@ -29,14 +29,23 @@ async function layout(p,name,wide){
     const problems=await p.locator('#modal-history').evaluate((modal,wide)=>{
         const errors=[],rect=e=>e.getBoundingClientRect(),get=s=>modal.querySelector(s);
         const mid=e=>rect(e).top+rect(e).height/2;
-        for(const e of modal.querySelectorAll('.modal-content,#history-body,.history-heading,.history-round,.history-play,.history-comparisons,button')){
+        for(const e of modal.querySelectorAll('.modal-content,#history-body,.history-heading,.history-round,.history-play,.history-comparisons,.history-term,.score-letters,button')){
             if(e.scrollWidth>e.clientWidth+2)errors.push('Horizontal overflow in '+(e.id||e.className));
         }
         const close=rect(get('.history-heading button'));
         if(close.width<44||close.height<44||rect(get('h3')).right+8>close.left)errors.push('Close size or gap');
+        const total=rect(get('#history-player-name>span:last-child'));
         for(const round of modal.querySelectorAll('.history-round')){
+            const title=round.querySelector('h4');
+            if(rect(title).height>parseFloat(getComputedStyle(title).lineHeight)*1.5)errors.push('Broken round title');
             const replay=round.querySelector('.history-replay'),word=round.querySelector('.history-play .definable'),score=round.querySelector('.history-play b');
-            if(!word||!replay)continue;
+            if(!word)continue;
+            if(rect(word).height<44||getComputedStyle(word,'::after').content==='none')errors.push('Definition target too small or missing book');
+            const tiles=[...word.querySelectorAll('i')];
+            if(tiles.length&&getComputedStyle(tiles[0]).display==='inline-grid'&&Math.abs(mid(tiles[0])-mid(tiles.at(-1)))>1)errors.push('Tiles on two lines');
+            if(!replay)continue;
+            if(wide&&Math.abs(total.right-rect(score).right)>1)errors.push('Points not under total');
+            if(wide&&Math.abs(close.right-rect(replay).right)>1)errors.push('Close not over Replay');
             if(wide&&Math.abs(mid(replay)-mid(word))>2)errors.push('Replay not centred with word');
             if(wide&&Math.abs(mid(replay)-mid(score))>4)errors.push('Score not centred with replay');
             if(rect(score).top<rect(word).bottom&&rect(score).left<rect(word).right)errors.push('Score overlaps word');
@@ -47,13 +56,18 @@ async function layout(p,name,wide){
 }
 
 async function check(b,w,h,style=''){
-    const p=await screen(b,w,h),key=k=>p.keyboard.press(k),name=w+(style==='zoom'?'-zoom':'');
+    const p=await screen(b,w,h),key=k=>p.keyboard.press(k),name=w+(style?'-'+style:'');
     await load(p);await start(p);await staged(p);
     if(style)await p.addStyleTag({content:style==='zoom'?'html{font-size:200%!important}':
         'html,body *{font-size:24px!important;font-weight:800!important;line-height:1.35!important;letter-spacing:.035em!important}'});
     await sample(p);
     await shot(p,'history-'+name);
     await layout(p,name,w>=1000);
+    const title=p.locator('#history-player-name>span:first-child');
+    assert.equal(await title.textContent(),'Keith’s scorecard');
+    assert(await title.evaluate(e=>e.getBoundingClientRect().height <= 2.1 * parseFloat(getComputedStyle(e).lineHeight)),'Broken title');
+    if(!style&&w>=320)assert.equal(await p.locator('#history-body .history-round i').evaluateAll(
+        els=>els.filter(el=>getComputedStyle(el).display==='inline-grid').length),11,'Both words fit on tiles');
     const dialog=p.locator('#modal-history'),active=selector=>p.evaluate(s=>document.activeElement.matches(s),selector);
     assert.doesNotMatch(await dialog.innerHTML(),/WASHING|SWINGING|J→G/);
     assert(await active('.history-heading button'));
@@ -73,10 +87,17 @@ async function check(b,w,h,style=''){
         const long={...player.wordsPlayed[1],word:'COUNTERPRODUCTIVE',score:9999,bestScore:12345,
             best:null,swapBest:null,swapScore:54321};
         player.wordsPlayed=[long,...Array.from({length:48},(_,i)=>({...player.wordsPlayed[0],round:i+3}))];
+        ['AT','MOONRISE','CATERPILLAR','BUTTERFLY','STARLIT','SUNSET'].forEach((word,i)=>player.wordsPlayed[i+1].word=word);
         game.showPlayerHistory(1);
     });
     await shot(p,'history-long-'+name);
     await layout(p,name+' long',false);
+    for(const word of ['AT','MOONRISE','CATERPILLAR']){
+        const control=dialog.getByRole('button',{name:'Define '+word,exact:true});
+        assert.equal(await control.count(),1);
+        assert.equal(await control.textContent(),word);
+        assert.equal(await control.locator('i').count(),word.length<=8?word.length:0);
+    }
     await key('Shift+Tab');
     assert(await p.evaluate(()=>{const e=document.activeElement,b=e.getBoundingClientRect();
         return e.classList.contains('definable')&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}));
@@ -89,7 +110,7 @@ async function check(b,w,h,style=''){
 }
 
 run(async b=>{
-    for(const cases of [[[1453,885],[1910,945,'bold'],[320,568]],[[320,568,'zoom'],[568,320,'zoom'],[390,620,'bold']]]){
+    for(const cases of [[[1453,885],[1910,945,'bold'],[320,568]],[[320,568,'zoom'],[568,320,'zoom'],[390,620,'bold']],[[390,844],[475,640,'bold'],[540,840]]]){
         await Promise.all(cases.map(args=>check(b,...args)));
     }
 });

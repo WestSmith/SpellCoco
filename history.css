@@ -81,107 +81,182 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     .pick-links {flex-direction:column}
 }
 
-/* The scorecard opened from a player's name. Keep Close in reach even for a
-   fifty-round game, letting the whole sheet scroll on very short screens. */
+/* Scorecard. In a tall window keep Close still and scroll the rounds.
+   Short windows and very large print can scroll the whole sheet instead. */
 #modal-history {padding:clamp(8px,3vw,20px);container:history-window / size}
 #modal-history .modal-content {
-    width:35rem;max-width:100%;max-height:100%;padding:clamp(14px,4vw,28px);
-    font:400 1rem/1.4 var(--reading);font-variant-numeric:tabular-nums;
-    color:var(--ink-soft);container-type:inline-size;
+    --side:7rem;--gutter:1.4rem;
+    width:41rem;max-width:100%;max-height:100%;padding:clamp(14px,4vw,1.9rem);
+    text-align:left;font:400 1rem/1.4 var(--reading);font-variant-numeric:tabular-nums;
+    overflow-wrap:anywhere;color:var(--ink-soft);container:scorecard / inline-size;
+    background:radial-gradient(ellipse 87% 47% at 6% 0%,#a02e8149,transparent 87%) padding-box,
+        radial-gradient(ellipse 96% 42% at 84% 0%,#4e66e038,transparent 84%) padding-box,
+        linear-gradient(145deg,#211945,#161336 60%,#100f2c) padding-box,var(--rail) border-box;
 }
-#modal-history .history-heading {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;
+#modal-history :is(.history-heading,.history-round) {
+    display:grid;grid-template-columns:minmax(0,1fr) var(--side);align-items:center;gap:.48rem var(--gutter)
 }
 #history-player-name {
-    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55em;
-    font:600 1.85rem/1.14 var(--rounded);margin:0;
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .5em;justify-content:space-between;
+    font:600 1.95rem/1.16 var(--rounded);color:white;margin:0
 }
-#history-player-name>span:last-child {color:var(--honey);font-size:.9em}
+#history-player-name>span:last-child {
+    color:#ffd092;font:700 1.08em/1.1 var(--reading);font-variant-numeric:tabular-nums
+}
+#history-player-name small {font-size:.65em}
 #modal-history .history-heading .plain {
-    display:grid;place-items:center;width:clamp(44px,2em,60px);
-    aspect-ratio:1;font-size:1rem;padding:0;
+    display:grid;place-items:center;justify-self:end;aspect-ratio:1;
+    width:clamp(44px,2em,60px);font-size:1rem;padding:0
 }
 #modal-history .history-heading svg {width:clamp(20px,1.25em,32px)}
+#modal-history :is(.history-replay,.history-heading .plain):enabled {
+    background:var(--key-face);box-shadow:var(--key-shadow);border:0;color:white
+}
+#modal-history :is(.history-replay,.history-heading .plain):enabled:active {box-shadow:none}
+#modal-history #history-body {margin:6px -8px -8px;padding:0 8px 8px;scroll-padding:8px}
 @container history-window (min-height:20em) and (min-width:12em) {
     #modal-history .modal-content {display:flex;flex-direction:column}
     #modal-history .history-heading {flex:none}
-    #modal-history #history-body {
-        overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--purple) transparent;
-        margin:6px -8px -8px;padding:0 8px 8px;scroll-padding:8px;
-    }
+    #modal-history #history-body {overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--purple) transparent}
 }
 #modal-history :is(.history-stats,.history-effects) {
-    display:flex;align-items:baseline;flex-wrap:wrap;gap:.25em 1.25em;
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:.35em 1.5em;color:#eee9ff
 }
-#modal-history .history-stats {padding-bottom:1em}
+#modal-history .history-stats {
+    align-items:center;gap:.25em 1.3em;color:#d0c4ec;font-size:1.05rem;padding-bottom:1.5em
+}
+#modal-history .history-stats b {color:white;font:700 1.16em/1.3 var(--reading)}
+#modal-history .ticon {margin-left:.15em}
+#modal-history .history-stats .ticon {font-size:1.1em}
+#modal-history .history-empty {color:#e4d8ff;margin:1.2em 0 .3em}
+#modal-history .history-empty::before {
+    content:"";display:inline-block;width:1.3em;height:1.3em;margin-right:.6em;vertical-align:-.25em;
+    background:#f6bdff;mask:var(--book) center / contain no-repeat
+}
+
+/* A star for each round, sharing the ledge's four-point silhouette. */
 #modal-history .history-round {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-    gap:.18em 1.5em;margin:0;padding:1.05em 0;border-top:1px solid var(--rule);
+    position:relative;margin:0;padding:0 0 1.8rem 2rem;
+    --spark-size:1.35rem
 }
-#modal-history .history-round:last-child {padding-bottom:0}
-#modal-history .history-round-title {color:var(--purple-hi);font:600 1rem/1.25 var(--rounded)}
+#modal-history .history-round:last-child {padding-bottom:.1rem}
+#modal-history .history-round-title {
+    display:flex;align-items:center;gap:.9em;grid-column:1/-1;
+    color:#e0b2ff;font:600 1.05rem/1.3 var(--rounded)
+}
+#modal-history .history-round-title::after {
+    content:"";height:1px;flex:1;background:linear-gradient(90deg,#d6b4ff80,#a897e640)
+}
+#modal-history .history-round-title::before {
+    content:"";position:absolute;left:0;width:var(--spark-size);height:var(--spark-size);
+    background:#f6bdff;mask:var(--night-spark) center / contain no-repeat
+}
+#modal-history .history-round::before {
+    content:"";position:absolute;left:0;top:0;width:var(--spark-size);height:var(--spark-size);
+    background:radial-gradient(circle,#f676e96e,transparent 70%);transform:scale(1.85);pointer-events:none
+}
+#modal-history .history-round::after {
+    content:"";position:absolute;left:calc(var(--spark-size)/2 - .5px);top:calc(var(--spark-size) + .25rem);
+    bottom:.28rem;width:1px;background:linear-gradient(#e5b2ff92,#8882c074,#ceadff99)
+}
+#modal-history .history-round:last-child::after {background:linear-gradient(#e5b2ff92,#8882c074,transparent)}
 #modal-history .history-replay {
-    grid-column:2;grid-row:2;justify-self:end;
-    font:550 1rem/1.15 var(--rounded);min-height:44px;padding:6px .85em;
+    grid-column:2;grid-row:2;justify-self:end;width:100%;min-height:44px;padding:.5rem .65rem;
+    font:550 1.05rem/1.15 var(--rounded)
 }
 #modal-history .history-play {
-    grid-column:1;display:flex;align-items:baseline;justify-content:space-between;
-    gap:0 .6em;flex-wrap:wrap;color:var(--ink);font:700 1.4rem/1.3 var(--reading);
+    grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    gap:0 .55em;color:var(--ink);font:700 1.57rem/1.3 var(--reading)
 }
-#modal-history .history-play b {color:var(--honey)}
-#modal-history .history-round:not(:has(.history-replay)) .history-play {grid-column:1 / -1}
-#modal-history .history-play .definable {
-    min-height:40px;padding:0;text-align:left;text-decoration:underline;
-    text-decoration-color:#b993e8;text-decoration-thickness:1px;text-underline-offset:.18em;
-}
+#modal-history .history-play b {color:#ffd092;font-size:1.09em;justify-self:end;font-variant-numeric:tabular-nums}
+#modal-history .history-term {display:flex;container:term / inline-size}
 #modal-history .definable {max-width:100%;overflow-wrap:anywhere}
-#modal-history .history-play .definable::before,
-#modal-history .history-comparisons>span::before {
-    display:inline-block;content:"";width:1.15em;height:1.15em;
-    background:currentColor;mask:var(--symbol) center / contain no-repeat;
+#modal-history .history-play .definable {
+    display:inline-flex;align-items:center;gap:.46em;min-height:44px;text-align:left;padding:0;
+    text-decoration:underline;text-decoration-color:#c8a8fe;text-decoration-thickness:1px;
+    text-underline-offset:.16em;color:#fff5df
 }
-#modal-history .history-play .definable::before {
-    --symbol:var(--book);width:.9em;height:.9em;vertical-align:-.05em;
-    color:var(--purple-hi);margin-right:.36em;
+#modal-history .history-play .definable::after,#modal-history .history-comparisons>span::before {
+    display:inline-block;flex:none;content:"";width:1.15em;height:1.15em;
+    background:currentColor;mask:var(--symbol) center / contain no-repeat
 }
-#modal-history .history-play .definable:is(:hover,:focus-visible) {
-    color:var(--honey);text-decoration:underline;text-underline-offset:.15em;
+#modal-history .history-play .definable::after {
+    --symbol:var(--book);width:.84em;height:.84em;background:#d4b4ff
 }
-#modal-history :is(.history-effects,.history-comparisons) {grid-column:1 / -1}
+#modal-history .definable:is(:hover,:focus-visible) {color:var(--honey);opacity:1}
+#modal-history .history-play .definable:is(:hover,:focus-visible)::after {background:var(--honey)}
+#modal-history .history-play .definable:focus-visible {outline-offset:3px}
+/* Measure what is left after points and Replay. Leave the word in normal
+   continuous type unless the entire set of tiles can sit on one line. */
+#modal-history .score-letters i {font:inherit}
+@container term (min-width:8.5em) {
+    #modal-history .history-play .score-letters i {
+        display:inline-grid;place-items:center;vertical-align:middle;width:1.22em;height:1.35em;
+        color:var(--tile-ink);background:linear-gradient(170deg,#fcf5e6,#ebdfc8);
+        font:670 .94em/1 var(--rounded);box-shadow:0 3px #603685;border-radius:.24em
+    }
+    #modal-history .history-play .score-letters i+i {margin-left:.17em}
+    #modal-history .history-play .definable:has(i) {text-decoration:none}
+    #modal-history .history-play .definable:hover i {filter:brightness(1.08)}
+    #modal-history .history-play .definable:active i {box-shadow:none;transform:translateY(3px)}
+}
+@container term (max-width:12.8em) {
+    #modal-history .history-play .score-letters:is([data-length="7"],[data-length="8"]) i {all:unset;text-decoration:underline}
+}
+@container term (max-width:9.05em) {
+    #modal-history .history-play .score-letters[data-length="6"] i {all:unset;text-decoration:underline}
+}
+#modal-history :is(.history-effects,.history-comparisons) {grid-column:1/-1}
 #modal-history .history-comparisons {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3em 2.25em;
-    color:var(--ink-dim);margin-top:.45em;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em 2.4em;
+    color:#c7bfeb;margin-top:.24em
 }
-#modal-history .history-comparisons>span {
-    --symbol:var(--star);display:flex;align-items:center;gap:.45em;
-}
-#modal-history .history-comparisons>span::before {flex:none}
-#modal-history .history-comparisons b {color:var(--ink-soft);white-space:nowrap;margin-left:auto}
+#modal-history .history-comparisons>span {--symbol:var(--star);display:flex;align-items:baseline;gap:.45em}
+#modal-history .history-comparisons>span::before {align-self:center}
+#modal-history .history-comparisons b {color:#f1ecff;white-space:nowrap;margin-left:auto}
 #modal-history .history-comparisons .history-swap {--symbol:var(--swap)}
 #modal-history .history-comparisons .history-best {
-    --symbol:var(--starred);color:var(--honey);font-weight:700;
+    --symbol:var(--starred);color:var(--honey);font-weight:700
 }
-#modal-history .ticon {margin-left:.15em}
-@media(forced-colors:active) {
-    #modal-history .history-play .definable::before,
-    #modal-history .history-comparisons>span::before {
-        forced-color-adjust:none;background:CanvasText;
-    }
-}
-@container (max-width:27em) {
-    #modal-history .history-comparisons {grid-template-columns:minmax(0,1fr)}
+@container scorecard (max-width:30em) {
+    #modal-history :is(.history-heading,.history-round) {grid-template-columns:minmax(0,1fr) auto;column-gap:.65em}
+    #history-player-name {font-size:1.36rem}
+    #modal-history .history-heading {column-gap:1rem}
+    #modal-history .history-stats {padding-bottom:1rem}
     #modal-history :is(.history-stats,.history-effects) {column-gap:.8em}
+    #modal-history .history-round {padding:1rem 0;border-top:1px solid var(--rule)}
+    #modal-history .history-round-title {grid-column:1;gap:.45em}
+    #modal-history .history-round-title::before {position:static;flex:none;width:1.1em;height:1.1em}
+    #modal-history .history-round::before,#modal-history .history-round::after,
+    #modal-history .history-round-title::after {content:none}
     #modal-history .history-replay {grid-row:1}
-    #modal-history .history-play {grid-column:1 / -1}
-    #modal-history .history-round {column-gap:.5em}
+    #modal-history .history-play {grid-column:1/-1;font-size:1.42rem}
+    #modal-history .history-comparisons {grid-template-columns:minmax(0,1fr)}
 }
-@container (max-width:12em) {
+@container scorecard (max-width:14em) {
     #history-player-name {font-size:1.3rem}
-    #modal-history .history-play {font-size:1.15rem}
+    #modal-history .history-play {font-size:1.15rem;display:flex;flex-wrap:wrap;justify-content:space-between}
+    #modal-history .history-term {flex:1 1 7em}
+    #modal-history .history-play b {margin-left:auto}
     #modal-history .history-replay {padding-inline:.25em}
+    #modal-history .history-heading .plain {align-self:start}
     #modal-history .history-round {column-gap:.25em}
     #modal-history .history-comparisons>span {
-        display:grid;grid-template-columns:1.15em minmax(0,1fr);row-gap:0;
+        display:grid;grid-template-columns:1.15em minmax(0,1fr);row-gap:0
     }
     #modal-history .history-comparisons b {grid-column:2;margin-left:0;white-space:normal}
+}
+@container scorecard (max-width:13.5em) {
+    #modal-history .history-heading {column-gap:12px}
+    #history-player-name {font-size:1.18rem}
+    #modal-history .history-round {grid-template-columns:minmax(0,1fr)}
+    #modal-history .history-replay {grid-column:1;grid-row:auto}
+    #modal-history .history-round-title {line-height:1.35}
+}
+@media(forced-colors:active) {
+    #modal-history .history-play .definable::after,#modal-history .history-round-title::before,
+    #modal-history .history-comparisons>span::before {forced-color-adjust:none;background:CanvasText}
+    #modal-history .history-play .definable {border:1px solid ButtonText}
+    #modal-history :is(.history-replay,.history-heading .plain):enabled {border:1px solid ButtonText}
+    #modal-history .history-play .definable:focus-visible {outline-color:Highlight}
 }

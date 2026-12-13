@@ -1424,65 +1424,6 @@
         @keyframes fadeIn{from{opacity:0}}
         @keyframes fadeOut{to{opacity:0;pointer-events:none}}
 
-        /* Player history modal — v65: fully LEFT-aligned (.modal-content's
-           text-align:center used to leak into round headers and metas) and
-           meta text bumped up + brightened for Keith (AAA, no italics). */
-        #modal-history .modal-content{text-align:left}
-        .history-round{margin-bottom:14px}
-        .history-round-header{display:flex;justify-content:space-between;align-items:center;gap:8px;
-            font-size:0.82rem;
-            font-weight:700;
-            letter-spacing:0.14em;
-            text-transform:uppercase;
-            color:var(--purple-hi);
-            padding-bottom:5px;
-            margin-bottom:6px;
-            border-bottom:1px solid var(--bg-border);
-        }
-        .history-word-row{
-            display:flex;justify-content:space-between;align-items:baseline;
-            padding:6px 0;
-            border-bottom:1px solid rgba(255,255,255,0.06);
-        }
-        .history-word-row>div:first-child{min-width:0}
-        .history-word{
-            font-size:1.05rem;
-            font-weight:700;
-            color:var(--ink);
-            letter-spacing:0.06em;
-        }
-        .history-meta{
-            font-size:0.95rem;
-            color:var(--ink-soft);
-            margin-top:2px;
-            line-height:1.4;
-        }
-        .history-score{
-            font-size:1rem;
-            font-weight:700;
-            color:var(--gold-hi);
-            white-space:nowrap;
-            margin-left:12px;
-        }
-        .history-empty{
-            color:var(--ink-dim);
-            font-style:italic;
-            text-align:center;
-            padding:20px 0;
-        }
-        .history-total-row{
-            display:flex;justify-content:space-between;
-            padding:10px 0 4px;
-            margin-top:6px;
-            border-top:2px solid var(--purple-deep);
-            font-weight:700;
-            font-size:1rem;
-        }
-        .history-ability-row{
-            font-size:0.95rem;
-            color:var(--ink-soft);
-            padding:5px 0 2px;
-        }
         .player-card{cursor:pointer}
         .player-card:hover{border-color:var(--purple);opacity:0.85}
         .player-card.active:hover{opacity:1}
@@ -6390,14 +6331,19 @@ class Game{
 
     showPlayerHistory(playerIndex){
         const p=this.players[playerIndex],body=document.getElementById('history-body');
-        document.getElementById('history-player-name').innerHTML=`<span><span class="sr-only">Word history for </span>${escHtml(p.name)}</span> <span>${p.score} pts</span>`;
-        const wordLink=word=>{
+        document.getElementById('history-player-name').innerHTML=`<span>${escHtml(p.name)}’s scorecard</span> <span>${p.score} <small>pts</small></span>`;
+        const wordLink=(word,played=false)=>{
             // A board can hold 25 letters. The definition service accepts 2–15.
             const safe=cleanNetWord(word);
-            return safe?`<button type="button" aria-label="Define ${safe}" title="Define ${safe}" class="definable" onclick="defineWord('${safe}')">${safe}</button>`:`<span>${escHtml(word)}</span>`;
+            if(!safe)return `<span>${escHtml(word)}</span>`;
+            // One target and one spoken word. Only split letters after validation.
+            const face=played&&safe.length<=8
+                ?`<span class="score-letters" data-length="${safe.length}" aria-hidden="true">${[...safe].map(c=>`<i>${c}</i>`).join('')}</span>`
+                :safe;
+            return `<button type="button" aria-label="Define ${safe}" title="Define ${safe}" class="definable" onclick="defineWord('${safe}')">${face}</button>`;
         };
         const count=(n,label)=>`${n} ${label}${n===1?'':'s'}`;
-        const gems=(n,label)=>`<span>${n}<span class="ticon" aria-hidden="true"></span><span class="sr-only"> ${n===1?'treat':'treats'}</span> ${label}</span>`;
+        const gems=(n,label)=>`<span><b>${n}</b><span class="ticon" aria-hidden="true"></span><span class="sr-only"> ${n===1?'treat':'treats'}</span> ${label}</span>`;
         // A completed turn can be reviewed while the same board is still in play.
         // Only expose the point ceilings until the game has actually ended.
         const comparisons=w=>{
@@ -6443,7 +6389,7 @@ class Game{
                 if(mults.has('TL'))extras.push('<span>×3 letter</span>');
                 if(w.wordMult>1)extras.push(`<span>×${w.wordMult} word</span>`);
                 if(w.longBonus>0)extras.push(`<span>+${w.longBonus} length bonus</span>`);
-                rounds+=`<div class="history-play">${wordLink(w.word)} <b>+${w.score}</b></div>
+                rounds+=`<div class="history-play"><div class="history-term">${wordLink(w.word,true)}</div> <b>+${w.score}</b></div>
                     ${extras.length?`<div class="history-effects">${extras.join('')}</div>`:''}
                     <div class="history-effects">${gems(w.gemCount||0,'earned')}${i?'':spending(log)}</div>
                     ${comparisons(w)}`;
@@ -6452,7 +6398,8 @@ class Game{
         }
         const earned=p.wordsPlayed.reduce((n,w)=>n+(w.gemCount||0),0);
         const spent=Object.values(p.abilityLog).reduce((n,l)=>n+(l.gemsSpent||0),0);
-        body.innerHTML=rounds?`<div class="history-stats"><span>${count(p.wordsPlayed.length,'word')}</span>
+        const n=p.wordsPlayed.length;
+        body.innerHTML=rounds?`<div class="history-stats"><span><b>${n}</b> ${n===1?'word':'words'}</span>
             ${gems(earned,'earned')}${spent?gems(spent,'spent'):''}</div>${rounds}`:'<p class="history-empty">No words played yet.</p>';
         document.getElementById('modal-history').classList.remove('hidden');
         body.scrollTop=0;
