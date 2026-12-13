@@ -4,6 +4,23 @@ const Practice = (() => {
     const treats = [0,4,5,9,11,15,18,21,23];
     const first = 6;
     const el = id => document.getElementById('practice-' + id);
+    // The cue and score share their space with invisible sizing samples.
+    // CSS measures them again when text size, typeface or orientation changes.
+    const cues = {
+        start:'Start on P. Tap each tile or drag between them.',
+        right:'Letters must touch. Go right to U.',
+        diagonal:'Diagonals count. Go down and right to T.',
+        back:'PUT my treat where? Tap T again to go back.',
+        treat:'Go down and left to the R with a treat.',
+        gold:'The treat turned gold. Use the other R now.',
+        other:'Use the other R. See the treat on it?',
+        submit:'PURR. Much better. Submit to collect that treat.',
+        direct:'Submit for a treat, or tap R to go back.',
+        closer:'A little closer. Pick a tile touching yours.',
+        undo:'Tap T again to take it back.',
+        ready:'That’s my word. Press Submit to play it.'
+    };
+    const scoreText = (points,treat) => (points ? points + ' points' : '') + (treat ? ' · 1\u00a0treat' : '');
 
     // PUT, PUR and PURR use plain tiles and the usual letter values. This
     // lesson also works on a cold launch before the dictionary has loaded.
@@ -13,18 +30,12 @@ const Practice = (() => {
         function guide(word) {
             if (done) return [null,'One treat buys a Shuffle. Pet me for a purr.'];
             switch (word) {
-                case '': return [first,'Start on P. Tap each tile or drag between them.'];
-                case 'P': return [7,'Letters must touch. Go right to U.'];
-                case 'PU': return rewound
-                    ? [11,'Go down and left to the R with a treat.']
-                    : [13,'Diagonals count. Go down and right to T.'];
-                case 'PUT': return [13,'PUT my treat where? Tap T again to go back.'];
-                case 'PUR': return path.includes(11)
-                    ? [12,'The treat turned gold. Use the other R now.']
-                    : [11,'Use the other R. See the treat on it?'];
-                case 'PURR': return [null,rewound
-                    ? 'PURR. Much better. Submit to collect that treat.'
-                    : 'Submit for a treat, or tap R to go back.'];
+                case '': return [first,cues.start];
+                case 'P': return [7,cues.right];
+                case 'PU': return rewound ? [11,cues.treat] : [13,cues.diagonal];
+                case 'PUT': return [13,cues.back];
+                case 'PUR': return path.includes(11) ? [12,cues.gold] : [11,cues.other];
+                case 'PURR': return [null,rewound ? cues.submit : cues.direct];
             }
         }
         function view() {
@@ -46,14 +57,14 @@ const Practice = (() => {
                 return 'remove';
             }
             if (path.length && !NEIGHBORS[path.at(-1)].includes(id)) {
-                if (!dragging) nudge='A little closer. Pick a tile touching yours.';
+                if (!dragging) nudge=cues.closer;
                 return;
             }
             // The two Rs are both neighbours of U. Accept either order and
             // allow a confident player to trace PURR in one pass.
             if (id!==next && !(word==='PU' && [11,12,13].includes(id))) {
-                if (!dragging) nudge=word==='PUT' ? 'Tap T again to take it back.'
-                    : word==='PURR' ? 'That’s my word. Press Submit to play it.'
+                if (!dragging) nudge=word==='PUT' ? cues.undo
+                    : word==='PURR' ? cues.ready
                     : 'Follow my paw. Try the ' + letters[next] + ' tile.';
                 return;
             }
@@ -89,7 +100,7 @@ const Practice = (() => {
             } else button.removeAttribute('aria-current');
             if (done) { button.setAttribute('aria-disabled','true'); button.tabIndex=-1; }
         });
-        const summary=(points ? points + ' points' : '') + (treat ? ' · 1\u00a0treat' : '');
+        const summary=scoreText(points,treat);
         el('cue').textContent=cue;
         el('word').textContent=word || 'Your word';
         el('word').classList.toggle('waiting',!word);
@@ -185,17 +196,26 @@ const Practice = (() => {
             </div>
             <div class="practice-coach">
                 <button type="button" id="practice-pet" aria-label="Pet Coco to hear a purr" title="Pet Coco">${COCO_MARK}</button>
-                <p id="practice-cue"></p>
+                <div class="practice-lines"><p id="practice-cue"></p></div>
             </div>
             <div id="practice-grid" class="grid" role="group" aria-label="Practice letter board"></div>
             <span class="sr-only" id="practice-keys">Use arrows to move, Enter or Space to pick, Backspace to go back and Escape to leave.</span>
             <div class="practice-result" aria-hidden="true"><span id="practice-word"></span><span id="practice-score"></span></div>
+            <div class="practice-score-sample practice-measure" aria-hidden="true" hidden><span>PURR</span><span>${scoreText(calcBasePoints('PURR'),true)}</span></div>
             <div id="practice-status" class="sr-only" role="status" aria-atomic="true"></div>
             <div class="action-buttons">
                 <button type="button" class="btn-clear" id="practice-clear">Clear</button>
                 <button type="button" class="btn-submit" id="practice-submit">Submit</button>
             </div>
         </div>`;
+        for (const text of Object.values(cues)) {
+            const sample=document.createElement('p');
+            sample.className='practice-measure';
+            sample.hidden=true;
+            sample.setAttribute('aria-hidden','true');
+            sample.textContent=text;
+            el('cue').parentElement.append(sample);
+        }
         grid=el('grid');
         marker=document.createElement('span');
         marker.className='practice-paw paw';marker.setAttribute('aria-hidden','true');

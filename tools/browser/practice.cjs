@@ -9,21 +9,29 @@ const snapshot=p=>p.evaluate(()=>({
     words:localCustomWords, room:NET.code, connected:NET.connected
 }));
 
+// Aim where the letters were when the gesture began. Re-reading each
+// centre while moving would follow any layout shifts and mask missed tiles.
+const centres=(p,ids)=>p.locator('#practice-grid .tile').evaluateAll((tiles,ids)=>ids.map(id=>{
+    const {x,y,width,height}=tiles[id].getBoundingClientRect();
+    return {x:x+width/2,y:y+height/2};
+}),ids);
 async function drag(p,ids) {
-    for (const [n,id] of ids.entries()) {
-        const {x,y,width,height}=await tile(p,id).boundingBox();
-        await p.mouse.move(x+width/2,y+height/2,{steps:n ? 8 : 1});
+    const targets=await centres(p,ids);
+    for (const [n,{x,y}] of targets.entries()) {
+        await p.mouse.move(x,y,{steps:n ? 8 : 1});
         if (!n) await p.mouse.down();
+        assert.deepEqual(await centres(p,ids),targets,'Practice tiles moved during a drag');
     }
     await p.mouse.up();
 }
 async function touchDrag(p,ids) {
     const session=await p.context().newCDPSession(p);
     try {
-        for(const [index,id] of ids.entries()){
-            const {x,y,width,height}=await tile(p,id).boundingBox();
+        const targets=await centres(p,ids);
+        for(const [index,{x,y}] of targets.entries()){
             await session.send('Input.dispatchTouchEvent',{type:index?'touchMove':'touchStart',
-                touchPoints:[{x:x+width/2,y:y+height/2,id:1}]});
+                touchPoints:[{x,y,id:1}]});
+            assert.deepEqual(await centres(p,ids),targets,'Practice tiles moved during a touch drag');
         }
         await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     } finally {await session.detach();}
@@ -100,14 +108,15 @@ async function check(browser,width,height,large=false) {
     await p.click('#practice-submit');assert.equal(await focused(p),'open-practice');
     assert.deepEqual(await snapshot(p),before);
     await open();
-    if (width<500&&!large&&browser.browserType().name()==='chromium') await touchDrag(p,[6,7,11,12]); else await drag(p,[6,7,11,12]);
+    if (width<600&&browser.browserType().name()==='chromium') await touchDrag(p,[6,7,11,12]); else await drag(p,[6,7,11,12]);
     assert.equal(await word(p),'PURR');
     await p.keyboard.press('Escape');assert.equal(await focused(p),'open-practice');
     assert.deepEqual(await snapshot(p),before);
     await p.close();
 }
 run(async browser=>{
-    const sizes=[[1280,800],[375,667],[320,568],[390,844],[667,375],[568,320],[375,667,true],[320,568,true],[568,320,true]];
+    const sizes=[[1280,800],[375,667],[320,568],[390,844],[667,375],[568,320],
+        [375,667,true],[320,568,true],[390,844,true],[568,320,true],[667,375,true]];
     await Promise.all(sizes.map(size=>check(browser,...size)));
     assert.equal(frames.length,0);
 },process.env.CHROME?{channel:'chrome'}:{});

@@ -26,6 +26,11 @@ run(async browser => {
         assert.equal(await p.evaluate(() => APP_VERSION), 'v107.5');
         assert(files.length, 'Expected a fresh asset');
         assert.deepEqual(errors, [], label + ' at startup ' + errors.join(' '));
+        await p.click('#open-practice');
+        await p.waitForSelector('#practice-grid .tile');
+        assert.equal(await p.evaluate(() => [...document.querySelectorAll('.practice-measure')].some(el =>
+            el.getClientRects().length && getComputedStyle(el).visibility === 'visible')), false);
+        await p.keyboard.press('Escape');
         await p.click('#pet-home');
         await start(p);
         await staged(p);
