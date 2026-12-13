@@ -35,6 +35,21 @@ test('activation preserves older engine URLs before deleting old caches',async()
   assert.equal(w.stores.has('spellcoco-rt-1'),false);
   assert.equal((await w.get('engine.js?v=v78')).body,'old engine');
 });
+test('a late request from a previous tab cannot evict or replace the active offline scripts and styles',async()=>{
+  const w=worker();await w.event('install');await w.event('activate');
+  const [name]=w.stores.keys(), cache=w.cache(name);
+  const pinned=(await cache.keys()).map(k=>k.url).filter(url=>url.includes('?v='));
+  assert.ok(pinned.length>10);
+  for(const url of pinned){
+    const path=url.split('/SpellCoco/')[1];
+    await cache.put(url,{ok:true,body:'installed'});
+    assert.equal((await w.get(path)).body,'installed');
+    await w.get(path.replace(/\?v=.*/,'?v=v107.5'));
+  }
+  await new Promise(resolve=>setImmediate(resolve));
+  w.setMode('offline');
+  for(const url of pinned)assert.equal((await w.get(url.split('/SpellCoco/')[1])).body,'installed');
+});
 test('shell falls back on HTTP 5xx and a bounded network timeout',async()=>{
   const w=worker();await w.event('install');w.setMode('5xx');
   const fallback=await w.get('index.html',true);assert.equal(fallback.ok,true);assert.match(fallback.body,/index\.html$/);

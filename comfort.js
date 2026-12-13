@@ -57,7 +57,7 @@ const Comfort = (() => {
     }
     function sound(on, edit = true) {
         soundEnabled = on;
-        if (!on) stopRecordedPurr();
+        if (!on && typeof stopRecordedPurr === 'function') stopRecordedPurr();
         refresh();
         if (edit && on) initAudio(); else updateAudioPrompt();
         if (edit) write(setup, 'sound', on);
@@ -100,7 +100,9 @@ const Comfort = (() => {
     }
     function showVolume() {
         soundVolume = prefs.volume / 100;
-        updateRecordedPurr();
+        // A timed-out navigation can pair an older cached document with
+        // this newer script. That page has the original tone generator.
+        if (typeof updateRecordedPurr === 'function') updateRecordedPurr();
         el('volume-slider').value = el('comfort-volume').value = prefs.volume;
         el('volume-percent').textContent = prefs.volume + '%';
         for (const id of ['volume-slider', 'comfort-volume'])
@@ -163,7 +165,7 @@ function setupDialogs() {
     const dialogs = [...document.querySelectorAll('.modal')];
     if (!dialogs.length) return;
     const exits = {
-        'modal-room': RoomTools.close,
+        'modal-room': () => RoomTools.close(),
         'modal-history': closeHistoryModal,
         'modal-define': () => { DEF_PENDING = null; document.getElementById('modal-define').classList.add('hidden'); },
         'modal-wordreq': () => answerWordRequest(false),

@@ -3,7 +3,9 @@
    list was downloaded on every launch and nothing worked offline.
    - dictionary.txt: stale-while-revalidate. The cached copy answers at once
      and a background request (usually a cheap 304) refreshes it for next time.
-   - every other same-origin GET (the page, engine.js, custom_words.txt, icons):
+   - keep the installed versions of scripts and styles together on a slow
+     navigation. A later release can serve different bytes at the same path.
+   - remaining same-origin GETs (the page, custom_words.txt, icons):
      network first, so an online player always gets the current build; the
      cached copy answers on failure, HTTP 5xx or a 3s shell timeout.
    v84: install precaches the shell and word lists for the first offline launch.
@@ -22,9 +24,10 @@ const SHELL = ['./', 'index.html', 'engine.js?v=v107.7', 'comfort.js?v=v107.7', 
   'icon-192.png', 'icon-512.png', 'icon-512-maskable.png',
   'apple-touch-icon-180.png', 'coco-mark.svg', 'custom_words.txt', 'dictionary.txt'];
 const SHELL_TIMEOUT = 3000;
+const installed = new Set(SHELL.map(p => new URL(p, self.location.href).href));
 
 self.addEventListener('install', (e) => e.waitUntil(
-  caches.open(CACHE).then((c) => c.addAll(SHELL.map((p) => new URL(p, self.location.href).href)))
+  caches.open(CACHE).then((c) => c.addAll([...installed]))
     .then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', (e) => e.waitUntil(
@@ -62,7 +65,8 @@ function keep(req, res) {
     : copy;
   return caches.open(CACHE).then((c) => c.put(key, stored)
     .then(() => c.keys())
-    .then((reqs) => Promise.all(reqs.filter((r) => { const u = new URL(r.url); return !path.endsWith('/engine.js') && u.pathname === path && r.url !== key; }).map((r) => c.delete(r)))))
+    .then((reqs) => Promise.all(reqs.filter((r) => !installed.has(r.url) && !path.endsWith('/engine.js') &&
+      new URL(r.url).pathname === path && r.url !== key).map((r) => c.delete(r)))))
     .catch(() => {});
 }
 function fromNetwork(req, e, shell = false) {
@@ -85,6 +89,10 @@ self.addEventListener('fetch', (e) => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin || req.headers.has('range')) return;
   if (url.pathname.endsWith('/sw.js')) return;
+  if (installed.has(url.href) && url.searchParams.has('v')) {
+    e.respondWith(cached(req).then(hit => hit || fromNetwork(req, e, true)));
+    return;
+  }
   if (url.pathname.endsWith('/dictionary.txt')) {
     e.respondWith(cached(req).then((hit) => {
       const fresh = fromNetwork(req, e);

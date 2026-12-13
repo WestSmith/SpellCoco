@@ -182,7 +182,7 @@ const Place = (() => {
         function placeSpeech(){
             if(bubble.classList.contains('hidden')||!here())return;
             const active=document.activeElement,reading=bubble.scrollTop;
-            const rect=el=>el.getBoundingClientRect();
+            const rect=el=>el?.getBoundingClientRect();
             const box=rect(side),stack=getComputedStyle(side).display==='contents';
             const left=stack?7:Math.max(7,box.left+6),right=stack?innerWidth-7:Math.min(innerWidth-7,box.right-8);
             const viewTop=stack?4:Math.max(4,box.top),viewEnd=stack?innerHeight-4:Math.min(innerHeight-4,box.bottom);
@@ -386,7 +386,7 @@ const Place = (() => {
             // Use the same Replay button in both layouts. Pair it with history
             // on a roomy desk. Keep it next to Zoomies on a short screen and
             // above the dictionary on phones. Keyboard order follows the move.
-            if(mode==='usual'&&!main.hasAttribute('data-snug')&&panel.contains(checker))insert(replay,links,history);
+            if(links&&mode==='usual'&&!main.hasAttribute('data-snug')&&panel.contains(checker))insert(replay,links,history);
             else restore(replay,replayHome);
             shortcut();
             if(focused&&active.isConnected&&!(active===dictKey&&launch.classList.contains('hidden'))&&

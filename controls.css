@@ -233,6 +233,14 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
     background:linear-gradient(158deg,#452552,#3c2448);color:#ffcf91;border-color:#f3b575;
     box-shadow:inset 0 1px #fde5ab21,0 var(--depth) 0 #845154
 }
+/* A cached v107.5 page keeps the effect description beside the button.
+   Leave room for its text even when the new stylesheet arrives first. */
+.coco-row > .coco-info {flex:1 1 auto;min-width:0}
+.coco-row > .coco-info + .btn-coco {width:auto;flex:0 1 auto;max-width:46%}
+.coco-row > .coco-info .coco-desc::before {display:none}
+@container (max-width:22rem) {
+    .coco-row:has(> .coco-info) > :is(.coco-zoom-slot,.coco-paw-slot) {display:none}
+}
 @container (min-width:27em) {
     .coco-row .coco-desc::before {content:"";display:inline-block;vertical-align:.21em;width:.2em;height:.2em;border-radius:50%;background:currentColor;margin-right:.52em}
 }

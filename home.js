@@ -81,7 +81,7 @@ const Home = (() => {
             if(cat.classList.contains('purring'))return;
             if(soundEnabled){initAudio();playPurr()}
             cat.classList.add('purring');
-            setTimeout(()=>cat.classList.remove('purring'),petTime());
+            setTimeout(()=>cat.classList.remove('purring'),typeof petTime==='function'?petTime():1500);
         };
         const saved=lsGet(key,null),cfg=lsGet('spellcoco.settings',null);
         // A returning household gets its familiar local setup immediately.
