@@ -42,7 +42,7 @@
 //   client → server: hello, peek, ping, move, newgame, gameover, coco, push, pushoff
 //   side channel (seated, filtered): side, fx, wordreq/wordok/wordno, undo*, livesel, bond
 //   server → client: welcome, roster, pong, moveok, reject, state, newgame,
-//                    gameover, peer, pushok
+//                    gameover, peer, pushok, rosterchange (watching a rejoin screen only)
 
 const PING = '{"type":"__a","op":"ping"}';
 const PONG = '{"type":"__a","op":"pong"}';
@@ -223,6 +223,17 @@ export class Room {
     return t;
   }
   sockets() { try { return this.state.getWebSockets(); } catch { return []; } }
+  liveSeat(ws, info, now) {
+    return ws.readyState === OPEN && seated(info) && !info.retired && this.lastSeen(ws, info) > now - LIVE_MS;
+  }
+  // A name chooser only needs to know when to repeat its read-only peek.
+  // No seat, match or partner information goes in this signal.
+  rosterChanged() {
+    for (const ws of this.sockets()) {
+      const info = this.info(ws);
+      if (info?.watch && !seated(info) && !info.retired) this.send(ws, { type: "__a", op: "rosterchange" });
+    }
+  }
 
   // A seat can be reclaimed by name. A grant cannot. Recheck the current
   // sockets on each packet, even after waking up from hibernation.
@@ -326,6 +337,7 @@ export class Room {
     }
     this.retire(ws, "closed");
     this.toOthers(ws, { type: "__a", op: "peer", seat: me.seat, present: false });
+    this.rosterChanged();
   }
 
   async onMessage(ws, data) {
@@ -403,7 +415,7 @@ export class Room {
     if (seated(current)) this.clearGrants(m.bond === 1 ? null : ws);
     const epoch = (current?.epoch || 0) + 1;
     const latest = () => ws.readyState === OPEN && this.info(ws)?.epoch === epoch;
-    if (!this.setInfo(ws, { ...this.info(ws), epoch, capable: false })) return;
+    if (!this.setInfo(ws, { ...this.info(ws), epoch, capable: false, watch: false })) return;
     const name = String(m.name || "Player").replace(/[^A-Za-z0-9 '\-]/g, "").slice(0, 24) || "Player";
     const dev = typeof m.dev === "string" && m.dev ? m.dev.slice(0, 40) : null;
     let seats = await this.state.storage.get("seats") || [];
@@ -422,7 +434,7 @@ export class Room {
         if (s === ws) continue;
         const info = this.info(s);
         if (!info || info.seat !== seat || s.readyState !== OPEN) continue;
-        if (this.lastSeen(s, info) > now - LIVE_MS) liveOther = true;
+        if (this.liveSeat(s, info, now)) liveOther = true;
         else this.retire(s, "stale");
       }
       if (liveOther && !(dev && seats[seat].dev && seats[seat].dev === dev)) {
@@ -455,6 +467,7 @@ export class Room {
       const info = this.info(ws);
       if (!info || info.seat !== seat || info.name !== name) return;
       this.toOthers(ws, { type: "__a", op: "peer", seat, name, present: true });
+      this.rosterChanged();
       if (m.bond === 1 && this.setInfo(ws, { ...info, capable: true })) {
         const pair = this.pair(ws);
         if (pair?.b.capable) this.status(pair);
@@ -470,6 +483,20 @@ export class Room {
     // never claims a seat or returns a board, score, device or match ID.
     const g = m?.status === true ? await this.state.storage.get("game") : null;
     const status = g && seatIndex(g.turnIndex) ? { active: g.turnIndex, over: !!g.over } : {};
+    // Opt in only on the chooser. Old clients and Home keep the same reply.
+    // Inspect the same live sockets as hello, including hibernated heartbeats.
+    // Never return device IDs, timestamps or the pairing attachments.
+    const info = this.info(ws);
+    if (m?.watch === true && info && !seated(info) && !info.retired) {
+      const now = Date.now();
+      const connected = seats.map(() => false);
+      for (const s of this.sockets()) {
+        const player = this.info(s);
+        if (this.liveSeat(s, player, now) && seats[player.seat]) connected[player.seat] = true;
+      }
+      status.connected = connected;
+      if (!info.watch) this.setInfo(ws, { ...info, watch: true });
+    }
     this.send(ws, { type: "__a", op: "roster", names: seats.map((s) => s ? s.name : null), full: seats.length >= 2, ...status });
   }
 
