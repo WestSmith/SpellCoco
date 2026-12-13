@@ -1514,8 +1514,8 @@
             <div class="header-right">
                 <div class="sound-controls" role="group" aria-label="Game controls">
                     <button class="btn-icon" id="btn-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-controls="modal-comfort"></button>
-                    <button class="btn-icon" id="btn-mute" aria-label="Game sounds" aria-pressed="true" onclick="toggleMute()" title="Toggle sound"></button>
                     <button type="button" id="net-pill" class="net-pill hidden" aria-label="Room details" aria-haspopup="dialog" aria-controls="modal-room" onclick="RoomTools.open()"></button>
+                    <button class="btn-icon" id="btn-mute" aria-label="Game sounds" aria-pressed="true" onclick="toggleMute()" title="Toggle sound"></button>
                 </div>
                 <input type="range" class="volume-slider" id="volume-slider" aria-label="Volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
                 <div id="timer-display" role="timer" aria-label="Seconds remaining" class="hidden">--</div>

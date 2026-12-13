@@ -659,8 +659,14 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 @container information (min-width:28em) {
     /* Collapse the unused track if a rule or alert control is absent. */
     #game-tools :is(.turn-links,.references,.room-tools) {grid-template-columns:repeat(auto-fit,minmax(50%,1fr))}
-    #game-tools :is(.turn-links,.references,.room-tools):has(> :first-child:not(.hidden) + :not(.hidden)) {
+    #game-tools :is(.turn-links,.references):has(> :first-child:not(.hidden) + :not(.hidden)) {
         background:linear-gradient(#b2a5de70,#b2a5de70) center/1px 58% no-repeat
+    }
+    /* The divider belongs to Alerts. If a browser hides this action,
+       a full-width room link must have no line through the middle. */
+    #game-tools .room-tools #ingame-room:not(.hidden)+#push-row {position:relative}
+    #game-tools .room-tools #ingame-room:not(.hidden)+#push-row::after {
+        content:"";position:absolute;left:0;top:21%;height:58%;width:1px;background:#b2a5de70;pointer-events:none
     }
     #game-tools .ir-hint {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
     #game-tools #ingame-room-code {font-size:1em;margin-left:auto}
