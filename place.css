@@ -80,6 +80,7 @@
 /* Give the usual arrangement its natural order even while measuring a
    previously compact layout. The single-column phone layout is unchanged. */
 #app[data-closer=usual] .player-bar-wrap {order:3}
+#app[data-closer=stack]>.side-panel {display:contents}
 #app[data-closer=usual] .action-zone {order:5}
 #app:is([data-closer=word],[data-closer=scores]) .action-zone {
     order:-8;margin:0 0 9px;gap:7px;padding:7px 9px 11px;--zone-pad:9px;--spelling-height:3.95rem
@@ -335,6 +336,26 @@
 /* Stars are bright enough to be mistaken for punctuation behind a word. */
 body:has(#app:not([inert])) #starfield {opacity:.22}
 #app header::before {display:none}
+#app header .logo-row {overflow:visible}
+#app header .mark-sm {
+    --peek:clamp(52px,16.5cqw,68px);
+    width:var(--peek);height:var(--peek);margin-block:calc((46px - var(--peek)) / 2)
+}
+@media (max-height:675px) {
+    #app header .mark-sm {--peek:52px}
+}
+@media (width < 840px) {
+    #app header .mark-sm {--peek:54px;margin-block:-5px}
+}
+@media (max-height:750px) and (width < 840px) {
+    #app header .mark-sm {--peek:48px;margin-block:-3px}
+}
+@container game-head (max-width:360px) {
+    #app header .mark-sm {--peek:48px}
+}
+@container game-head (max-width:260px) {
+    #app header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) .mark-sm {--peek:24px;margin-block:0}
+}
 #app .logo {
     background-image:linear-gradient(107deg,#ff68ad 3%,#d68bf7 52%,#7da8ff 95%);
     background-size:100%;animation:none;letter-spacing:.002em
@@ -525,26 +546,26 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 }
 #app[data-closer=stack] #coco-lounge::after {display:none}
 @media (min-width:840px) and (min-height:466px) {
-    /* Leave the round on the opposite side and keep the same gap below
-       the scores. The short header and the mini-turn have their own fit. */
-    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-stage {
-        --rest-width:clamp(138px,43cqw,164px)
+    /* Size from the visible pose. The longer, lower silhouette needs room
+       below the score. Move the ledge with his belly, not his ear tips. */
+    #app:is([data-closer=usual],[data-closer=scores]) .player-bar-wrap {
+        --max-rest:clamp(186px,26dvh,224px);
+        --cat-width:min(51cqw,var(--max-rest));
+        --cat-height:calc(var(--cat-width) * 5 / 12);
+        --cat-inset:clamp(-4px,50cqw - var(--cat-width),8px);
+        --cat-drop:calc(var(--cat-height) - 6px);
+        --rest:calc(var(--cat-drop) - .22 * var(--cat-height));
+        margin-bottom:max(0px,var(--cat-drop) - 58px)
     }
-    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-stage .coco-lounge {
-        width:var(--rest-width);height:calc(var(--rest-width) * 5 / 12);
-        bottom:calc(-55px - (var(--rest-width) - 150px) / 4)
+    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-wrap {
+        --max-rest:182px;--cat-drop:calc(var(--cat-height) - 8px)
     }
-    #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-stage .coco-lounge:not(.side-left) {
-        left:calc(100% - var(--rest-width) - 8px)
+    #app[data-closer=scores] .player-bar-wrap {margin-bottom:max(42px,var(--cat-drop) - 11px)}
+    #app:is([data-closer=usual],[data-closer=scores]) .coco-lounge {
+        width:var(--cat-width);height:var(--cat-height);bottom:calc(-1 * var(--cat-drop));
+        left:calc(100% - var(--cat-width) - var(--cat-inset))
     }
-    #app[data-closer=usual]:not([data-snug]) .player-bar-stage {
-        --cat-width:clamp(150px,43cqw,176px);--cat-height:calc(var(--cat-width) * 5 / 12);
-        --rest:43.14px;--cat-drop:calc(var(--rest) + .22 * var(--cat-height))
-    }
-    #app[data-closer=usual]:not([data-snug]) .coco-lounge {
-        width:var(--cat-width);height:var(--cat-height);bottom:calc(-1 * var(--cat-drop))
-    }
-    #app[data-closer=usual]:not([data-snug]) .coco-lounge:not(.side-left) {left:calc(100% - var(--cat-width) - 8px)}
+    #app:is([data-closer=usual],[data-closer=scores]) .coco-lounge.side-left {left:var(--cat-inset)}
     #app[data-closer=usual]:not([data-snug]) .coco-lounge::after {display:none}
     #app[data-closer=usual]:not([data-snug]) .player-bar-stage::after {
         content:"";position:absolute;pointer-events:none;z-index:1;
@@ -651,6 +672,24 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 }
 #app .action-zone .btn-clear:enabled:active {box-shadow:none}
 #app .action-buttons button:disabled {background:#2b25496b;border-color:#736c9b9c}
+/* Only a button that can be pressed should cast a shadow. Empty Clear
+   and Submit share one quiet surface until the player picks a letter. */
+#app .action-buttons:has(#btn-clear:disabled):has(#btn-submit:disabled) {
+    background:#31295491;border-radius:var(--control-radius)
+}
+#app .action-buttons:has(#btn-clear:disabled):has(#btn-submit:disabled) button:disabled {
+    border-color:transparent;background:none;box-shadow:none;position:relative
+}
+#app .action-buttons:has(#btn-clear:disabled) #btn-submit:disabled::after {
+    content:"";position:absolute;left:-6px;height:46%;top:27%;width:1px;background:var(--rule)
+}
+#app .coco-row .btn-coco:disabled {
+    background:transparent;border-color:transparent;box-shadow:none;color:var(--desk-muted)
+}
+#app .coco-row:not(.hidden)+.coco-row:not(.hidden):has(.btn-coco:disabled) {position:relative}
+#app .coco-row:has(.btn-coco:disabled):not(.hidden)+.coco-row:not(.hidden):has(.btn-coco:disabled)::before {
+    content:"";position:absolute;inset:-5px var(--desk-inset) auto;height:1px;background:var(--rule)
+}
 #app .action-zone .btn-replay.fresh {color:#fff0bb}
 #app .action-zone .btn-replay:hover {background:#382f76;border-color:#c0b1ff}
 
@@ -659,8 +698,8 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 #game-tools {
     order:9;container:information / inline-size;min-width:0;flex:none;
     margin:8px 0 4px;border-radius:var(--control-radius);color:var(--ink-soft);
-    background:linear-gradient(148deg,#241e4aeb,#1b1741df);
-    box-shadow:inset 0 1px #837ab0a8,inset 0 -3px #433a75;
+    background:linear-gradient(180deg,#29214c69,transparent);
+    box-shadow:inset 0 1px #837ab0a8;
 }
 #game-tools,#room-link {
     --copy:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='8' width='13' height='13' rx='2.5'/><path d='M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5'/></svg>");
@@ -795,26 +834,31 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
         #app:not([data-snug]) .action-zone .btn-ability {font-size:1.06rem}
         #app:not([data-snug]) #score-preview {font:550 1.1rem/1.15 var(--rounded)}
         #app:not([data-snug]) .ability-bar {margin-block:0}
-        /* Three labelled keys on one strip. A clock or Undo changes the
-           number of rows, so give each action its own face in those cases. */
-        #app[data-closer=usual]:not([data-snug],.watching) .ability-bar:not(:has(#btn-time:not([hidden]),.btn-cancel-swap:not(.hidden))) {
-            background:var(--key-face);box-shadow:var(--key-shadow);border-radius:var(--control-radius);
-            & .btn-ability {
-                position:relative;border-color:transparent;background:none;
-                box-shadow:none;font-weight:550
-            }
-            & .btn-ability:disabled {background:#100b2a54}
-            & .btn-ability:enabled:is(:hover,:focus-visible) {background:#554195}
-            & .btn-ability:enabled:active {background:#201a4e;transform:none}
-            & .btn-ability:not(:first-child)::after {
-                content:"";position:absolute;left:-5px;width:1px;height:50%;background:#b6a7ed99
-            }
-        }
     }
     @container sidebar (min-width:34em) {
         #app:not([data-snug]) #word-area {--word-size:2.8rem}
         #app:not([data-snug]) #word-display:not(.empty,.long,.very-long) {font-size:var(--word-size);letter-spacing:.055em}
         #app:not([data-snug]) #game-tools :is(.turn-links button,summary) {font-size:1.075rem}
+    }
+}
+/* One set of keys across the entire size range. Keep a clock and Undo
+   independent when a timed game or swap needs additional rows. */
+@media (forced-colors:none) {
+    #app .action-zone .ability-bar:not(:has(#btn-time:not([hidden]),.btn-cancel-swap:not(.hidden))) {
+        background:var(--key-face);box-shadow:var(--key-shadow);border-radius:var(--control-radius);
+        & .btn-ability {
+            position:relative;border-color:transparent;background:none;
+            box-shadow:none;font-weight:550
+        }
+        & .btn-ability:disabled {background:#100b2a54}
+        & .btn-ability:enabled:is(:hover,:focus-visible) {background:#554195}
+        & .btn-ability:enabled:active {background:#201a4e;transform:none}
+        & .btn-ability:not(:first-child)::after {
+            content:"";position:absolute;left:-5px;top:25%;width:1px;height:50%;background:#b6a7ed99
+        }
+        @container (max-width:16.3rem) {
+            & .btn-ability:not(:first-child)::after {left:8%;top:-5px;width:84%;height:1px}
+        }
     }
 }
 @media (min-width:840px) and (min-height:821px) {

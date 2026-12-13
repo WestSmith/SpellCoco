@@ -9,6 +9,10 @@ const Place = (() => {
         ready=true;
         const find=s=>main.querySelector(s);
         const side=find('.side-panel'),panel=find('.grid-panel'),header=find('header');
+        // On a WebKit resize the old column's computed display can survive
+        // the media change for the whole next turn. Use the board breakpoints
+        // directly, including the short landscape layout in play.css.
+        const columns=matchMedia('(min-width:840px), (min-width:640px) and (min-height:320px) and (max-height:500px) and (orientation:landscape)');
         const scores=find('.player-bar-wrap'),list=find('#player-list'),lounge=find('#coco-lounge');
         const actions=find('.action-zone'),controls=find('.action-buttons'),submit=find('#btn-submit');
         // The watching seat has a live word in place of Clear and Submit.
@@ -349,7 +353,7 @@ const Place = (() => {
             const fits=()=>playAnchor().getBoundingClientRect().bottom+side.scrollTop<=
                 Math.min(innerHeight,side.getBoundingClientRect().bottom)+.75;
             noticeTurn();
-            const stack=getComputedStyle(side).display==='contents';
+            const stack=!columns.matches;
             if(panel.contains(checker)){
                 // A user style may change buttons without changing the root.
                 const text=getComputedStyle(ability),px=parseFloat(text.fontSize);

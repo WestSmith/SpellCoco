@@ -207,7 +207,8 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
 }
 @media not all and (min-width:840px) {
     #app {
-        --stack-gap:6px;--lounge-space:44px;--lounge-height:56px;--lounge-width:134.4px;
+        --stack-gap:6px;--lounge-height:clamp(63px,18.3vw,84px);--lounge-width:calc(var(--lounge-height) * 2.4);
+        --lounge-space:max(44px,.78 * var(--lounge-height) - 12px);
         --stack-board:min(560px,max(88vw,17.5rem),max(88vmin,min(21rem,100dvh - 14px),min(20rem,340px)));
         gap:var(--stack-gap);container:duel / inline-size
     }
@@ -230,6 +231,10 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         bottom:auto;left:calc(100% - var(--edge) - var(--lounge-width))
     }
     #app[data-closer=stack] .coco-lounge.side-left {left:var(--edge)}
+    /* On the board itself tuck the hanging paw a little higher, leaving
+       the top row's gems and multipliers clear even when he stretches. */
+    #app[data-closer=stack] .coco-reach {translate:0 -6px}
+    #app[data-closer=stack] #grid .tile:nth-child(-n+5) .tile-multiplier {top:0}
     .dict-checker-input {font-size:1rem;min-width:0}
     .dict-checker-row {flex-wrap:wrap}
     .player-bar-wrap {margin-bottom:var(--lounge-space)}
@@ -239,7 +244,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         .mark-sm {width:36px;height:36px}
         .player-card {padding-block:6px 4px}
         header {padding-bottom:1px}
-        #app {--stack-gap:4px;--lounge-space:45px}
+        #app {--stack-gap:4px;--lounge-space:45px;--lounge-height:64px}
         .action-zone {--spelling-height:4rem}
     }
     /* At 250% display scaling plus page zoom a laptop can leave under
@@ -268,7 +273,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) ~ .round-indicator-row {left:14px}
         #app {
             padding-top:calc(3px + env(safe-area-inset-top));
-            --stack-gap:3px;--lounge-space:40px;--lounge-height:48px;--lounge-width:115.2px
+            --stack-gap:3px;--lounge-space:40px;--lounge-height:56px
         }
         .player-score {font-size:min(1.62rem,17.4cqw)}
         .action-zone {--spelling-height:3.9rem;gap:6px;margin-top:2px}
