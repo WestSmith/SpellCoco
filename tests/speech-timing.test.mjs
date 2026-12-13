@@ -20,6 +20,42 @@ function speech(speed=1) {
     return {...c,timer,fire};
 }
 
+test('a remote score that beats its board waits through the walk and rejoins the same score',()=>{
+    const c=speech();
+    c.run('cocoSay("CAT → +12 pts",false,"score:1")');c.fire('flush',0);
+    c.run('clock+=100;FX.loungeUntil=clock+1600;pauseCocoSpeech();cocoSay("⭐ Best possible: 25 pts",false,"score:1")');
+    assert.equal(c.run('COCO_SAY.showing'),false);
+    assert.equal(c.timer('hide'),null);
+    c.fire('flush',0);
+    c.run('clock+=1600;FX.loungeUntil=clock+2200');
+    c.fire('flush',1850,250);
+    assert.equal(c.run('COCO_SAY.showing'),false);
+    c.fire('flush',2200);
+    assert.equal(c.run('COCO_SAY.current.lines.length'),2);
+    assert.match(c.els.get('coco-bubble').innerHTML,/CAT[\s\S]*25 pts/);
+    assert.equal(c.run('COCO_SAY.q.length'),0);
+    c.fire('hide',4900);
+});
+test('motion preserves the remaining reading time and never hides a focused message',()=>{
+    const c=speech(1.75);
+    c.run('cocoSpeak("Ready for my walk.")');c.fire('flush',0);
+    c.run('clock+=2000;FX.loungeUntil=clock+2000;pauseCocoSpeech()');
+    c.fire('flush',0);c.fire('flush',2250);
+    assert.equal(c.timers.get(c.timer('hide')).ms,12000);
+    const bubble=c.els.get('coco-bubble');
+    bubble.focus();bubble.onfocus();
+    c.run('pauseCocoSpeech()');
+    assert.equal(c.doc.activeElement,bubble);assert.equal(c.run('COCO_SAY.showing'),true);
+    assert.equal(c.run('COCO_SAY.paused'),null);
+});
+test('a new game cannot receive a message paused on the previous ledge',()=>{
+    const c=speech();
+    c.run('cocoSpeak("Old news")');c.fire('flush',0);
+    c.run('pauseCocoSpeech();retireGame()');
+    assert.equal(c.timer('flush'),null);
+    assert.equal(c.run('COCO_SAY.paused'),null);
+    assert.equal(c.run('COCO_SAY.showing'),false);
+});
 test('the actual celebration and a split first refill keep their information in the short bubble',()=>{
     const c=speech();
     c.run(`asyncFx({type:'fx',event:'score:1',toast:'MOVIEOLA → +37 pts',celebrate:'Long word! +20 bonus included'});

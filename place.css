@@ -545,6 +545,13 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     pointer-events:none
 }
 #app[data-closer=stack] #coco-lounge::after {display:none}
+#coco-lounge.is-walking .coco-at-rest {visibility:hidden}
+#coco-lounge .coco-stride {
+    position:absolute;inset:0;pointer-events:none;overflow:visible
+}
+#coco-lounge .coco-stride * {animation:none}
+#app .player-bar-wrap:has(.is-walking) .small-round {opacity:0;transition:none}
+#app .player-bar-wrap .small-round {transition:opacity 120ms ease-out}
 @media (min-width:840px) and (min-height:466px) {
     /* Size from the visible pose. The longer, lower silhouette needs room
        below the score. Move the ledge with his belly, not his ear tips. */
@@ -566,8 +573,10 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
         left:calc(100% - var(--cat-width) - var(--cat-inset))
     }
     #app:is([data-closer=usual],[data-closer=scores]) .coco-lounge.side-left {left:var(--cat-inset)}
-    #app[data-closer=usual]:not([data-snug]) .coco-lounge::after {display:none}
-    #app[data-closer=usual]:not([data-snug]) .player-bar-stage::after {
+    /* A ledge belongs to the room. Even in the compact layout, the
+       line and its centre stay put while he crosses between players. */
+    #app:is([data-closer=usual],[data-closer=scores]) .coco-lounge::after {display:none}
+    #app:is([data-closer=usual],[data-closer=scores]) .player-bar-stage::after {
         content:"";position:absolute;pointer-events:none;z-index:1;
         top:calc(100% + var(--rest) - 10px);left:0;right:0;height:20px;
         --swish:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none' viewBox='0 0 360 20'><defs><linearGradient id='g'><stop stop-color='%23ff74af'/><stop offset='.5' stop-color='%23dc95fb'/><stop offset='1' stop-color='%237a9dff'/></linearGradient></defs><g fill='none' stroke='url(%23g)' stroke-width='.85'><path d='M0 10 C60 10 110 -5 180 10 S300 10 360 10' opacity='.72'/><path d='M0 10 C60 10 110 26 180 10 S300 10 360 10' opacity='.72'/></g></svg>");
@@ -948,9 +957,10 @@ body.strong-ink #app :is(.player-card:not(.active),.btn-icon,#btn-replay,#game-t
 body.strong-ink #app .player-card.active {border-color:var(--honey)}
 body.strong-ink #app #word-area {--word-miss:#ffb5c3}
 body.strong-ink #app :is(.logo,#round-indicator) {background:none;color:#fff;-webkit-text-fill-color:currentColor}
-body.strong-ink #app :is(.player-bar-stage,.action-zone)::after,
+body.strong-ink #app .action-zone::after,
 body.strong-ink #app .action-zone::before {display:none}
-body.strong-ink #app:not([data-closer=stack]) .player-bar-stage #coco-lounge::after {display:block;background:var(--honey)}
+body.strong-ink #app .player-bar-stage #coco-lounge::after {background:var(--honey)}
+body.strong-ink #app .player-bar-stage::after {background:linear-gradient(var(--honey),var(--honey)) center/100% 2px no-repeat}
 @media (prefers-contrast:more) {
     #app {--desk-muted:#eeeaff;--ink-soft:#fff;--ink-dim:#e0d8ff}
     #app :is(.player-card:not(.active),.btn-icon,#btn-replay,#game-tools button,#game-tools summary) {border:1px solid var(--control-edge)}
@@ -961,8 +971,11 @@ body.strong-ink #app:not([data-closer=stack]) .player-bar-stage #coco-lounge::af
     #app #game-tools :is(button,summary),#app .player-card,#app header .btn-icon,
     #app .action-zone :is(button,.btn-clear):enabled {border:1px solid ButtonText!important}
     #app .action-zone button:disabled {border:1px solid GrayText!important}
-    #app .player-bar-stage::after,#app .action-zone::before {display:none!important}
-    #app:not([data-closer=stack]) .player-bar-stage #coco-lounge::after {display:block;background:CanvasText;forced-color-adjust:none}
+    #app .action-zone::before {display:none!important}
+    #app .player-bar-stage #coco-lounge::after {background:CanvasText;forced-color-adjust:none}
+    #app:is([data-closer=usual],[data-closer=scores]) .player-bar-stage::after {
+        background:linear-gradient(CanvasText,CanvasText) center/100% 2px no-repeat!important;forced-color-adjust:none
+    }
     #app .player-card.active {outline:3px solid Highlight;outline-offset:-4px}
     #app :is(.logo,#round-indicator,#word-display) {background:none;color:CanvasText;-webkit-text-fill-color:currentColor}
     #app .logo small {-webkit-text-fill-color:CanvasText}

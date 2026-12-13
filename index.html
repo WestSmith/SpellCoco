@@ -736,7 +736,7 @@
             pointer-events:none;z-index:2;
             filter:drop-shadow(0 3px 8px rgba(0,0,0,0.5));
             transform:scaleX(1);
-            transition:left 1.4s cubic-bezier(0.45,0,0.25,1), transform 1.4s ease;
+            transition:none;
         }
         .coco-lounge svg{width:100%;height:100%}
         .coco-lounge.side-left{left:8px;transform:scaleX(-1)}
@@ -2374,6 +2374,7 @@
 <script src="partners.js?v=v107.7"></script>
 <script src="challenge.js?v=v107.7"></script>
 <script src="place.js?v=v107.7"></script>
+<script src="ledge.js?v=v107.7"></script>
 <script src="paw.js?v=v107.7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
@@ -4855,7 +4856,7 @@ function cocoReactionFor(p,r,g){
 // he'd settled). Eyes stay open across a blink if more bubbles are queued.
 // Bubbles pending when the game ends are dropped (the recap carries them).
 function cleanScoreEvent(v){return typeof v==='string'&&/^[A-Za-z0-9:]{1,64}$/.test(v)?v:null}
-const COCO_SAY={dismissedEvents:new Set(),q:[],flushTimer:null,hideTimer:null,showing:false,openAt:0,current:null,dismissed:null,event:null};
+const COCO_SAY={dismissedEvents:new Set(),q:[],flushTimer:null,hideTimer:null,showing:false,openAt:0,current:null,paused:null,dismissed:null,event:null};
 const COCO_MERGE_MS=900,COCO_MIN_SHOW=1700,COCO_BLINK=280,COCO_QUIP_MS=8000;
 function cocoSay(html,standalone,eventId){
     const b=document.getElementById('coco-bubble'),lounge=document.getElementById('coco-lounge');
@@ -4885,12 +4886,36 @@ function cocoSay(html,standalone,eventId){
     _cocoSchedule(0);
 }
 function _cocoSchedule(ms){if(!COCO_SAY.flushTimer)COCO_SAY.flushTimer=setTimeout(_cocoPump,ms)}
+// A remote score can arrive one or more frames before the accepted board.
+// Pause the reading clock under the curtain and resume on the new side.
+// Keep a focused message in place. It belongs to the keyboard reader.
+function pauseCocoSpeech(){
+    const s=COCO_SAY;
+    if(!s.showing||!s.current||document.activeElement===document.getElementById('coco-bubble'))return;
+    clearTimeout(s.hideTimer);clearTimeout(s.flushTimer);
+    s.hideTimer=s.flushTimer=null;
+    s.paused=s.current;
+    s.paused.readMs=Math.max(0,Date.now()-s.openAt);
+    _cocoHide(false);
+    _cocoSchedule(0);
+}
 function _cocoPump(){
     COCO_SAY.flushTimer=null;
-    if(!COCO_SAY.q.length)return;
-    if(game&&game.over){COCO_SAY.q=[];return}
+    if(!COCO_SAY.q.length&&!COCO_SAY.paused)return;
+    if(game&&game.over){COCO_SAY.q=[];COCO_SAY.paused=null;return}
     const wait=Math.max(FX.overlayUntil,FX.loungeUntil)-Date.now();
     if(wait>0){_cocoSchedule(wait+250);return}
+    if(COCO_SAY.paused){
+        const old=COCO_SAY.paused,next=COCO_SAY.q[0];
+        COCO_SAY.paused=null;
+        // Reunite the score and its bonuses if the relay split one event.
+        if(old.event&&next?.event===old.event&&old.lines.length+next.lines.length<=4){
+            old.lines.push(...COCO_SAY.q.shift().lines);
+        }
+        _cocoRender(old);
+        if(COCO_SAY.q.length)_cocoSchedule(0);
+        return;
+    }
     if(COCO_SAY.showing){   // let the current bubble land, then blink-swap
         if(document.activeElement===document.getElementById('coco-bubble'))return; // blur resumes the queue
         // Leave the handoff to the visible bubble's own expiry. Only
@@ -4944,7 +4969,7 @@ function _cocoRender(bub){
     positionSpeech(b,lounge);
     lounge.classList.add('speaking');
     COCO_SAY.current=bub;
-    COCO_SAY.showing=true;COCO_SAY.openAt=Date.now();
+    COCO_SAY.showing=true;COCO_SAY.openAt=Date.now()-(bub.readMs||0);
     const duration=(bub.solo?COCO_QUIP_MS:3800+(bub.lines.length-1)*1200)*Comfort.speech();
     clearTimeout(COCO_SAY.hideTimer);
     const expire=()=>{
@@ -4963,7 +4988,7 @@ function _cocoRender(bub){
         COCO_SAY.hideTimer=setTimeout(expire,Math.max(900,duration-(Date.now()-COCO_SAY.openAt)));
         if(COCO_SAY.q.length)_cocoSchedule(900);
     };
-    COCO_SAY.hideTimer=setTimeout(expire,duration);
+    COCO_SAY.hideTimer=setTimeout(expire,Math.max(900,duration-(bub.readMs||0)));
 }
 // Keep the familiar cheek tail whenever there is space. When zoom or a
 // partially scrolled page leaves no room, place a readable card on the
@@ -5005,7 +5030,7 @@ document.addEventListener('keydown',e=>{
 function cocoSayReset(keepDismissed=false){   // v66: a retired game's words die with it
     clearTimeout(COCO_SAY.flushTimer);clearTimeout(COCO_SAY.hideTimer);
     COCO_SAY.q=[];COCO_SAY.flushTimer=null;COCO_SAY.hideTimer=null;
-    COCO_SAY.current=null;
+    COCO_SAY.current=COCO_SAY.paused=null;
     // Cached untagged continuations keep their event through same-match reloads;
     // cocoSay still expires that identity at the existing 900ms grouping limit.
     if(!keepDismissed){COCO_SAY.dismissed=null;COCO_SAY.event=null;COCO_SAY.dismissedEvents.clear()}
@@ -6688,15 +6713,21 @@ class Game{
         if(lounge){
             const wantLeft=this.turnIndex===this.startIndex;   // v62: left card = play order P1, not seat 0
             if(this._loungeSide===undefined){
+                CocoWalk.stop();
                 this._loungeSide=wantLeft;
                 lounge.classList.toggle('side-left',wantLeft);
             }else if(this._loungeSide!==wantLeft){
                 this._loungeSide=wantLeft;
                 clearTimeout(this._loungeTimer);
-                // v66: bubbles wait for him to SETTLE — amble starts at 1.6s,
-                // the walk transition is 1.4s (Shawn: bubble appeared mid-walk).
-                FX.loungeUntil=Date.now()+3100;
-                this._loungeTimer=setTimeout(()=>lounge.classList.toggle('side-left',wantLeft),1600);
+                // Let the round curtain clear, then wait for his actual travel
+                // time before delivering a new line. Input never waits for him.
+                CocoWalk.stop();
+                FX.loungeUntil=Date.now()+1600;
+                pauseCocoSpeech();
+                this._loungeTimer=setTimeout(()=>{
+                    if(this._dead||this.over||this._loungeSide!==wantLeft)return;
+                    FX.loungeUntil=Date.now()+CocoWalk.go(lounge,wantLeft);
+                },1600);
             }
         }
         document.getElementById('coco-zone').classList.toggle('coco-timer-active',this.cocoTimerActive);
@@ -6787,6 +6818,7 @@ function retireGame(keepDismissed=false){
     if(game.timerInterval)clearInterval(game.timerInterval);
     clearTimeout(game._expireTimer);
     clearTimeout(game._loungeTimer);
+    CocoWalk.stop();
     FX.overlayUntil=0;FX.loungeUntil=0;FX.queue.length=0;
     cocoSayReset(keepDismissed);   // queued lines die; same-match explicit dismissals survive
     if(!document.getElementById('modal-replay').classList.contains('hidden'))closeReplay('none');   // v74: a replay of the old game must not cover the new one
@@ -6889,6 +6921,8 @@ function defineWord(w){
 function renderGameOver(players){
     Pointing.clear();
     if(!Array.isArray(players)||!players.length)return;   // v67.2: never render an empty/cleaned-away recap
+    if(game)clearTimeout(game._loungeTimer);
+    CocoWalk.stop();
     const rb=document.getElementById('btn-rematch');
     if(rb){rb.disabled=false;rb.innerText=NET.mode==='join'?'Ask for rematch':'Rematch'}
     const fb=document.getElementById('btn-replay-final');if(fb)fb.classList.toggle('hidden',!(game&&game.lastTurn));   // v74

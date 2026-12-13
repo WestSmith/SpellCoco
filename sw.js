@@ -12,6 +12,7 @@ const CACHE = 'spellcoco-v107.7';
 const SHELL = ['./', 'index.html', 'engine.js?v=v107.7', 'comfort.js?v=v107.7', 'play.css?v=v107.7', 'controls.css?v=v107.7',
   'home.js?v=v107.7', 'practice.js?v=v107.7', 'home.css?v=v107.7', 'practice.css?v=v107.7',
   'place.css?v=v107.7', 'place.js?v=v107.7', 'paw.css?v=v107.7', 'paw.js?v=v107.7',
+  'ledge.js?v=v107.7',
   'picks.js?v=v107.7', 'stories.js?v=v107.7', 'stories.css?v=v107.7',
   'history.js?v=v107.7', 'partners.js?v=v107.7', 'challenge.js?v=v107.7', 'history.css?v=v107.7', 'challenge.css?v=v107.7',
   'backup.html', 'backup.css?v=v107.7', 'backup.js?v=v107.7',
