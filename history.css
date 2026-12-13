@@ -335,6 +335,7 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     font:670 1em/1 var(--rounded);box-shadow:0 3px #603685;border-radius:.24em;
     margin:0 .15em .11em 0
 }
+.score-letters i::before {content:attr(data-letter)}
 #modal-history .history-play .definable:has(i) {text-decoration:none}
 #modal-history .history-play .definable:hover i {filter:brightness(1.08)}
 #modal-history .history-play .definable:active i {box-shadow:none;transform:translateY(2px)}

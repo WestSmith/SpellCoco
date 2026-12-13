@@ -7200,7 +7200,9 @@ function replaySchedule(){
 // One word, one definition button. The individual letters are decorative.
 function scoreLetters(letters){
     if(!/^[A-Z]{2,25}$/.test(letters))return escHtml(letters);
-    return `<span class="score-letters" data-length="${letters.length}" aria-hidden="true">${[...letters].map(c=>`<i>${c}</i>`).join('')}</span>`;
+    // Keep one unbroken text node for copy, find and voice control. Tile
+    // wrappers otherwise turn PIETY into five space-separated words.
+    return `<span class="sr-only">${letters}</span><span class="score-letters" data-length="${letters.length}" aria-hidden="true">${[...letters].map(c=>`<i data-letter="${c}"></i>`).join('')}</span>`;
 }
 
 // v75: ▶ Replay buttons in the play history and recap (one per round played).
