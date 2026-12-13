@@ -224,6 +224,21 @@
         linear-gradient(transparent,#9143004d) bottom / 100% 7px scroll;
     background-color:var(--coco-cream);background-repeat:no-repeat
 }
+.coco-bubble.speech-slot.speech-total {
+    line-height:1.14;padding:3px 10px;border-radius:14px;
+    max-height:var(--say-height)
+}
+.coco-bubble.speech-total .cb-line:first-child b:first-child {
+    display:block;margin-bottom:.5em
+}
+#app[data-closer=word] .action-zone>#coco-bubble {
+    position:relative;inset:auto;transform:none;width:100%;min-width:0;max-width:100%;
+    min-height:44px;max-height:max(48px,22dvh);font-size:1rem;line-height:1.14;
+    overflow:auto;padding:3px 10px;border-radius:14px;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:var(--coco-deep) var(--coco-cream)
+}
+#app[data-closer=word] .action-zone>#coco-bubble::after {display:none}
+#app[data-closer=word] .action-zone>#coco-bubble.speech-total {max-height:max(44px,1lh + 10px)}
 
 /* At full page zoom, a 16:9 desktop can leave just 480 CSS pixels.
    Spend ornamental padding on tiles and leave the strip below for the book. */

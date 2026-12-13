@@ -67,6 +67,19 @@ async function play(b,w,h,percent,seat,full=true){
     await check(p,full);
     const id=[w,h,percent,seat].join('-');
     await shot(p,'speech-'+id);
+    if((w===682||w===960)&&percent===200){
+        const detail=await p.evaluate(()=>{
+            const rect=e=>e.getBoundingClientRect();
+            const b=document.querySelector('#coco-bubble'),r=rect(b);
+            const title=rect(b.querySelector('b'));
+            const covered=[...document.querySelectorAll('.player-score,.player-gems,.sound-controls,#coco-lounge,.jump-row')].filter(e=>{
+                const t=rect(e);
+                return t.width&&t.top<r.bottom&&t.bottom>r.top&&t.right>r.left&&t.left<r.right;
+            });
+            return {overlap:covered.map(e=>e.id||e.className),whole:title.top>=r.top&&title.bottom<=r.bottom};
+        });
+        assert.deepEqual(detail,{overlap:[],whole:true},id+' score '+JSON.stringify(detail));
+    }
     if(w===1280&&percent===100){
         assert(await p.evaluate(()=>document.getElementById('coco-bubble').classList.contains('speech-by')));
         const a=await p.locator('#player-list .active').boundingBox(),m=await p.locator('#coco-bubble').boundingBox();

@@ -49,7 +49,7 @@ const Place = (() => {
             parent.insertBefore(el,next);
         }
         const restore=(el,mark)=>insert(el,mark.parentNode,mark.nextSibling);
-        const clockHome=marker(timer),cocoHome=marker(lounge),scoresHome=marker(scores),actionsHome=marker(actions);
+        const clockHome=marker(timer),cocoHome=marker(lounge),speechHome=marker(bubble),scoresHome=marker(scores),actionsHome=marker(actions);
         const extra=make('div','mini-turn'),headline=make('div','whose-turn');
         const smallRound=make('span','small-round');
         extra.append(headline);
@@ -198,6 +198,8 @@ const Place = (() => {
             const board=rect(grid);
             const totals=[...list.querySelectorAll('.player-totals,.player-name,.turn-tag')].map(rect);
             const wordBox=rect(word),score=bubble.classList.contains('score-lines');
+            const title=score&&bubble.firstElementChild?.firstChild;
+            const total=title?.nodeName==='B';
             const targets=[focus,rect(controls),rect(timer),rect(input),
                 board.top>=0&&board.bottom<=innerHeight?board:null,wordBox,rect(spelling),board,rect(launch),rect(replay),
                 rect(abilities),rect(pointTools),rect(find('#btn-zoomies')),rect(find('#btn-coco')),...totals];
@@ -207,10 +209,15 @@ const Place = (() => {
                 return b.top>=viewTop&&b.bottom<=viewEnd&&b.left>=3&&b.right<=innerWidth-3&&
                     !avoid.some(r=>visible(r)&&b.right>r.left-4&&b.left<r.right+4&&b.bottom>r.top-4&&b.top<r.bottom+4);
             }
-            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by','speech-rest');
-            // Try the space beside his whiskers. A longer speech grows up
-            // over the other seat, leaving the active player’s name intact.
-            if(mode!=='word'){
+            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by','speech-rest','speech-total');
+            if(mode==='word'){
+                // In the shortest two-column window no overlay can clear the
+                // board and the shortcuts. Scroll with them, after Submit.
+                if(total)bubble.classList.add('speech-total');
+                bubble.scrollTop=reading;
+                return;
+            }else{
+                // Try the space beside his whiskers first.
                 if(!stack&&mode==='usual'){
                     const stage=rect(list),current=rect(list.querySelector('.active')||list);
                     const base=Math.min(face.bottom-6,rect(actions).top-3,wordBox.top-6);
@@ -263,6 +270,27 @@ const Place = (() => {
             bubble.classList.add('edge-speech','speech-slot');
             bubble.style.setProperty('--say-left',Math.ceil(left+(right-left-width)/2)+'px');
             bubble.style.setProperty('--say-width',Math.floor(width)+'px');
+            // A magnified score can otherwise land across both balances.
+            // Borrow the non-interactive wordmark only when the entire
+            // opening score fits there. The full message remains scrollable.
+            if(total&&!stack&&mode==='usual'){
+                const brand=rect(find('.logo-row')),tools=rect(find('.header-right'));
+                if(visible(brand)&&visible(tools)){
+                    const mark=rect(find('.mark-sm'));
+                    const x=Math.ceil(Math.max(left,brand.left,(mark?.right||0)+5));
+                    const w=Math.floor(Math.min(right,tools.left-8)-x);
+                    bubble.classList.add('speech-total');
+                    bubble.style.setProperty('--say-left',x+'px');
+                    bubble.style.setProperty('--say-width',Math.max(1,w)+'px');
+                    bubble.style.setProperty('--say-height',Math.ceil(Math.max(46,brand.height))+'px');
+                    bubble.style.setProperty('--say-top',Math.ceil(Math.max(viewTop,tools.top-1))+'px');
+                    const t=rect(title),b=rect(bubble);
+                    if(w>140&&t.bottom<=b.bottom-3&&clear([...targets,tools])){bubble.scrollTop=reading;return}
+                    bubble.classList.remove('speech-total');
+                    bubble.style.setProperty('--say-left',Math.ceil(left+(right-left-width)/2)+'px');
+                    bubble.style.setProperty('--say-width',Math.floor(width)+'px');
+                }
+            }
             const style=getComputedStyle(bubble);
             const line=parseFloat(style.lineHeight)||1.35*parseFloat(style.fontSize);
             const wanted=Math.min(Math.max(48,line+20),Math.max(44,innerHeight/3));
@@ -277,6 +305,12 @@ const Place = (() => {
             for(const r of [...targets,face])avoid(r);
             const [a,b]=ranges.sort((x,y)=>size(y)-size(x))[0];
             bubble.style.setProperty('--say-height',Math.max(1,Math.floor(b-a))+'px');
+            if(total&&bubble.scrollHeight>bubble.clientHeight+1){
+                bubble.classList.add('speech-total');
+                const h=rect(title).height+10;
+                if(h<=b-a)bubble.style.setProperty('--say-height',Math.max(44,Math.ceil(h))+'px');
+                else bubble.classList.remove('speech-total');
+            }
             const y=a===7?a:b-rect(bubble).height;
             bubble.style.setProperty('--say-top',Math.round(y)+'px');
             bubble.scrollTop=reading;
@@ -304,8 +338,10 @@ const Place = (() => {
                 insert(scores,side,header);
                 insert(actions,side,scores);
                 insert(lounge,extra,headline);
+                controls.after(bubble);
             }else{
                 restore(lounge,cocoHome);
+                restore(bubble,speechHome);
                 if(next==='scores'){
                     insert(actions,side,header);
                     insert(scores,side,actions);
@@ -355,7 +391,7 @@ const Place = (() => {
                 box.bottom+panel.scrollTop<=Math.min(limit.bottom+.75,innerHeight-1);
             // On a short desktop the keyboard jump should never claim
             // the last visible row ahead of the three everyday actions.
-            const after=below&&mode!=='word'?abilities:controls;
+            const after=mode==='word'?bubble:below?abilities:controls;
             if(launch.previousElementSibling!==after)after.after(launch);
             if(near&&document.activeElement===backKey)input.focus({preventScroll:true});
             guide.classList.toggle('hidden',near);
