@@ -2114,7 +2114,7 @@
                 <label class="toggle-switch"><input type="checkbox" id="cfg-cloud-assist" aria-label="Cloud word check" checked><span class="toggle-slider"></span></label>
             </div>
             <p id="cloud-setup-status" role="status"></p>
-            <div class="setting-hint" style="margin-top:0;">When you submit a word missing from the local list, SpellCoco checks it online. Accepted words join your custom words.</div>
+            <div class="setting-hint" style="margin-top:0;">For a word missing from your list, Check &amp; play looks it up online. A match plays the word immediately and adds it to your list.</div>
 
             <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bg-border);">
                 <p style="font-weight:700;margin-bottom:7px;color:var(--ink);font-size:0.98rem;">Custom words <span style="font-weight:400;color:var(--ink-dim);font-size:0.85rem;">(optional)</span></p>
@@ -2511,7 +2511,7 @@
         <section aria-labelledby="settings-words">
             <h3 id="settings-words">Dictionary</h3>
             <label for="comfort-cloud"><span>Cloud word check</span><input type="checkbox" id="comfort-cloud" checked aria-describedby="cloud-help"></label>
-            <p id="cloud-help">If a word you submit is missing from the local list, check it online.</p>
+            <p id="cloud-help">Check &amp; play looks up a missing word online. A match plays it immediately and adds it to your list.</p>
         </section>
         <section id="settings-history" class="hidden" aria-labelledby="settings-pair">
             <h3 id="settings-pair">Keith &amp; Shawn</h3>
@@ -5995,7 +5995,7 @@ class Game{
             &&this.round===request.round&&this.turnIndex===request.turn
             &&this.selection.join(',')===request.selection&&this.calculateCurrentScore().word===w
             &&Comfort.cloudAllowed();
-        quietUI();this.note('📡 Checking '+w+'…');
+        quietUI();
         lookupWord(w,current)
             .then(({found})=>{
                 if(!current())return;
@@ -6004,7 +6004,7 @@ class Game{
                     this.showToast('📖 '+w+' is real — added to custom words!');
                     if(this.calculateCurrentScore().word===w)this.submitWord();
                 }else{
-                    this.showToast(w+' isn’t in the dictionary');SFX.invalid();
+                    this.showToast(w+' wasn’t found online. Try a different spelling.');SFX.invalid();
                 }
             })
             .catch(()=>{
@@ -6502,6 +6502,9 @@ class Game{
         if(Number.isInteger(focused))this.focusTile(focused);
         const calc=this.calculateCurrentScore();
         const wd=document.getElementById('word-display'),sp=document.getElementById('score-preview');
+        // Drop a stale lookup before drawing feedback for a new path.
+        if(this.cloudRequest&&this.selection.join(',')!==this.cloudRequest.selection)this.cancelCloudCheck();
+        const canCheck=this.myTurn&&!calc.isValid&&cloudAssistOn()&&/^[A-Z]{2,15}$/.test(calc.word);
         const watching=!this.myTurn&&!solo&&!this.over&&!!calc.word;
         // Let readers review the letters and the verdict together on demand.
         // This is deliberately outside the live region used for turn changes.
@@ -6517,22 +6520,28 @@ class Game{
             }else if(calc.isValid){
                 sp.innerHTML=`${calc.score} points`+(calc.gemCount>0?` + ${calc.gemCount}${TICON}`:'')+(calc.longBonus>0?` (<span class="bonus-detail">incl. </span>+${calc.longBonus} long<span class="bonus-detail"> word</span>)`:'');
                 sp.style.color='var(--coco-eyes-hi)';
-            } else {
-                sp.innerHTML=calc.word.length===1?'':`${calc.score} pts if accepted`+
-                    (calc.word.length<=15?' <button class="add-word-btn" onclick="addWordFromGame()">＋ add word</button>':'');
-                sp.style.color='var(--ink-soft)';
+            }else if(this.cloudPending){
+                sp.innerHTML='<span role="status">Checking online…</span>';
+                sp.style.color='var(--honey)';
+            }else{
+                const ask=NET.mode!=='local'&&NET.open();
+                const add=ask?'Ask to add':'＋ Add word';
+                const status=dictFileLoaded?'✗ Not found here':dictLoading?'Loading word list…':'Limited word list';
+                sp.innerHTML=calc.word.length===1?'':`${status}<span class="try-value"> · ${calc.score} pts</span>`+
+                    (calc.word.length<=15?` <button type="button" class="add-word-btn" onclick="addWordFromGame()">${add}</button>`:'');
+                sp.style.color=dictFileLoaded?'var(--word-miss)':'var(--ink-soft)';
             }
         }else{wd.innerText=this.pendingSwap?'Tap a tile to swap':(solo&&!this.myTurn?'🐾 Coco is hunting for a word…':'Tap letters to spell');wd.className='empty';sp.innerText='';srAnnounceTurn(this)}
         if(calc.word.length>9)wd.classList.add(calc.word.length>15?'very-long':'long');
         if(calc.word.length>15)wd.scrollLeft=wd.scrollWidth;
         const myTurn=this.myTurn;
         const submit=document.getElementById('btn-submit');
-        // Redrawing a cleared path is a new choice, even on the same turn.
-        if(this.cloudRequest&&this.selection.join(',')!==this.cloudRequest.selection)this.cancelCloudCheck();
-        const canCheck=cloudAssistOn()&&/^[A-Z]{2,15}$/.test(calc.word);
         submit.disabled=this.over||!myTurn||!!this.cloudPending||(!calc.isValid&&!canCheck);
-        submit.innerText=this.cloudPending?'Checking…':'Submit';
-        submit.setAttribute('aria-label',!myTurn||!calc.word?'Submit':`Submit ${calc.word}${calc.isValid?', '+calc.score+' points, '+calc.gemCount+' treats':''}`);
+        submit.innerText=this.cloudPending?'Checking…':canCheck?'Check & play':'Submit';
+        submit.title=(canCheck?'Check online and play immediately if found':'Submit')+' (Ctrl or Command + Enter)';
+        submit.setAttribute('aria-label',this.cloudPending?'Checking '+calc.word+' online':
+            canCheck?`Check & play ${calc.word}. A match online plays it immediately for ${calc.score} points.`:
+            !myTurn||!calc.word?'Submit':`Submit ${calc.word}${calc.isValid?', '+calc.score+' points, '+calc.gemCount+' treats':''}`);
         document.getElementById('btn-clear').disabled=this.selection.length===0||!myTurn;
         const p=this.currentPlayer;
         document.getElementById('btn-shuffle').disabled=!myTurn||this.pendingSwap||p.gems<CONFIG.costs.shuffle;

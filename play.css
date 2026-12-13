@@ -98,10 +98,13 @@ button.definable:hover {color:var(--gold-hi);text-decoration:underline}
    backtracking. The text and symbols also work in forced colours. */
 #word-display:is(.listed,.unlisted) {transition:none}
 #word-display.listed, #word-display.listed + #score-preview {color:var(--coco-eyes-hi)}
-#word-display.unlisted, #word-display.unlisted + #score-preview {color:#ff9bad}
+#word-area {--word-miss:#ff9bad}
+#word-display.unlisted, #word-display.unlisted + #score-preview {color:var(--word-miss)}
+#score-preview .try-value {color:var(--ink-soft);white-space:nowrap}
 #score-preview {margin:0;line-height:1.15;font-size:clamp(.95rem,5.2cqw,1.05rem);max-width:100%;overflow-wrap:anywhere}
 #score-preview:empty {display:none}
-#score-preview .add-word-btn {min-height:32px;margin:0 0 0 6px;padding:4px 9px;color:var(--purple-hi);font-size:.95rem;vertical-align:middle}
+#score-preview .add-word-btn {min-height:32px;margin:0 0 0 6px;padding:4px 9px;color:var(--ink-soft);border-color:var(--control-edge);background:var(--control);font:550 .96rem/1.1 var(--rounded);vertical-align:middle}
+#score-preview .add-word-btn:hover {color:white;background:#403476}
 #score-preview .ticon,.player-gems .ticon {font-size:inherit}
 /* A recovered swap is easy to find even when abilities sit below the fold. */
 .action-zone:has(#word-display.empty):has(#btn-undo-swap:not(.hidden)) #word-display {visibility:hidden}

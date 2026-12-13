@@ -76,3 +76,43 @@ test('older connections use the same local result and long words keep their size
     assert.equal(word(c)[1],'unlisted very-long');
     assert.deepEqual(c.sent,[]);
 });
+
+test('Check & play, a word request and an ordinary Submit have distinct labels and actions',()=>{
+    const c=client();
+    c.load(board(),watch+`
+        NET.myIndex=NET.seat=0;NET.connected=true;NET.transport="relay";NET.ws={readyState:1};
+        buildTrie(["CAT"]);dictFileLoaded=true;document.getElementById("cfg-cloud-assist").checked=true;
+    `);
+    const sp=c.els.get('score-preview'),submit=c.els.get('btn-submit');
+    c.run('game.handleTileClick(0);game.handleTileClick(1)');
+    assert.match(sp.innerHTML,/Not found here/);
+    assert.match(sp.innerHTML,/Ask to add/);
+    assert.doesNotMatch(sp.innerHTML,/if accepted/i);
+    assert.equal(submit.innerText,'Check & play');
+    assert.match(submit.getAttribute('aria-label'),/CA.*immediately/);
+    assert.equal(c.sent.some(m=>m.type==='wordreq'),false);
+    c.run('game.handleTileClick(2)');
+    assert.equal(submit.innerText,'Submit');
+    assert.match(sp.innerHTML,/points/);
+    assert.doesNotMatch(sp.innerHTML,/Ask to add/);
+    c.run('navigator.onLine=false;game.handleTileClick(2)');
+    assert.equal(submit.disabled,true);
+    assert.equal(submit.innerText,'Submit');
+    assert.doesNotMatch(submit.title,/online/);
+});
+test('a lookup reports progress in place and backtracking immediately replaces its message',async()=>{
+    const c=client(()=>new Promise(()=>{}));
+    c.load(board(),'buildTrie(["CAT"]);dictFileLoaded=true;document.getElementById("cfg-cloud-assist").checked=true');
+    c.run('game.handleTileClick(0);game.handleTileClick(1)');
+    const sp=c.els.get('score-preview'),submit=c.els.get('btn-submit');
+    assert.match(sp.innerHTML,/Add word/);
+    c.run('game.submitWord()');
+    assert.match(sp.innerHTML,/Checking online/);
+    assert.doesNotMatch(sp.innerHTML,/add-word-btn/);
+    assert.equal(submit.disabled,true);
+    c.run('game.handleTileClick(2)');
+    assert.equal(submit.disabled,false);
+    assert.equal(submit.innerText,'Submit');
+    assert.match(sp.innerHTML,/points/);
+    assert.equal(c.run('game.cloudPending'),false);
+});
