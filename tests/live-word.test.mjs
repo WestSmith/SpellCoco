@@ -77,7 +77,7 @@ test('older connections use the same local result and long words keep their size
     assert.deepEqual(c.sent,[]);
 });
 
-test('Check & play, a word request and an ordinary Submit have distinct labels and actions',()=>{
+test('Submit keeps its name for automatic checks and stays separate from a word request',()=>{
     const c=client();
     c.load(board(),watch+`
         NET.myIndex=NET.seat=0;NET.connected=true;NET.transport="relay";NET.ws={readyState:1};
@@ -85,10 +85,11 @@ test('Check & play, a word request and an ordinary Submit have distinct labels a
     `);
     const sp=c.els.get('score-preview'),submit=c.els.get('btn-submit');
     c.run('game.handleTileClick(0);game.handleTileClick(1)');
-    assert.match(sp.innerHTML,/Not found here/);
+    assert.match(sp.innerHTML,/Checks online on submit/);
     assert.match(sp.innerHTML,/Ask to add/);
     assert.doesNotMatch(sp.innerHTML,/if accepted/i);
-    assert.equal(submit.innerText,'Check & play');
+    assert.equal(submit.innerText,'Submit');
+    assert.match(submit.title,/automatically checks/);
     assert.match(submit.getAttribute('aria-label'),/CA.*immediately/);
     assert.equal(c.sent.some(m=>m.type==='wordreq'),false);
     c.run('game.handleTileClick(2)');
@@ -108,6 +109,7 @@ test('a lookup reports progress in place and backtracking immediately replaces i
     assert.match(sp.innerHTML,/Add word/);
     c.run('game.submitWord()');
     assert.match(sp.innerHTML,/Checking online/);
+    assert.equal(submit.innerText,'Submit');
     assert.doesNotMatch(sp.innerHTML,/add-word-btn/);
     assert.equal(submit.disabled,true);
     c.run('game.handleTileClick(2)');
@@ -115,4 +117,33 @@ test('a lookup reports progress in place and backtracking immediately replaces i
     assert.equal(submit.innerText,'Submit');
     assert.match(sp.innerHTML,/points/);
     assert.equal(c.run('game.cloudPending'),false);
+});
+
+test('a negative answer stays on the current path and goes away when the player edits it',async()=>{
+    let calls=0;
+    const c=client(async()=>{calls++;return {status:404,ok:false}});
+    c.load(board(),'buildTrie(["CAT"]);dictFileLoaded=true;document.getElementById("cfg-cloud-assist").checked=true');
+    c.run('game.handleTileClick(0);game.handleTileClick(1)');
+    const sp=c.els.get('score-preview');
+    assert.equal(calls,0);
+    c.run('game.submitWord()');await flush();
+    assert.equal(calls,1);
+    assert.match(sp.innerHTML,/Not found online/);
+    assert.equal(c.run('game.turns.length'),0);
+    c.run('game.handleTileClick(2);game.handleTileClick(2)');
+    assert.match(sp.innerHTML,/Checks online on submit/);
+    assert.equal(calls,1);
+});
+
+test('connectivity changes refresh Submit without looking up an unfinished spelling',()=>{
+    const c=client(()=>assert.fail('connection changes must not check a word'));
+    c.load(board(),'buildTrie(["CAT"]);dictFileLoaded=true;document.getElementById("cfg-cloud-assist").checked=true');
+    c.run('game.handleTileClick(0);game.handleTileClick(1);navigator.onLine=false');
+    c.events['window:offline'].forEach(f=>f());
+    assert.equal(c.els.get('btn-submit').disabled,true);
+    assert.match(c.els.get('score-preview').innerHTML,/Not found here/);
+    c.run('navigator.onLine=true');
+    c.events['window:online'].forEach(f=>f());
+    assert.equal(c.els.get('btn-submit').disabled,false);
+    assert.match(c.els.get('score-preview').innerHTML,/Checks online on submit/);
 });

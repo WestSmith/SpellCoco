@@ -6,7 +6,7 @@ SPELLCOCO v107.6 — Watch a word take shape
 
 - After the first letter, your opponent’s word turns green with “✓ Valid here” or coral with “✗ Not found here”. The result follows the tiles as they add or remove letters.
 - The check uses the dictionary on your device. Your opponent may have different personal words or get a match from the cloud when they submit.
-- On your turn, “Check & play” looks up a missing word online and plays it immediately on a match. “Ask to add” asks the other player to add the word to both lists. A word already on your list still uses Submit.
+- Submit keeps its name. With Cloud word check on, Submit automatically checks a missing word online and plays it on a match. “Ask to add” asks the other player to add the word to both lists.
 
 SPELLCOCO v107.5 — Rejoin with your name
 

@@ -2114,7 +2114,7 @@
                 <label class="toggle-switch"><input type="checkbox" id="cfg-cloud-assist" aria-label="Cloud word check" checked><span class="toggle-slider"></span></label>
             </div>
             <p id="cloud-setup-status" role="status"></p>
-            <div class="setting-hint" style="margin-top:0;">For a word missing from your list, Check &amp; play looks it up online. A match plays the word immediately and adds it to your list.</div>
+            <div class="setting-hint" style="margin-top:0;">Submit automatically checks missing words online. A match plays the word and adds it to your list.</div>
 
             <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bg-border);">
                 <p style="font-weight:700;margin-bottom:7px;color:var(--ink);font-size:0.98rem;">Custom words <span style="font-weight:400;color:var(--ink-dim);font-size:0.85rem;">(optional)</span></p>
@@ -2513,7 +2513,7 @@
         <section aria-labelledby="settings-words">
             <h3 id="settings-words">Dictionary</h3>
             <label for="comfort-cloud"><span>Cloud word check</span><input type="checkbox" id="comfort-cloud" checked aria-describedby="cloud-help"></label>
-            <p id="cloud-help">Check &amp; play looks up a missing word online. A match plays it immediately and adds it to your list.</p>
+            <p id="cloud-help">Submit automatically checks missing words online. A match plays the word and adds it to your list.</p>
         </section>
         <section id="settings-history" class="hidden" aria-labelledby="settings-pair">
             <h3 id="settings-pair">Keith &amp; Shawn</h3>
@@ -5410,8 +5410,9 @@ function isValidWord(w){if(typeof w!=='string'||w.length<2)return false;return t
 // An invite can restore a selection before the full word list arrives.
 // Recheck it locally, without sending a move or asking the cloud.
 function refreshWatchedWord(){
-    if(game&&!game.over&&!game._dead&&!game.myTurn&&!game.currentPlayer.isCoco&&game.selection.length>1)
-        showWatchedCheck(game.calculateCurrentScore().isValid);
+    if(!game||game.over||game._dead||game.currentPlayer.isCoco||game.selection.length<2)return;
+    if(game.myTurn)quietUI();
+    else showWatchedCheck(game.calculateCurrentScore().isValid);
 }
 function showWatchedCheck(found){
     // Only the speller can check the cloud, add a word or submit. Private
@@ -5425,6 +5426,13 @@ function showWatchedCheck(found){
 }
 // v45: cloud word check — is the toggle on and do we (probably) have internet?
 function cloudAssistOn(){const t=document.getElementById('cfg-cloud-assist');return !!(t&&t.checked)&&navigator.onLine!==false}
+// Repaint the current path on a connection change. Never send a word just
+// because the network is back, or while either player is still typing.
+for(const event of ['online','offline'])window.addEventListener(event,()=>{
+    if(!game||game._dead||game.over||!game.myTurn||game.selection.length<2)return;
+    if(event==='offline'&&game.cloudPending)game.cancelCloudCheck();
+    quietUI();
+});
 
 function calcBasePoints(word) {
     let pts = 0;
@@ -5895,7 +5903,7 @@ class Game{
         const r=this.calculateCurrentScore();
         if(!r.isValid){
             // v45: before saying no, ask the cloud — the local list may just be behind
-            if(this.cloudPending){this.note('📡 Still checking…');return}
+            if(this.cloudPending)return;
             if(cloudAssistOn()&&/^[A-Z]{2,15}$/.test(r.word)){this.cloudCheckWord(r.word);return}
             this.note('Not a valid word!');SFX.invalid();return
         }
@@ -6006,6 +6014,7 @@ class Game{
                     this.showToast('📖 '+w+' is real — added to custom words!');
                     if(this.calculateCurrentScore().word===w)this.submitWord();
                 }else{
+                    this.cloudMiss=w;
                     this.showToast(w+' wasn’t found online. Try a different spelling.');SFX.invalid();
                 }
             })
@@ -6516,6 +6525,7 @@ class Game{
         // Drop a stale lookup before drawing feedback for a new path.
         if(this.cloudRequest&&this.selection.join(',')!==this.cloudRequest.selection)this.cancelCloudCheck();
         const canCheck=this.myTurn&&!calc.isValid&&cloudAssistOn()&&/^[A-Z]{2,15}$/.test(calc.word);
+        if(!canCheck||this.cloudMiss!==calc.word)this.cloudMiss='';
         const watching=!this.myTurn&&!solo&&!this.over&&!!calc.word;
         // Let readers review the letters and the verdict together on demand.
         // This is deliberately outside the live region used for turn changes.
@@ -6537,10 +6547,11 @@ class Game{
             }else{
                 const ask=NET.mode!=='local'&&NET.open();
                 const add=ask?'Ask to add':'＋ Add word';
-                const status=dictFileLoaded?'✗ Not found here':dictLoading?'Loading word list…':'Limited word list';
+                const status=this.cloudMiss?'✗ Not found online':canCheck?'Checks online on submit':
+                    dictFileLoaded?'✗ Not found here':dictLoading?'Loading word list…':'Limited word list';
                 sp.innerHTML=calc.word.length===1?'':`${status}<span class="try-value"> · ${calc.score} pts</span>`+
                     (calc.word.length<=15?` <button type="button" class="add-word-btn" onclick="addWordFromGame()">${add}</button>`:'');
-                sp.style.color=dictFileLoaded?'var(--word-miss)':'var(--ink-soft)';
+                sp.style.color=canCheck&&!this.cloudMiss?'var(--honey)':dictFileLoaded?'var(--word-miss)':'var(--ink-soft)';
             }
         }else{wd.innerText=this.pendingSwap?'Tap a tile to swap':(solo&&!this.myTurn?'🐾 Coco is hunting for a word…':'Tap letters to spell');wd.className='empty';sp.innerText='';srAnnounceTurn(this)}
         if(calc.word.length>9)wd.classList.add(calc.word.length>15?'very-long':'long');
@@ -6548,10 +6559,10 @@ class Game{
         const myTurn=this.myTurn;
         const submit=document.getElementById('btn-submit');
         submit.disabled=this.over||!myTurn||!!this.cloudPending||(!calc.isValid&&!canCheck);
-        submit.innerText=this.cloudPending?'Checking…':canCheck?'Check & play':'Submit';
-        submit.title=(canCheck?'Check online and play immediately if found':'Submit')+' (Ctrl or Command + Enter)';
-        submit.setAttribute('aria-label',this.cloudPending?'Checking '+calc.word+' online':
-            canCheck?`Check & play ${calc.word}. A match online plays it immediately for ${calc.score} points.`:
+        submit.innerText='Submit';
+        submit.title=(canCheck?'Submit automatically checks this word online':'Submit')+' (Ctrl or Command + Enter)';
+        submit.setAttribute('aria-label',this.cloudPending?'Submit. Checking '+calc.word+' online':
+            canCheck?`Submit ${calc.word}. A match online plays it immediately for ${calc.score} points.`:
             !myTurn||!calc.word?'Submit':`Submit ${calc.word}${calc.isValid?', '+calc.score+' points, '+calc.gemCount+' treats':''}`);
         document.getElementById('btn-clear').disabled=this.selection.length===0||!myTurn;
         const p=this.currentPlayer;
