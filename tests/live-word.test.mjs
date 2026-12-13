@@ -16,6 +16,21 @@ function word(c){
     const wd=c.els.get('word-display');
     return [wd.innerText,wd.className.trim(),c.els.get('score-preview').innerText];
 }
+test('visible and spoken prices stay together when costs change in a resumed game',()=>{
+    const c=client();
+    c.load(board());
+    for(const price of [1,4,2,1]){
+        c.run(`showPrice('btn-shuffle','Shuffle',${price});
+            showCocoAction('btn-zoomies','zoomies','Zoomies',${price},'Reroll every letter');`);
+        const unit=price===1?' treat':' treats';
+        const key=c.els.get('btn-shuffle');
+        assert.equal(key.getAttribute('aria-label'),'Shuffle '+price+unit);
+        assert.match(key.innerHTML,new RegExp('<span class="cost">'+price+'<span'));
+        assert.equal(c.els.get('zoomies-cost').textContent,String(price));
+        assert.equal(c.els.get('zoomies-unit').textContent,unit);
+        assert.equal(c.els.get('zoomies-desc').textContent,'Reroll every letter');
+    }
+});
 test('the watching player sees a live check on tap, extension, backtrack and clear without submitting',()=>{
     const c=client(()=>assert.fail('a preview cannot make a cloud request'));
     c.load(board(),watch+'buildTrie(["CAT"]);dictFileLoaded=true;document.getElementById("cfg-cloud-assist").checked=true');

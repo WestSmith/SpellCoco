@@ -59,3 +59,20 @@ test('a long played word remains readable without presenting a dead definition l
     assert.match(read(html),/COUNTERPRODUCTIVE \+1234/);
     assert.doesNotMatch(html,/defineWord|openReplayFor/);
 });
+
+test('a scorecard prints player and word text literally and creates just one control for a tiled word', () => {
+    const c=client();
+    c.load(state());
+    c.run(`game.players[0].name='K & <b>Shawn</b>';
+        game.players[0].wordsPlayed=[
+            {round:1,word:'<i>COCO</i>',score:8},
+            {round:1,word:'PIETY',score:12}
+        ];`);
+    const html=show(c);
+    assert.match(c.els.get('history-player-name').innerHTML,/K &amp; &lt;b&gt;Shawn&lt;\/b&gt;/);
+    assert.match(html,/&lt;i&gt;COCO&lt;\/i&gt;/);
+    assert.equal(html.match(/aria-label="Define /g).length,1);
+    assert.match(html,/aria-label="Define PIETY"/);
+    assert.equal(html.match(/<i>[A-Z]<\/i>/g).length,5);
+    assert.match(html,/class="score-letters" data-length="5" aria-hidden="true"/);
+});

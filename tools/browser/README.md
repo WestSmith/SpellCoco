@@ -9,23 +9,24 @@ npm ci --prefix tools/preview --ignore-scripts --no-audit --no-fund
 export LAB="$(mktemp -d)"
 npm install --prefix "$LAB" --no-audit --no-fund playwright@1.56.1 @axe-core/playwright@4.14.1
 "$LAB/node_modules/.bin/playwright" install chromium webkit
-export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107.5"
+export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107.6"
 export PORT=4483 LEGACY_PORT=4482 AXE=1 SHOTS="$LAB/images"
-mkdir -p "$LAB/v102" "$LAB/v107.3" "$LAB/v107.5"
+mkdir -p "$LAB/v102" "$LAB/v107.3" "$LAB/v107.5" "$LAB/v107.6"
 git archive safety/v102-main | tar -x -C "$LAB/v102"
 git archive review/v107.3 | tar -x -C "$LAB/v107.3"
 git archive review/v107.5-final | tar -x -C "$LAB/v107.5"
+git archive HEAD | tar -x -C "$LAB/v107.6"
 node tools/preview.mjs --root "$SNAPSHOT_ROOT" --port "$PORT" --data "$LAB/rooms" \
     --legacy-root "$LAB/v102" --legacy-port "$LEGACY_PORT" &
 preview_pid=$!
 ```
 
-The three tags are local review checkpoints. If working in another checkout, use equivalent local archives. Wait until both loopback addresses have appeared.
+The three historical tags are local review checkpoints. If working in another checkout, use equivalent local archives. Wait until both loopback addresses have appeared.
 
 ## Exercise the game
 
 ```sh
-for suite in play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact
+for suite in live-word player-history perch abilities play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact
 do
     node "tools/browser/$suite.cjs" || break
 done
@@ -36,6 +37,10 @@ kill -INT "$preview_pid"
 - `play` covers the board, touch and nested dialogs. `home` exercises invitations, pinned games and the keyboard at reduced viewport heights. `keyboard` and `magnification` check focus position, text wrapping and navigation. `AXE=1` runs selected WCAG 2.0/2.1 A and AA checks. Automated audits cannot replace people using assistive technology.
 - `compact` plays a real move on the local relay, then changes the second player's text size and viewport while a word stays selected. It checks every tile, both balances, the toolbar, the three abilities, Zoomies, Replay, Coco’s jokes and four kinds of dictionary result, including a 15-letter word. The last move must arrive intact at the other seat.
 - `rejoin` opens invitations, pastes a link or code, tests invalid inputs, and moves an established seat between isolated browser profiles. It checks disabled names, keyboard focus, changes while the chooser is open, connection recovery and the return of both players. To check the fallback, start the preview with `--relay-root "$LAB/v107.3"` and run `LEGACY_RELAY=1 node tools/browser/rejoin.cjs`.
+- `live-word` connects two seats, extends CAT to CATZ, backtracks and submits CATS. It checks local additions, keyboard focus, forced colours, the room button’s spoken name and stable positions for the word, Submit and abilities.
+- `player-history` checks the per-round scorecard, Replay, definitions and the long-game layout at normal and enlarged text sizes.
+- `perch` measures the drawn cat against the ledge in both turn states at 16 sizes, including portrait and landscape phones with enlarged text.
+- `abilities` checks the cost labels, keyboard focus, widths and target sizes of Shuffle, Zoomies and every letter in the Swap picker. Cancelling must leave the game and the treat balance unchanged.
 - `settings` checks all three gear buttons, keyboard return, reflow, cross-tab preferences, dictionary checks and storage failures.
 - `automatic` plays two full games, changes the host, reloads during a turn, checks the rematch and stops saving in a separate tab. A guest on the same device cannot restore a regular pair from the names.
 - `interface` checks the Home shortcut, setup navigation, focus order, touch targets, large text and secondary actions.
@@ -51,8 +56,8 @@ kill -INT "$preview_pid"
 
 ```sh
 node --test tools/preview/preview.test.mjs
-node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v107.3" \
-    --current "$LAB/v107.5" --work "$LAB/rehearsals"
+node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v107.5" \
+    --current "$LAB/v107.6" --work "$LAB/rehearsals"
 ```
 
 The rehearsal builds independent profiles, room snapshots and cached shells. It writes a results file below the requested work directory. Use only test data in this directory. Room snapshots and browser profiles can contain test identity material. The game’s password-protected backup does not include the relay’s storage.

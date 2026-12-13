@@ -45,7 +45,7 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 
 - 196k-word dictionary (NWL2023) with a custom word list you can grow in-game
 - Best-possible score feedback after a played word, then word reveals and efficiency in the recap
-- Replay swaps, shuffles and the word path from any round by opening a player’s card
+- Open a player’s card to compare each word with the board best and replay the swaps, shuffles and word path from that round
 - Tap any played word for its definition
 - Settings for motion, reading time, contrast, path numbering, sound and Cloud word check
 - From a tile, press **D** to look up a word. Press **Escape** in the dictionary or scores to return to that tile with your path intact
@@ -58,6 +58,20 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 - My Online Games list on the start screen shows whose turn it is in every room you're in
 - Installable as an app (Add to Home Screen); after one online visit, local and solo games work offline
 - Bi pride palette with Coco's ginger, cream, and green as the reward colors
+
+## Following a turn
+
+The star under the scores marks the centre of Coco’s ledge. The colour stripe and turn label show who is playing. On your turn, the pink **Submit** button plays the word. The violet keys below it show ability costs. In an online game, the gold paw marks **Zoomies** on your turn and **Coco Attack** when you’re watching, if enabled. Each paw button includes the price and the effect.
+
+Choose either player to open their **scorecard** for this game. The stars follow the rounds. Tap a word to look it up, or choose **Replay** to watch the move. The board best and best with a swap show points while a match is in progress. Their words appear after the game ends. The totals at the top count treats earned and spent separately.
+
+## Checking a word
+
+The game loads its bundled dictionary and custom words at startup. The free dictionary box and the word you see your partner building use the list on your device. A different personal list or an online match can change what the other player can submit.
+
+**Cloud word check** starts on and remembers your choice in Settings. When you press **Submit** in the online build, an unlisted word of 2 to 15 letters is checked automatically if you’re connected. A match adds it to your list and plays it immediately. Changing the letters or turning off the setting cancels the pending play. **Ask to add** is a separate request to your partner.
+
+Only a submitted word that needs a check or an explicit request for a definition goes to a dictionary service. The game uses Wiktionary first and can fall back to DictionaryAPI. Your opponent sees your live selection through the room. The local review server disables outside lookups.
 
 ## History and sharing
 

@@ -4,9 +4,17 @@ Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
 SPELLCOCO v107.6 — Watch a word take shape
 
+- Scores, treats and last words line up across the two players. The divider meets the star at the centre of Coco’s ledge. When you watch a turn, the word fills the space that Clear and Submit usually take.
+- Zoomies and Coco Attack each have one button with the name, price and effect together. The Swap picker gives every letter a full-size target, including Y and Z.
 - After the first letter, your opponent’s word turns green with “✓ Valid here” or coral with “✗ Not found here”. The result follows the tiles as they add or remove letters.
 - The check uses the dictionary on your device. Your opponent may have different personal words or get a match from the cloud when they submit.
 - Submit keeps its name. With Cloud word check on, Submit automatically checks a missing word online and plays it on a match. “Ask to add” asks the other player to add the word to both lists.
+- Tap a player to see their scorecard. Follow the stars down the rounds, tap a word for its definition or replay the turn. Points line up beneath the total on wide screens. Each round shows bonuses, treats and comparisons without revealing an unplayed word during the game.
+- Replay keeps the board still when captions change length. Definitions, Replay and ability dialogs use the same controls as the scorecard.
+- Phone letters are larger and heavier where there is room. The board, gems and printed values keep their size.
+- Pair history, letter values, the long word bonus, the room code and turn alerts now share one area. The room code can wrap at large text sizes.
+- Coco’s score bubble keeps the bonus beside the points, with comparisons below. On wide screens a little constellation lights up when a word matches. It steps aside for long words, large text and high contrast.
+- Keyboard focus survives an update to the add-word action. Windows high contrast gets visible tile boundaries, selected letters and focus outlines.
 
 SPELLCOCO v107.5 — Rejoin with your name
 
