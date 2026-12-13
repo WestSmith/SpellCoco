@@ -2,9 +2,15 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
-SPELLCOCO v107.7 — Design study for local review
+SPELLCOCO v107.7 — Coco on the ledge · Local review
 
-- Try the study on its own local address. No production release.
+- Coco peeks over the logo with one paw hanging further down. His resting pose follows his white bib, pale orange stripes and white-tipped tail. He has different expressions at setup, during the game and at the finish.
+- When play changes sides, Coco gets up and walks across the ledge. Reduced motion moves him directly to his new spot. You can keep spelling while he walks. Score messages wait for him to settle and a focused message stays open.
+- The private preview can play a recording on a tap or loop it while you hold Coco. Audio files stay outside the source tree.
+- Settings, room information and sound share one row. The room button opens the roster and rejoin details. The board keeps its size and the frame follows its rounded corners.
+- While you watch, you can see the word and its local dictionary result. If both players allow pointing and the room supports it, choose Point to a tile to share a temporary paw print. An ordinary tap explains whose turn it is. Neither action uses treats or plays a letter.
+- Every word on the scorecard uses letter tiles, including long words. The total sits with the player’s name. The result shows the final scores and any bonus from saved treats before a rematch.
+- This build is for local review. The v102 scoring rules, word lists, difficulty settings and draw order are unchanged.
 
 SPELLCOCO v107.6 — Watch a word take shape
 

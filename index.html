@@ -2591,10 +2591,12 @@ function prewarmSolver(){
     _prewarmT=typeof requestIdleCallback==='function'?requestIdleCallback(run,{timeout:1500}):setTimeout(run,400);
 }
 
+// Preserve the v102 mood table, including its legacy symbols. The actual
+// illustrations live separately in COCO_FACES and never feed the solver.
 const COCO_MOODS={
-    sleepy:{label:'Sleepy',lo:0.18,hi:0.42,maxLen:5},
-    cozy:{label:'Cozy',lo:0.50,hi:0.78,maxLen:0},
-    zoomies:{label:'Zoomies',lo:1,hi:1,maxLen:0}
+    sleepy:{label:'Sleepy',emoji:'😴',lo:0.18,hi:0.42,maxLen:5},
+    cozy:{label:'Cozy',emoji:'😺',lo:0.50,hi:0.78,maxLen:0},
+    zoomies:{label:'Zoomies',emoji:'🌪',lo:1,hi:1,maxLen:0}
 };
 function cocoChooseWord(cands,moodKey){
     if(!cands.length)return null;

@@ -11,9 +11,49 @@ const settle=p=>p.evaluate(async()=>{
     await document.fonts.ready;
     for(let i=0;i<5;i++)await new Promise(r=>requestAnimationFrame(r));
 });
+// Compare painted outlines in the actual header's coordinates. The old
+// ledge intersected the chin and hid the end of the lower right whisker.
+async function checkPortrait(page){
+    const issues=await page.locator('header .mark-sm svg').first().evaluate(svg=>{
+        const head=svg.querySelector('g[transform]'),face=head.querySelector('path');
+        const rail=svg.querySelector(':scope > path[stroke]');
+        const paws=Array.from(svg.querySelectorAll(':scope > g[stroke] > path'));
+        const whiskers=head.lastElementChild;
+        const local=el=>svg.getScreenCTM().inverse().multiply(el.getScreenCTM());
+        const scale=m=>Math.hypot(m.a,m.b);
+        const samples=(el,visit)=>{
+            const length=el.getTotalLength(),m=local(el);
+            const radius=scale(m)*Number(el.getAttribute('stroke-width'))/2;
+            for(let i=0;i<=Math.ceil(length*2);i++){
+                const pt=el.getPointAtLength(Math.min(length,i/2)).matrixTransform(m);
+                visit(pt,radius);
+            }
+        };
+        const errors=new Set();
+        const top=rail.getPointAtLength(0).matrixTransform(local(rail)).y-
+            scale(local(rail))*Number(rail.getAttribute('stroke-width'))/2;
+        samples(face,({x,y},r)=>{
+            if(y+r>=top)errors.add('chin intersects ledge');
+            if(y-r<0||x-r<0||x+r>120)errors.add('clipped head');
+        });
+        if(paws.length!==2||(whiskers.getAttribute('d').match(/M/g)||[]).length!==4)
+            errors.add('expected two paws and four whiskers');
+        const inverse=paws.map(el=>local(el).inverse());
+        samples(whiskers,(pt,r)=>{
+            if(pt.y+r>=top||pt.x-r<0||pt.x+r>120)errors.add('clipped whisker');
+            paws.forEach((el,i)=>{
+                const pos=pt.matrixTransform(inverse[i]);
+                if(el.isPointInFill(pos)||el.isPointInStroke(pos))errors.add('whisker under paw');
+            });
+        });
+        return [...errors];
+    });
+    assert.deepEqual(issues,[]);
+}
 run(async b=>{
     const p=await screen(b,1453,885);
     await load(p);await start(p);await staged(p);
+    await checkPortrait(p);
     await p.evaluate(()=>{
         cocoSayReset();
         clearTimeout(game._loungeTimer);
@@ -34,6 +74,7 @@ run(async b=>{
                 `html{font-size:${scale}%!important}body *{font-weight:800!important}`;
         },scale);
         await settle(p);
+        if(width===390&&scale===100)await checkPortrait(p);
         for(const left of [true,false]){
             await p.evaluate(on=>document.querySelector('#coco-lounge').classList.toggle('side-left',on),left);
             await settle(p);
