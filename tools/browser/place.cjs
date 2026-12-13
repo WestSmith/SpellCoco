@@ -82,6 +82,18 @@ async function journey(b,w,h,scale,touch=false) {
     await p.waitForFunction(()=>document.activeElement.id==='dict-check-input');
     await p.keyboard.type('PURR');await key('Enter');
     await p.waitForFunction(()=>document.querySelector('#dict-check-result').textContent.includes('PURR'));
+    await settle(p);
+    const verdict=await p.evaluate(()=>{
+        const answer=document.querySelector('#dict-check-result'),r=answer.querySelector('.dict-result-yes').getBoundingClientRect();
+        const box=answer.closest('.grid-panel,.side-panel').getBoundingClientRect();
+        const field=document.querySelector('#dict-check-input');
+        return {
+            field:field.scrollWidth-field.clientWidth,
+            missing:Math.max(0,r.bottom-Math.min(innerHeight,box.height?box.bottom:Infinity),Math.max(0,box.top)-r.top)
+        };
+    });
+    assert(verdict.field<=1,name+' lost letters '+JSON.stringify(verdict));
+    assert(verdict.missing<=1,name+' clipped the verdict '+JSON.stringify(verdict));
     await shot(p,name+'-dictionary');
     if(shortcut||layout==='stack')await launch('#jump-back');
     else {

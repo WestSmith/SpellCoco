@@ -128,13 +128,14 @@ run(async browser=>{
         assert(before.gem>=Math.floor(Math.min(24,.039*height)),label+' gem');
         await k.focus(tile);await k.keyboard.press('d');
         assert.equal(await k.evaluate(()=>document.activeElement.id),'dict-check-input');
-        for(const word of ['CAT','CHARACTERISTICS','ZZZZZZZZ','Q']){
+        for(const word of ['CAT','PURR','CHARACTERISTICS','ZZZZZZZZ','Q']){
             await k.fill('#dict-check-input',word);
             assert.equal(await k.textContent('#dict-check-result'),'','The previous answer remained visible after editing');
             await k.press('#dict-check-input','Enter');
             const answer=await k.textContent('#dict-check-result');
             assert(answer.includes(word),answer);
             if(word==='CAT')assert.match(answer,/is valid/);
+            if(word==='PURR')assert(await k.$eval('#dict-check-input',e=>e.scrollWidth<=e.clientWidth+1),label+' clipped a four-letter query');
             if(word==='ZZZZZZZZ')assert.match(answer,/not found/);
             const after=await geometry(k,label+' '+word,true);
             assert.equal(after.grid,before.grid);assert.equal(after.gem,before.gem);

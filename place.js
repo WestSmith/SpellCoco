@@ -415,7 +415,9 @@ const Place = (() => {
             }
             side.scrollTop=old===mode?top:0;
             panel.scrollTop=boardTop;
-            if(focused&&(mode!==old||caret||grid.contains(active)))scroll(document.activeElement);
+            // A result resize must not immediately scroll the answer away
+            // just because Enter left the caret in the field above it.
+            if(focused&&(mode!==old||(caret&&!answer.textContent)||grid.contains(active)))scroll(document.activeElement);
             placeSpeech();
         }
         function schedule(){
@@ -453,6 +455,22 @@ const Place = (() => {
             }
         }
         checker.addEventListener('toggle',schedule);
+        // Check can add a second line below an already focused field. Reveal
+        // the verdict once, without moving keyboard focus or chasing scroll.
+        new MutationObserver(()=>{
+            if(!answer.textContent||!checker.open||!here())return;
+            requestAnimationFrame(()=>{
+                if(!answer.textContent||!checker.open||!here())return;
+                // Safari does not focus a tapped Check button.
+                if(document.activeElement!==document.body&&!checker.contains(document.activeElement))return;
+                const r=answer.getBoundingClientRect();
+                const parent=(panel.contains(checker)?panel:side).getBoundingClientRect();
+                const screen=window.visualViewport;
+                const top=Math.max(screen?.offsetTop||0,parent.top);
+                const bottom=Math.min(screen?screen.offsetTop+screen.height:innerHeight,parent.height?parent.bottom:Infinity);
+                if(r.bottom>bottom+1||r.top<top-1)scroll(answer,r.height>bottom-top?'start':'nearest');
+            });
+        }).observe(answer,{childList:true});
         window.addEventListener('resize',schedule);
         window.addEventListener('pageshow',schedule);
         window.visualViewport?.addEventListener('resize',schedule);
