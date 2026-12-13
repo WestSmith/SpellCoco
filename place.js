@@ -174,6 +174,7 @@ const Place = (() => {
         // score can last over 20 seconds with Extra time. It must not take
         // a click meant for Submit or cover the next player's spelling.
         const word=find('#word-area'),spelling=find('#word-display'),replay=find('#btn-replay');
+        const replayHome=marker(replay),links=find('.turn-links'),history=find('#pair-game');
         function placeSpeech(){
             if(bubble.classList.contains('hidden')||!here())return;
             const active=document.activeElement,reading=bubble.scrollTop;
@@ -367,6 +368,11 @@ const Place = (() => {
                 if(!fits())mode=main.dataset.closer='word';
             }
             if(mode!==old)arrange(mode);
+            // Use the same Replay button in both layouts. Pair it with history
+            // on a roomy desk. Keep it next to Zoomies on a short screen and
+            // above the dictionary on phones. Keyboard order follows the move.
+            if(mode==='usual'&&!main.hasAttribute('data-snug')&&panel.contains(checker))insert(replay,links,history);
+            else restore(replay,replayHome);
             shortcut();
             if(focused&&active.isConnected&&!(active===dictKey&&launch.classList.contains('hidden'))&&
                 !(active===backKey&&guide.classList.contains('hidden'))){

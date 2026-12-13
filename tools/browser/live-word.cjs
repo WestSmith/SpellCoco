@@ -23,11 +23,30 @@ const layout=p=>p.evaluate(()=>{
     if(innerWidth===1453){
         const near=(a,b,msg,tolerance=1)=>{if(Math.abs(a-b)>tolerance)errors.push([msg,a,b])};
         const zone=box('.action-zone'),scores=box('.player-bar'),tools=box('#game-tools');
-        near(zone.left,scores.left,'scores');near(zone.left,tools.left,'reference');
-        near(zone.right,scores.right,'scores');near(zone.right,tools.right,'reference');
-        near(box('#letter-ref').right,box('#lw-ref').left,'columns');
+        near(zone.left,scores.left,'scores');near(zone.right,scores.right,'scores');
+        const mid=r=>(r.left+r.right)/2;
+        // Measure visible key edges, including the inner padding, and
+        // the shared centre of the score, ledge and reference dividers.
+        near(tools.left,box('#btn-shuffle').left,'left key and reference');
+        near(tools.right,box('#btn-hint').right,'right key and reference');
+        near(mid(scores),mid(box('.player-bar-stage')),'scoreboard and ledge',.1);
+        near(mid(scores),mid(tools),'scores and reference',.1);
+        const a=box('#letter-ref'),b=box('#lw-ref');
+        near(b.left,a.right,'reference divider',.1);
+        near(a.width,b.width,'equal reference widths');
+        near((box('.player-card:first-child').right+box('.player-card:last-child').left)/2,a.right,'player divider',.1);
+        if(box('#btn-replay').width&&box('#pair-game').width){
+            near(box('#btn-replay').right,a.right,'replay and reference');
+            near(box('#pair-game').left,b.left,'pair history and reference');
+        }
         if(box('#btn-clear').width)near(box('#btn-clear').right,box('#btn-shuffle').right,'action edges');
-        if(box('#btn-coco').width)near(box('#btn-coco').left,box('#btn-hint').left,'timer edge');
+        for(const button of ['#btn-coco','#btn-zoomies'])if(box(button).width){
+            near(box(button).left,tools.left,button+' left');
+            near(box(button).right,tools.right,button+' right');
+            const el=document.querySelector(button);
+            if(!el.contains(document.querySelector('.coco-row:not(.hidden) .coco-title'))||
+                !el.querySelector('.coco-desc')||!el.querySelector('.cost'))errors.push(button+' detached label');
+        }
     }
     return {errors,board:[board.x,board.y,board.width,board.height],word:document.querySelector('#word-display').innerText};
 });
@@ -61,6 +80,8 @@ run(async b=>{
     assert.deepEqual(baseline.errors,[]);
     assert(await watch.isHidden('#btn-clear')&&await watch.isHidden('#btn-submit'));
     assert(await watch.isVisible('#btn-coco')&&await watch.isDisabled('#btn-hint'));
+    assert.equal(await watch.getByRole('button',{name:/Coco Attack 4 treats Limit Keith to 35s/}).count(),1);
+    assert.equal(await player.getByRole('button',{name:/Zoomies 4 treats Reroll every letter/}).count(),1);
     assert(await player.isVisible('#btn-submit')&&await player.isDisabled('#btn-submit'));
     const since=frames.length;
     let positions;

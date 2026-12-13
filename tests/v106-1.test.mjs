@@ -10,9 +10,24 @@ test('ability buttons pair visible crystal amounts with the same spoken prices',
         assert.ok(el.innerHTML.includes('class="cost">'+price+'<span class="ticon"'));
     };
     read('shuffle','Shuffle',1);read('swap','Swap',3);read('hint','Hint',2);
-    read('time','+15s',1,', Add 15 seconds');read('zoomies','Zoom!',4,', Coco Zoomies');read('coco','Start timer',4,', Coco Attack');
+    const power=(id,key,name,price)=>{
+        assert.ok(!c.els.get('btn-'+id).getAttribute('aria-label'),'visible text supplies the accessible name');
+        assert.equal(c.els.get(key+'-title').textContent,name);
+        assert.equal(c.els.get(key+'-cost').textContent,String(price));
+        assert.equal(c.els.get(key+'-unit').textContent,price===1?' treat':' treats');
+    };
+    const powers=(a,b)=>{
+        power('zoomies','zoomies','Keith’s Zoomies',a);
+        power('coco','coco-attack','Shawn’s Coco Attack',b);
+    };
+    read('time','+15s',1,', Add 15 seconds');powers(4,4);
     c.run('CONFIG.costs.hint=1;CONFIG.costs.zoomies=10;CONFIG.cocoAttackCost=7;game.updateUI()');
-    read('hint','Hint',1);read('zoomies','Zoom!',10,', Coco Zoomies');read('coco','Start timer',7,', Coco Attack');
+    read('hint','Hint',1);powers(10,7);
+    c.run("NET.mode='host';NET.myIndex=0;NET.quiet=true;CONFIG.costs.zoomies=1;game.updateUI()");
+    power('zoomies','zoomies','Zoomies',1);
+    power('coco','coco-attack','Coco Attack',7);
+    assert.equal(c.els.get('zoomies-desc').textContent,'Reroll every letter');
+    assert.equal(c.els.get('coco-attack-desc').textContent,'Limit Keith to 35s');
 });
 
 test('redrawing the controls leaves the turn, points, board, settings and random stream alone',()=>{

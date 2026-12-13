@@ -206,7 +206,11 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
     .player-card {padding-block:6px 4px}
 }
 @media not all and (min-width:840px) {
-    #app {gap:6px;container:duel / inline-size}
+    #app {
+        --stack-gap:6px;--lounge-space:44px;--lounge-height:50px;--lounge-width:120px;
+        --stack-board:min(560px,max(88vw,17.5rem),max(88vmin,min(21rem,100dvh - 14px),min(20rem,340px)));
+        gap:var(--stack-gap);container:duel / inline-size
+    }
     .side-panel> :is(#ingame-rejoin,#unlock-audio) {order:9}
     .round-indicator-row {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:0;padding:2px 0;flex-direction:row}
     #round-indicator {font-size:min(8.6cqw,clamp(1rem,5vw,1.1rem));letter-spacing:.1em}
@@ -215,19 +219,28 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
     .player-card {padding-block:7px 5px;gap:1px 4px}
     .player-gems {padding-block:1px}
     .action-zone {padding:5px 10px 10px;margin-top:3px;gap:7px;--zone-pad:7px}
-    .grid-frame {max-width:min(560px,max(88vw,17.5rem),max(88vmin,min(21rem,100dvh - 14px),min(20rem,340px)))}
+    #app .grid-frame {max-width:var(--stack-board)}
+    /* On a phone the top of the real board is his ledge. Follow the
+       frame's inset on tablets as well as its vertical position. */
+    #app[data-closer=stack] .grid-panel {align-items:flex-start}
+    #app[data-closer=stack] .coco-lounge {
+        --edge:max(8px,(100% - var(--stack-board)) / 2);
+        width:var(--lounge-width);height:var(--lounge-height);
+        top:calc(100% + var(--lounge-space) + var(--stack-gap) - .78 * var(--lounge-height));
+        bottom:auto;left:calc(100% - var(--edge) - var(--lounge-width))
+    }
+    #app[data-closer=stack] .coco-lounge.side-left {left:var(--edge)}
     .dict-checker-input {font-size:1rem;min-width:0}
     .dict-checker-row {flex-wrap:wrap}
-    .player-bar-wrap {margin-bottom:44px}
+    .player-bar-wrap {margin-bottom:var(--lounge-space)}
     header {padding:0 4px 5px}
     @media (max-height:750px) {
         .logo small,.player-lastword {display:none}
         .mark-sm {width:36px;height:36px}
         .player-card {padding-block:6px 4px}
         header {padding-bottom:1px}
-        #app {gap:4px}
+        #app {--stack-gap:4px;--lounge-space:45px}
         .action-zone {--spelling-height:4rem}
-        .player-bar-wrap {margin-bottom:45px}
     }
     /* At 250% display scaling plus page zoom a laptop can leave under
        300 CSS pixels. Keep the board usable and keep the disclosure arrow. */
@@ -253,11 +266,12 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) ~ .round-indicator-row {position:static}
         header:has(#timer-display:not(.hidden)):has(#net-pill:not(.hidden)) .mark-sm {visibility:visible}
         header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) ~ .round-indicator-row {left:14px}
-        #app {padding-top:calc(3px + env(safe-area-inset-top));gap:3px}
+        #app {
+            padding-top:calc(3px + env(safe-area-inset-top));
+            --stack-gap:3px;--lounge-space:40px;--lounge-height:44px;--lounge-width:104px
+        }
         .player-score {font-size:min(1.62rem,17.4cqw)}
         .action-zone {--spelling-height:3.9rem;gap:6px;margin-top:2px}
-        .player-bar-wrap {margin-bottom:40px}
-        .coco-lounge {width:104px;height:44px;bottom:-52px;left:calc(100% - 112px)}
         .coco-bubble.from-right::after {right:96px}
         .coco-bubble.from-left::after {left:96px}
     }
@@ -268,7 +282,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
         .side-panel {container:sidebar / inline-size;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;overflow:auto;max-height:100%;padding:2px 5px 8px}
         .side-panel>* {flex-shrink:0}
         .grid-panel {width:min(100dvh - 20px,52%);align-self:center;max-height:100%;overflow:auto;align-items:flex-start;padding:4px 1px}
-        .grid-frame {max-width:100%;padding:9px}
+        #app .grid-frame {max-width:100%;padding:9px}
         .player-bar-wrap {margin-bottom:36px}
         .coco-lounge {width:105px;height:44px;bottom:-47px;left:calc(100% - 110px)}
         .coco-bubble.from-right::after {right:96px}

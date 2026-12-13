@@ -22,6 +22,9 @@
     --reading:'Atkinson Hyperlegible',system-ui,sans-serif;
     --control-radius:12px;
     --depth:3px;
+    --key-face:linear-gradient(175deg,#372e6a,#2a2257);
+    --key-shadow:inset 0 0 0 1px var(--control-edge),inset 0 2px 0 #ddd4ff2b,0 var(--depth) 0 #483a81;
+    --night-spark:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M12 0Q13.6 10.4 24 12Q13.6 13.6 12 24Q10.4 13.6 0 12Q10.4 10.4 12 0'/></svg>");
 
     /* A small family of round-ended symbols on a common 24-unit grid.
        Using currentColor keeps their contrast tied to the adjacent label. */
@@ -139,9 +142,12 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
 #btn-hint {--icon:var(--bulb)}
 #btn-time {--icon:var(--clock)}
 :is(#btn-replay,.history-replay)::before {
-    content:"";display:inline-block;vertical-align:-.14em;width:1em;height:1em;
-    mask:var(--play) center/contain no-repeat;margin-right:.38em;background:currentColor
+    content:"";display:inline-block;flex:none;vertical-align:-.205em;width:1.18em;height:1.18em;
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'><circle cx='12' cy='12' r='9.8'/><path fill='white' d='M10 8.6 15.25 12 10 15.4Z'/></svg>") center/contain no-repeat;
+    margin-right:.38em;background:currentColor
 }
+#game-tools #btn-replay::before {width:1.25em;height:1.25em;margin:0}
+#game-tools #btn-replay:not(.fresh)::before {color:#c7b8ff}
 :is(.start-row .btn-start,#resume-banner .btn-submit,#btn-rematch,#home-back,#btn-replay-final,#pick-save,
     #copy-link-btn,#open-favourites,#lobby-unlock-audio,#unlock-audio,.ir-btn)::before {margin-right:.42em}
 :is(button,summary,a,input,select,[role=button]):focus-visible {outline:3px solid var(--honey);outline-offset:3px}
@@ -208,15 +214,24 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
     color:var(--honey);background:#412445;border-color:var(--honey);box-shadow:0 3px 0 #845040;
     width:max-content;max-width:100%;font-size:clamp(16px,5.5cqw,1.06rem);padding:6px 12px
 }
-.coco-row {gap:9px}
-.coco-row :is(.coco-paw-slot,.coco-zoom-slot) {width:min(13cqw,48px)}
-.coco-row .coco-title {font:600 1.04rem/1.22 var(--rounded);color:var(--honey);letter-spacing:0;overflow-wrap:anywhere}
-.coco-row .coco-desc {font-size:.93rem;line-height:1.25;overflow-wrap:anywhere}
+.coco-row :is(.coco-paw-slot,.coco-zoom-slot) {width:2.4em;height:1.75em}
+.coco-row .coco-title {font:600 1.065em/1.18 var(--rounded);letter-spacing:0;overflow-wrap:anywhere}
+.coco-row .coco-desc {font:450 1em/1.2 var(--rounded);color:var(--coco-cream);overflow-wrap:anywhere}
+.coco-row .btn-coco:disabled .coco-desc {color:inherit}
+.coco-row .btn-coco .cost {font-size:1.065em;gap:.2em}
 .coco-row .btn-coco {
-    width:6.5rem;max-width:46%;padding:7px 4px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:1rem;overflow-wrap:anywhere;
-    background:#442549;color:var(--honey);border-color:#e7a86e;box-shadow:0 3px 0 #784656
+    width:100%;min-width:0;padding:5px 10px;display:flex;align-items:center;justify-content:center;
+    gap:.22em .54em;flex-wrap:wrap;font-size:1rem;overflow-wrap:anywhere;
+    background:linear-gradient(158deg,#452552,#3c2448);color:#ffcf91;border-color:#f3b575;
+    box-shadow:inset 0 1px #fde5ab21,0 var(--depth) 0 #845154
 }
-.action-zone .coco-hairline {background:var(--rule);margin:4px 0 2px}
+@container (min-width:27em) {
+    .coco-row .coco-desc::before {content:"";display:inline-block;vertical-align:.21em;width:.2em;height:.2em;border-radius:50%;background:currentColor;margin-right:.52em}
+}
+@container (max-width:26.99em) {
+    .coco-row .coco-desc {flex-basis:100%;order:1}
+    .coco-row :is(.coco-paw-slot,.coco-zoom-slot) {height:1.45em;width:2em}
+}
 .action-zone .btn-replay {align-self:stretch}
 .action-zone .btn-replay.fresh {color:var(--honey);border-color:#e7a86e}
 @container (max-width:23.5rem){
@@ -227,8 +242,6 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
 }
 @container (max-width:17.25rem){
     .ability-bar:where(:not(:has(#btn-time:not([hidden])))) button.btn-ability {display:flex;flex-direction:column}
-    .coco-row {flex-wrap:wrap}
-    .coco-row .btn-coco {max-width:none;flex:1 0 100%}
 }
 @container (max-width:16.3rem){
     .ability-bar,.ability-bar:has(#btn-time:not([hidden])) {grid-template-columns:minmax(0,1fr)}
@@ -247,16 +260,11 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
         display:flex;flex-flow:row wrap;align-content:center;gap:2px 5px;
         padding:4px 3px;min-height:44px
     }
-    .action-zone .coco-hairline {margin:0}
-    .action-zone .coco-row .btn-coco {width:auto;min-width:min(5.8rem,38%);padding:5px 10px}
-    .action-zone .coco-row .coco-desc {margin:0}
     @container (max-width:24em) {
         #app .action-zone .ability-bar button.btn-ability::before {display:none}
     }
     @container (min-width:13.4em) {
         .action-zone .ability-bar:not(:has(#btn-time:not([hidden]))) {grid-template-columns:repeat(3,minmax(0,1fr))}
-        .action-zone .coco-row {flex-wrap:nowrap}
-        .action-zone .coco-row .btn-coco {max-width:46%;flex:0 1 auto}
     }
     @container (max-width:13.4em) {
         .action-zone .ability-bar {grid-template-columns:minmax(0,1fr)}
