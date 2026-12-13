@@ -588,7 +588,7 @@
             text-shadow:0 1px 0 rgba(255,255,255,0.45);
         }
         .tile:focus-visible,.swap-tile:focus-visible{outline:3px solid var(--coco-eyes-hi);outline-offset:3px;}
-        .tile:active:not(.selected):not(.path-tile){
+        .tile:active:not(.selected):not(.path-tile):not(#app.watching:not(.pointing) *,#app.hunting *){
             transform:translateY(4px);
             box-shadow:0 1px 0 var(--tile-shadow), inset 0 1px 0 rgba(255,255,255,0.3);
         }
@@ -1548,6 +1548,11 @@
                 <button class="btn-clear" id="btn-clear" onclick="game.clearSelection()">Clear</button>
                 <button class="btn-submit" id="btn-submit" aria-keyshortcuts="Control+Enter Meta+Enter" title="Submit (Ctrl or Command + Enter)" onclick="game.submitWord()">Submit</button>
             </div>
+            <div id="point-tools" class="hidden">
+                <button type="button" id="point-button" class="plain hidden" onclick="Pointing.toggle(event)" aria-describedby="point-hint">Point to a tile</button>
+                <span id="point-hint"></span>
+            </div>
+            <span id="point-live" class="sr-only" role="status" aria-atomic="true"></span>
             <div class="ability-bar">
                 <button class="btn-ability" id="btn-shuffle" onclick="game.useAbility('shuffle')">Shuffle <span class="cost">1<span class="ticon"></span></span></button>
                 <button class="btn-ability" id="btn-swap" onclick="game.useAbility('swap')">Swap <span class="cost">3<span class="ticon"></span></span></button>
@@ -1984,6 +1989,10 @@
             <p><strong id="room-me"></strong> <span id="room-mine"></span></p>
             <p><strong id="room-them"></strong> <span id="room-theirs"></span></p>
         </div>
+        <label id="room-pointers" class="hidden">
+            <input type="checkbox" id="point-preference" checked onchange="Pointing.allow(this.checked)">
+            <span>Share tile pointers<small>Show each other a tile for a moment. This never plays a letter or costs treats.</small></span>
+        </label>
         <div id="room-switch">
             <h4>Switching browsers?</h4>
             <p>Copy the link, close this game, then open the link in your other browser and choose your own name.</p>
@@ -2870,8 +2879,8 @@ const NET={
     },
     // v69.1: drop the socket but keep the room identity, so a later netNudge can
     // knock again (used on the busy/full welcome paths, which can happen mid-game).
-    disconnect(){Partners.reset();if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.connected=false;this.__busyTries=0;this.__rehello=false;this.__reseat=false;/*v70: the next knock gets the full recovery ladder again*/hbStop();updateNetDots();},
-    cleanup(){Partners.reset();Records.leave();this.endingMoves.clear();this.pendingMove=null;this.pendingStart=null;this.localSeq=0;/*v64: never re-push into a different room*/if(this.peer){try{this.peer.destroy()}catch(e){}}this.peer=null;this.conn=null;if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.reconnectTries=0;this.transport=this.useRelay?'relay':'p2p';this.everConnected=false;this.connected=false;/*v68: leave the async room for real — a stale async flag/code hijacked later local games (netNudge reconnect, sendMove, saveGameState skip, cocoAttack, stats key)*/this.async=false;this.code='';this.gameCode='';this.seat=null;this.myIndex=-1;this.rev=null;this.moveStream=null;/*v71: revisions are per room*/this.caps=null;hbStop();}
+    disconnect(){Pointing.left();Partners.reset();if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.connected=false;this.__busyTries=0;this.__rehello=false;this.__reseat=false;/*v70: the next knock gets the full recovery ladder again*/hbStop();updateNetDots();},
+    cleanup(){Pointing.left();Partners.reset();Records.leave();this.endingMoves.clear();this.pendingMove=null;this.pendingStart=null;this.localSeq=0;/*v64: never re-push into a different room*/if(this.peer){try{this.peer.destroy()}catch(e){}}this.peer=null;this.conn=null;if(this.ws){try{this.ws.onclose=null;this.ws.onmessage=null;this.ws.onerror=null;this.ws.close()}catch(e){}}this.ws=null;clearTimeout(this.reconnectTimer);this.reconnectTimer=null;this.reconnectTries=0;this.transport=this.useRelay?'relay':'p2p';this.everConnected=false;this.connected=false;/*v68: leave the async room for real — a stale async flag/code hijacked later local games (netNudge reconnect, sendMove, saveGameState skip, cocoAttack, stats key)*/this.async=false;this.code='';this.gameCode='';this.seat=null;this.myIndex=-1;this.rev=null;this.moveStream=null;/*v71: revisions are per room*/this.caps=null;hbStop();}
 };
 function randomCode(n,a){const b=new Uint8Array(1);let c='';while(c.length<n){crypto.getRandomValues(b);if(b[0]<256-256%a.length)c+=a[b[0]%a.length]}return c}
 function genCode(){return randomCode(4,'ABCDEFGHJKMNPQRSTUVWXYZ23456789')}
@@ -2898,6 +2907,7 @@ function netDotState(mine){
     return['warn','status unknown'];
 }
 function updateNetDots(){
+    if(!NET.connected||!NET.oppPresent)Pointing.left();
     if(NET.mode==='local')return;
     document.querySelectorAll('#player-list .pdot').forEach(el=>{
         const i=+el.dataset.pi;
@@ -3200,6 +3210,7 @@ function asyncOnMessage(m){
             // A start retry can return the original board after ANY newer local
             // push (including untracked Shuffle), or after a newer room revision.
             if(NET.pendingStart&&m.q!=null&&m.q>=NET.pendingStart.q){NET.clearStart();if(!ending&&m.state&&!older&&(m.q===NET.localSeq||m.state.over))asyncLoadGame(m.state);}
+            Pointing.sync();
             break}
         case 'state':
             NET.clearStart();NET.noteRev(m.rev);
@@ -3406,6 +3417,7 @@ function asyncOnData(m){
             }
             break;
         }
+        case 'pointing':case 'point':Pointing.receive(m);break;
         case 'wordreq':case 'wordok':case 'wordno':Partners.approval(m);break;
         // v77: undo needs no consent. A v76 opponent still asks first, so say
         // yes at once; their undo then arrives with their next state push.
@@ -3421,7 +3433,7 @@ function asyncOnData(m){
 function quietUI(){if(!game)return;NET.quiet=true;try{game.updateUI()}finally{NET.quiet=false}}
 function asyncWelcome(m){
     // v73: what this relay deployment supports (older relays send no caps)
-    if(!m.busy)NET.caps=Array.isArray(m.caps)?{livesel:m.caps.includes('livesel'),sealed:m.caps.includes('sealed')}:null;
+    if(!m.busy)NET.caps=Array.isArray(m.caps)?{livesel:m.caps.includes('livesel'),sealed:m.caps.includes('sealed'),point:m.caps.includes('point')}:null;
     // v67: seat names come from the other device's hello — strip anything
     // that isn't name-shaped before they reach pills, cards, or toasts.
     if(m&&Array.isArray(m.names))m.names=m.names.map(n=>n?cleanNameStr(n):n);
@@ -3489,6 +3501,7 @@ function asyncWelcome(m){
     // The later arrival did not see the earlier player's connection event.
     // Older relays omit this field. Never carry a dot over from another room.
     NET.oppPresent=typeof m.opponentConnected==='boolean'?m.opponentConnected:undefined;
+    Pointing.hello();
     if(NET.oppPresent)document.getElementById('ingame-rejoin').classList.add('hidden');
     updateNetDots();
     // v55: the relay roster owns who holds each seat — adopt it, and once BOTH
@@ -3590,6 +3603,7 @@ function asyncTurnHint(overlay){
 }
 function asyncPeer(m){
     NET.oppPresent=!!m.present;
+    if(m.present)Pointing.hello();
     updateNetDots();              // v65: the dot IS the announcement — no popup
     if(!game)return;
     const opp=m.name||NET.oppName||(NET.myName==='Keith'?'Shawn':'Keith');
@@ -5760,7 +5774,13 @@ class Game{
         const row=Math.floor(id/5),col=id%5;
         const next={ArrowLeft:col>0?id-1:id,ArrowRight:col<4?id+1:id,ArrowUp:row>0?id-5:id,ArrowDown:row<4?id+5:id,Home:row*5,End:row*5+4};
         if(Object.prototype.hasOwnProperty.call(next,e.key)){e.preventDefault();this.focusTile(next[e.key],true);return}
-        if(!this.myTurn)return;
+        if(!this.myTurn){
+            if(e.key===' '||e.key==='Enter'){
+                e.preventDefault();this._kbAt=Date.now();
+                if(!e.repeat&&!e.ctrlKey&&!e.metaKey)Pointing.tap(this,id);
+            }
+            return;
+        }
         if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
             e.preventDefault();
             if(!e.repeat&&!this.pendingSwap&&!document.getElementById('btn-submit').disabled)this.submitWord();
@@ -5776,8 +5796,17 @@ class Game{
         const listen=(type,fn)=>{grid.addEventListener(type,fn);this._gridListeners.push([type,fn])};
         listen('keydown',e=>this.handleGridKey(e));
         // Keyboard/assistive activation has detail 0; pointer input stays single-fired.
-        listen('click',e=>{if(this._dead||this.over||e.detail!==0||e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents||Date.now()-(this._kbAt||0)<400)return;const t=e.target.closest('.tile');if(t)this.handleTileClick(Number(t.dataset.id))});
+        listen('click',e=>{
+            if(this._dead||this.over||e.detail!==0||e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents||Date.now()-(this._kbAt||0)<400)return;
+            const tile=e.target.closest('.tile');
+            if(!tile)return;
+            const id=Number(tile.dataset.id);
+            if(this.myTurn)this.handleTileClick(id);else Pointing.tap(this,id);
+        });
         const gt=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;const t=el.closest('.tile');return t?parseInt(t.dataset.id):null};
+        // A spectator gesture must begin and finish on the same tile. A drag
+        // across the board, or a turn change under a finger, is never a point.
+        let pressed=null;
         // v62: swap-target taps are handled RIGHT HERE in pointerdown. The old
         // path early-returned and waited for a `click`, which iOS Safari doesn't
         // reliably synthesize on this drag-managed grid — so on iPhone the swap
@@ -5785,10 +5814,25 @@ class Game{
         // _swapModalAt guard (350ms, in performSwap/closeSwapModal) stops the
         // same touch's ghost click from "choosing" a letter in the picker that
         // opens under the finger.
-        listen('pointerdown',e=>{if(soundEnabled)initAudio();/*v68: first tap unlocks audio on iOS*/if(this._dead||this.over)return;if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;if(!this.myTurn)return;const id=gt(e.clientX,e.clientY);if(this.pendingSwap){if(id!==null)this.openSwapModal(id);e.preventDefault();return}if(id!==null){this.isDragging=true;this.handleTileClick(id)}e.preventDefault()});
+        listen('pointerdown',e=>{
+            if(soundEnabled)initAudio(); // First tap unlocks audio on iOS.
+            if(this._dead||this.over||e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
+            const id=gt(e.clientX,e.clientY);
+            if(!this.myTurn){pressed={id,pointer:e.pointerId};return}
+            if(this.pendingSwap){if(id!==null)this.openSwapModal(id);e.preventDefault();return}
+            if(id!==null){this.isDragging=true;this.handleTileClick(id)}
+            e.preventDefault();
+        });
         listen('pointermove',e=>{if(this._dead||!this.isDragging||this.pendingSwap)return;const id=gt(e.clientX,e.clientY);if(id!==null&&!this.selection.includes(id)){const l=this.selection[this.selection.length-1];if(l!==undefined&&this.isAdjacent(this.tiles[l],this.tiles[id]))this.selectTile(this.tiles[id])}e.preventDefault()});
-        const end=()=>{this.isDragging=false};
-        listen('pointerup',end);listen('pointercancel',end);listen('pointerleave',end);
+        const end=()=>{this.isDragging=false;pressed=null};
+        listen('pointerup',e=>{
+            if(pressed&&pressed.pointer===e.pointerId){
+                const {id}=pressed;
+                if(id!==null&&!this.myTurn&&gt(e.clientX,e.clientY)===id)Pointing.tap(this,id);
+            }
+            end();
+        });
+        listen('pointercancel',end);listen('pointerleave',end);
     }
 
     handleTileClick(id){
@@ -6551,8 +6595,10 @@ class Game{
         const waiting=!this.myTurn&&!solo&&!this.over;
         const watching=waiting&&!!calc.word;
         document.getElementById('app').classList.toggle('watching',waiting);
+        document.getElementById('app').classList.toggle('hunting',!!solo&&!this.myTurn&&!this.over);
+        Pointing.sync(this);
         const speaker=document.getElementById('watch-name');
-        const caption=watching&&calc.word.length>=2?this.currentPlayer.name+' is spelling':'';
+        const caption=watching&&calc.word.length>=2?this.currentPlayer.name+' is spelling':waiting&&!calc.word?'You’re watching':'';
         if(speaker.textContent!==caption)speaker.textContent=caption;
         // Let readers review the letters and the verdict together on demand.
         // This is deliberately outside the live region used for turn changes.
@@ -6726,6 +6772,7 @@ const FX={overlayUntil:0,loungeUntil:0,queue:[],pump:null};
 // screenshots = the PREVIOUS game's final state). _dead gates every entry
 // point: grid listeners, handleTileClick, submitWord, endTurn, updateUI.
 function retireGame(keepDismissed=false){
+    Pointing.clear();
     Stories.stop();Album.close();Partners.close();
     if(typeof game==='undefined'||!game)return;
     game._dead=true;
@@ -6836,6 +6883,7 @@ function defineWord(w){
 }
 
 function renderGameOver(players){
+    Pointing.clear();
     if(!Array.isArray(players)||!players.length)return;   // v67.2: never render an empty/cleaned-away recap
     const rb=document.getElementById('btn-rematch');
     if(rb){rb.disabled=false;rb.innerText=NET.mode==='join'?'Ask for rematch':'Rematch'}

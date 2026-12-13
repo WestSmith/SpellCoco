@@ -13,7 +13,7 @@ const Place = (() => {
         const actions=find('.action-zone'),controls=find('.action-buttons'),submit=find('#btn-submit');
         // The watching seat has a live word in place of Clear and Submit.
         const playAnchor=()=>submit.getClientRects().length?submit:word;
-        const abilities=find('.ability-bar');
+        const abilities=find('.ability-bar'),pointTools=find('#point-tools');
         const timer=find('#timer-display'),bubble=find('#coco-bubble'),ability=find('#btn-hint');
         const checker=find('.dict-checker'),input=find('#dict-check-input'),boardFrame=find('.grid-frame');
         const answer=find('#dict-check-result');
@@ -189,7 +189,7 @@ const Place = (() => {
             const wordBox=rect(word),score=bubble.classList.contains('score-lines');
             const targets=[focus,rect(controls),rect(timer),rect(input),
                 board.top>=0&&board.bottom<=innerHeight?board:null,wordBox,rect(spelling),board,rect(launch),rect(replay),
-                rect(abilities),rect(find('#btn-zoomies')),rect(find('#btn-coco')),...totals];
+                rect(abilities),rect(pointTools),rect(find('#btn-zoomies')),rect(find('#btn-coco')),...totals];
             const face=rect(lounge);
             function clear(avoid=targets){
                 const b=rect(bubble);
@@ -229,7 +229,7 @@ const Place = (() => {
                     if(spelling.classList.contains('empty')&&game.myTurn&&!game.pendingSwap&&
                         !find('#btn-undo-swap').offsetWidth&&!word.querySelector('.inline-note')){
                         bubble.classList.add('speech-rest');
-                        if(clear([focus,rect(controls),rect(timer),rect(input),board,rect(abilities),...totals]))return;
+                        if(clear([focus,rect(controls),rect(timer),rect(input),board,rect(abilities),rect(pointTools),...totals]))return;
                         bubble.classList.remove('speech-rest');
                     }
                     if(!score&&beside(outer,targets))return;
@@ -418,7 +418,7 @@ const Place = (() => {
             document.body.append(probe);
             const sizes=new ResizeObserver(schedule);
             for(const node of [probe,header,list,controls,find('#word-area'),find('.round-indicator-row'),
-                boardFrame,find('.dict-checker-row'),answer,ability,find('#ingame-room'),find('#ingame-rejoin'),find('#unlock-audio'),timer]){
+                boardFrame,find('.dict-checker-row'),answer,ability,pointTools,find('#ingame-room'),find('#ingame-rejoin'),find('#unlock-audio'),timer]){
                 if(node)sizes.observe(node);
             }
         }
@@ -463,4 +463,122 @@ const RoomTools=(()=>{
         el('modal-room').classList.remove('hidden');refresh();
     }
     return {open,close,refresh};
+})();
+
+// A pointer is an invitation to look, never a tile selection. Only a
+// deliberate second action sends it. This module owns no game or save data.
+const Pointing=(()=>{
+    const by=id=>document.getElementById(id);
+    const button=()=>by('point-button');
+    const text=(id,value)=>{const node=by(id);if(node.textContent!==value)node.textContent=value};
+    const show=(id,on)=>by(id).classList.toggle('hidden',!on);
+    let enabled=true,peer=null,armed=false,stamp='',mark=null,hint='',task=0;
+    let last=-Infinity;
+    const paired=()=>!!(NET.async&&NET.caps?.point&&NET.connected&&NET.oppPresent===true&&
+        NET.open()&&NET.seat===NET.myIndex&&(NET.seat===0||NET.seat===1));
+    const ready=g=>!!(g&&!g.over&&!g._dead&&g.tiles?.length===25&&enabled&&peer===true&&
+        paired()&&!NET.pendingStart&&!NET.pendingMove&&cleanGameId(g.id)&&Number.isSafeInteger(NET.rev)&&NET.rev>=0);
+    const watching=g=>g&&!g._dead&&!g.over&&NET.mode!=='local'&&!g.myTurn;
+    const key=g=>[NET.code,g.id,NET.rev,g.turnIndex,g.round,boardCode(g.tiles)].join('|');
+    const valid=id=>Number.isInteger(id)&&id>=0&&id<25;
+    function clear(){
+        if(task)clearTimeout(task);
+        task=0;stamp='';armed=false;hint='';
+        if(mark){mark.node.remove();mark=null}
+        by('app').classList.remove('pointing');
+        text('point-live','');
+    }
+    function sync(g=game){
+        const can=ready(g),wait=watching(g);
+        if((stamp&&(!can||stamp!==key(g)))||(!wait&&hint))clear();
+        if(mark){
+            // A live path may replace a tile element without changing the board.
+            const tile=by('grid').querySelector('[data-id="'+mark.id+'"]');
+            if(tile&&tile!==mark.node.parentElement)tile.appendChild(mark.node);
+        }
+        show('room-pointers',peer!==null&&paired());
+        show('point-tools',!!wait&&(can||!!hint));
+        show('point-button',!!wait&&can);
+        by('app').classList.toggle('pointing',armed);
+        text('point-button',armed?'Cancel':'Point to a tile');
+        text('point-hint',wait?(hint||(can?'Show '+g.currentPlayer.name+' a letter':'')):'');
+    }
+    function left(){
+        if(peer===null&&!armed&&!mark&&!hint)return;
+        peer=null;clear();sync();
+    }
+    function announce(){if(paired())NET.send({type:'pointing',enabled})}
+    function hello(){left();announce()}
+    function allow(on){enabled=!!on;clear();sync();announce()}
+    function expire(ms){
+        if(task)clearTimeout(task);
+        task=setTimeout(()=>{clear();sync()},ms);
+    }
+    function cancel(focus=false){
+        if(!armed)return;
+        clear();sync();
+        if(focus)button().focus();
+    }
+    function toggle(e){
+        if(armed)return cancel();
+        if(!watching(game)||!ready(game))return;
+        clear();stamp=key(game);armed=true;
+        hint='Choose a tile to show '+game.currentPlayer.name;
+        text('point-live',hint+'. Escape cancels.');
+        sync();
+        if(!e.detail)game.focusTile(game._gridFocus||0,true);
+        else if(by('grid').getBoundingClientRect().bottom<44)by('grid').scrollIntoView?.({block:'center'});
+    }
+    function markTile(g,id,mine){
+        clear();stamp=key(g);
+        const node=document.createElement('span');
+        node.id='tile-point';node.setAttribute('aria-hidden','true');
+        mark={id,node};
+        const letter=g.tiles[id].char;
+        if(mine)hint='Pointed to '+letter;
+        const who=mine?'You':g.players[1-g.turnIndex].name;
+        text('point-live',who+' pointed to '+letter+', row '+(1+Math.floor(id/5))+', column '+(1+id%5)+'.');
+        sync(g);expire(3600);
+    }
+    function tap(g,id){
+        if(!valid(id)||!watching(g)||g!==game)return;
+        if(!armed||!ready(g)||stamp!==key(g)){
+            clear();
+            hint='Only '+g.currentPlayer.name+' can spell this turn.';
+            text('point-live',hint);
+            sync(g);expire(4200);return;
+        }
+        const now=Date.now();
+        if(now-last<1100){
+            hint='Just a moment. Try again.';
+            text('point-live',hint);sync(g);expire(2500);return;
+        }
+        last=now;
+        NET.send({type:'point',id,gid:g.id,r:g.round,t:g.turnIndex,rev:NET.rev});
+        markTile(g,id,true);
+    }
+    function receive(m){
+        if(!paired())return;
+        if(m.type==='pointing'){
+            if(typeof m.enabled!=='boolean'||Object.keys(m).length!==2)return;
+            peer=m.enabled;
+            if(!peer)clear();
+            sync();return;
+        }
+        if(m.type!=='point'||Object.keys(m).length!==6||!valid(m.id)||!ready(game)||!game.myTurn||
+           m.gid!==game.id||m.r!==game.round||m.t!==game.turnIndex||m.rev!==NET.rev)return;
+        markTile(game,m.id,false);
+    }
+    document.addEventListener('keydown',e=>{
+        if(armed&&e.key==='Escape'){e.preventDefault();cancel(true)}
+    });
+    document.addEventListener('pointerdown',e=>{
+        if(armed&&!e.target.closest('#grid,#point-button'))cancel();
+    },true);
+    document.addEventListener('focusin',e=>{
+        if(armed&&!e.target.closest('#grid,#point-button'))cancel();
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+    window.addEventListener('blur',()=>cancel());
+    return {sync,clear,left,hello,allow,toggle,tap,receive};
 })();

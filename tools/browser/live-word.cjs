@@ -1,6 +1,6 @@
 // Two real seats on a disposable local relay. A live path is already shared
 // with a partner. A word lookup and a request to add it are separate actions.
-const {run,screen,assert,load,shot,frames,audit}=require('./helpers.cjs');
+const {run,assert,shot,frames,audit}=require('./helpers.cjs');
 const settle=page=>page.evaluate(async()=>{
     for(let i=0;i<4;i++)await new Promise(done=>requestAnimationFrame(done));
 });
@@ -27,8 +27,9 @@ const layout=p=>p.evaluate(()=>{
         const mid=r=>(r.left+r.right)/2;
         // Measure visible key edges, including the inner padding, and
         // the shared centre of the score, ledge and reference dividers.
-        near(tools.left,box('#btn-shuffle').left,'left key and reference');
-        near(tools.right,box('#btn-hint').right,'right key and reference');
+        const spectator=document.querySelector('#app').classList.contains('watching');
+        near(tools.left,box(spectator?'#point-tools':'#btn-shuffle').left,'left key and reference');
+        near(tools.right,box(spectator?'#point-tools':'#btn-hint').right,'right key and reference');
         near(mid(scores),mid(box('.player-bar-stage')),'scoreboard and ledge',.1);
         near(mid(scores),mid(tools),'scores and reference',.1);
         const a=box('#letter-ref'),b=box('#lw-ref');
@@ -51,35 +52,13 @@ const layout=p=>p.evaluate(()=>{
     return {errors,board:[board.x,board.y,board.width,board.height],word:document.querySelector('#word-display').innerText};
 });
 run(async b=>{
-    const watch=await screen(b,1453,885),player=await screen(b,1453,885);
-    const both=fn=>Promise.all([watch,player].map(fn));
-    await both(async p=>{await load(p);await p.click('#open-setup')});
-    await watch.click('#mode-host');
-    await watch.waitForFunction(()=>NET.connected&&NET.myName==='Shawn');
-    await player.click('#mode-join');await player.click('#join-Keith');
-    await player.fill('#join-code',await watch.evaluate(()=>NET.code));
-    await player.press('#join-code','Enter');
-    await both(p=>p.waitForFunction(()=>NET.connected&&NET.oppName));
-    await watch.evaluate(()=>{
-        const deal=Game.prototype.generateBoard,rand=Math.random;
-        let seed=800;
-        Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-        Game.prototype.generateBoard=function(){
-            deal.call(this);
-            this.turnIndex=this.startIndex=1;
-            for(const [i,c] of [[6,'C'],[7,'A'],[12,'T'],[13,'Z'],[17,'S']]){
-                this.tiles[i].char=c;this.tiles[i].baseValue=LETTERS[c].val;
-            }
-        };
-        try{document.querySelector('#modal-start .btn-start').click()}
-        finally{Game.prototype.generateBoard=deal;Math.random=rand}
-    });
-    await both(p=>p.waitForFunction(()=>game&&NET.rev>=1&&!document.querySelector('.round-overlay')));
+    const {watch,player,both}=await require('./duel.cjs')(b);
     await both(settle);
     const baseline=await layout(watch);
     assert.deepEqual(baseline.errors,[]);
     assert(await watch.isHidden('#btn-clear')&&await watch.isHidden('#btn-submit'));
-    assert(await watch.isVisible('#btn-coco')&&await watch.isDisabled('#btn-hint'));
+    assert(await watch.isVisible('#btn-coco')&&await watch.isDisabled('#btn-hint')&&await watch.isHidden('.ability-bar'));
+    assert(await watch.isVisible('#point-button')&&await player.isHidden('#point-tools'));
     assert.equal(await watch.getByRole('button',{name:/Coco Attack 4 treats Limit Keith to 35s/}).count(),1);
     assert.equal(await player.getByRole('button',{name:/Zoomies 4 treats Reroll every letter/}).count(),1);
     assert(await player.isVisible('#btn-submit')&&await player.isDisabled('#btn-submit'));

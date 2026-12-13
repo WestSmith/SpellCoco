@@ -507,7 +507,6 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
         #app .action-zone .ability-bar button.btn-ability:not([hidden]) {display:flex;flex-flow:row wrap;white-space:normal;overflow-wrap:anywhere}
         #app .action-zone .coco-row :is(.coco-zoom-slot,.coco-paw-slot) {display:none}
         #app .action-zone .btn-replay {padding-inline:4px}
-        #app.watching .ability-bar .btn-ability::after {display:none}
     }
 }
 /* His belly rests at y=77 in the original 240 by 100 drawing. Let the
@@ -577,13 +576,60 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 #app.watching #word-display.empty {
     font:600 1.5rem/1.2 var(--rounded);color:var(--ink-soft);letter-spacing:0
 }
-#app.watching .ability-bar {background:#110f2b80;border-radius:var(--control-radius)}
-#app.watching .ability-bar .btn-ability:disabled {
-    background:transparent;box-shadow:none;border-color:transparent;color:var(--desk-muted);
-    position:relative;cursor:default
+#app:is(.watching,.hunting) .action-zone .ability-bar,
+#app.hunting .action-zone .action-buttons {display:none!important}
+#app.watching:not(.pointing) #grid .tile,#app.hunting #grid .tile {cursor:default}
+#app.pointing #grid .tile {cursor:crosshair}
+#app #point-tools {
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.55em .86em;
+    width:100%;min-width:0;text-align:center;overflow-wrap:anywhere;
+    color:var(--ink-soft);font:500 1rem/1.22 var(--rounded)
 }
-#app.watching .ability-bar:not(:has(#btn-time:not([hidden]))) .btn-ability:not(:first-child)::after {
-    content:"";position:absolute;left:-5px;height:47%;width:1px;background:var(--rule)
+#app #point-button {
+    display:inline-flex;justify-content:center;align-items:center;gap:.5em;
+    padding:.5em .9em;min-height:44px;max-width:100%;width:auto;
+    background:var(--key-face);color:var(--ink);border:none;
+    border-radius:var(--control-radius);box-shadow:var(--key-shadow);
+    font:600 1em/1.2 var(--rounded);overflow-wrap:anywhere
+}
+#point-button::before {
+    content:"";flex:none;width:1.12em;height:1.12em;background:var(--honey);
+    mask:var(--print) center/contain no-repeat
+}
+#app.pointing #point-button::before {display:none}
+#app #point-button:is(:hover,:focus-visible){background:#4b4087}
+#app #point-button:active{transform:translateY(2px);box-shadow:none}
+#app.pointing #point-hint {color:var(--honey)}
+#point-hint {max-width:100%;min-width:0}
+#room-pointers {
+    display:flex;align-items:flex-start;gap:.7em;padding-block:.5em;
+    font:580 1.08rem/1.25 var(--rounded);color:var(--ink);cursor:pointer
+}
+#room-pointers small {display:block;margin-top:.3em;color:var(--ink-soft);font:500 1rem/1.36 var(--reading)}
+#room-pointers input {width:1.35em;height:1.35em;accent-color:#904fd1;flex:none;margin:0;font:inherit}
+#app {
+    --print:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><ellipse cx='4' cy='10' rx='2.6' ry='3.5' transform='rotate(-20 4 10)'/><ellipse cx='9' cy='5.5' rx='2.55' ry='3.5'/><ellipse cx='15.5' cy='5.5' rx='2.55' ry='3.5'/><ellipse cx='20' cy='10' rx='2.6' ry='3.5' transform='rotate(20 20 10)'/><path d='M4 18Q4 15 9 11Q12 9 15 11Q20 15 20 18Q20 23 15 21Q12 20 9 21Q4 23 4 18'/></svg>")
+}
+/* The paw sits midway down the edge, clear of all four corner marks.
+   A light/dark double ring works on cream, pink and blue tiles. */
+#tile-point {
+    position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    box-shadow:inset 0 0 0 2px #421b47,inset 0 0 0 5px #ffcf68,inset 0 0 0 6px #421b47
+}
+#tile-point::before,#tile-point::after {
+    content:"";position:absolute;right:-2%;top:50%;transform:translateY(-50%);
+    width:25%;aspect-ratio:1;border-radius:50%;background:#ffcf68;box-shadow:0 0 0 2px #421b47
+}
+#tile-point::after {
+    right:2%;width:17%;border-radius:0;box-shadow:none;background:#391639;
+    mask:var(--print) center/contain no-repeat
+}
+@media (forced-colors:active) {
+    #tile-point {outline:3px dashed Highlight;outline-offset:-4px}
+    #tile-point::before {background:Highlight;forced-color-adjust:none}
+    #tile-point::after {background:HighlightText;forced-color-adjust:none}
+    #app #point-button {border:1px solid ButtonText}
+    #point-button::before {background:ButtonText;forced-color-adjust:none}
 }
 #app .action-zone .btn-replay {
     color:var(--ink-soft);font-weight:550
