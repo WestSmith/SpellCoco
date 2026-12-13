@@ -65,7 +65,7 @@ async function layout(b){
             const done=await p.locator('#settings-done').boundingBox();
             assert(done.y>=0&&done.y+done.height<=height,label+' Done');
         }
-        for(const name of ['contrast','numbers','speech','sound','volume','cloud','done']){
+        for(const name of ['contrast','numbers','wide','speech','sound','volume','cloud','done']){
             await p.keyboard.press('Tab');
             const id=name==='done'?'settings-done':'comfort-'+name;
             assert.equal(await focus(p),id,label);
@@ -95,6 +95,9 @@ async function preferences(b){
     assert(!await p.isChecked('#comfort-cloud'));
     assert(!await p.isChecked('#comfort-sound'));
     assert(!await p.isChecked('#comfort-motion'));
+    assert(await p.isChecked('#comfort-wide'));
+    await p.uncheck('#comfort-wide');
+    assert(await p.evaluate(()=>document.body.classList.contains('compact-play')));
     await p.check('#comfort-motion');await p.check('#comfort-cloud');
     await p.focus('#comfort-volume');await p.keyboard.press('ArrowRight');
     assert.equal(await p.textContent('#volume-percent'),'51%');
@@ -114,6 +117,9 @@ async function preferences(b){
     await open(p,'home-comfort');
     assert(!await p.isChecked('#comfort-cloud'));
     assert(await p.isChecked('#comfort-motion'));
+    assert(!await p.isChecked('#comfort-wide'));
+    assert(await p.evaluate(()=>document.body.classList.contains('compact-play')));
+    await p.check('#comfort-wide');
     assert.equal(await p.inputValue('#comfort-volume'),'51');
     await p.evaluate(()=>{
         const original=Storage.prototype.setItem;

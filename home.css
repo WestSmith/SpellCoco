@@ -183,6 +183,33 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #setup-panel:not(.simple) #customize,#setup-records:has(.stats-box.hidden) {display:none}
 #setup-panel.simple[data-mode=join] .start-row:has(button:disabled) {display:none}
 #setup-panel.simple.known-profile :is(#online-host-panel,#online-join-panel) .setting-row {display:flex}
+/* Look up a room before asking for a name. Returning players choose the
+   exact name used by the room, including its spelling and capitalization. */
+#online-join-panel label[for=join-code] {
+    display:block;color:var(--ink);font:600 1.09rem/1.2 var(--rounded);margin-bottom:7px
+}
+#online-join-panel #join-code {
+    display:block;width:100%;text-transform:none;text-align:left;letter-spacing:.015em
+}
+#online-join-panel #join-code::placeholder {color:var(--ink-soft)}
+#online-join-panel #join-go {display:block;width:100%;margin-top:13px}
+#lobby #online-join-panel #join-status {text-align:left;margin-bottom:9px;overflow-wrap:anywhere}
+#lobby #join-status:focus {outline:none}
+#online-join-panel #join-return {display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:14px 0}
+#join-return button {padding:11px;overflow-wrap:anywhere;font-size:1.13rem}
+#online-join-panel #join-switch {text-align:left}
+#setup-panel.simple #online-join-panel.has-regular .setting-row {display:flex}
+#setup-panel #online-join-panel:not([data-step=return]) :is(#join-return,#join-switch,#join-change),
+#setup-panel #online-join-panel[data-step=return] :is(label[for=join-code],#join-code),
+#setup-panel #online-join-panel.retry #join-switch,
+#setup-panel #online-join-panel:is([data-step=code],[data-step=return],[data-step=waiting],[data-step=joined]) :is(.setting-row,#join-guest-row),
+#setup-panel #online-join-panel:is([data-step=return],[data-step=waiting],[data-step=joined]) #join-go,
+#setup-panel.simple[data-mode=join] #online-join-panel:not([data-step=joined]) ~ #pair-lobby,
+#setup-panel.simple[data-mode=join] #online-join-panel:not([data-step=name],[data-step=joined]) ~ #customize {display:none}
+#online-join-panel.retry #join-status {color:var(--honey)}
+#online-join-panel #join-return .primary {font-size:1.13rem}
+#online-join-panel #join-return button:focus-visible {outline-offset:3px}
+#online-join-panel #join-change {display:block;margin:7px auto -4px;color:#b2caff}
 #lobby .setup-head {font:600 1.23rem/1.2 var(--rounded);color:var(--coco-cream);margin:0 0 12px}
 #lobby #mood-heading {margin:17px 0 10px}
 .mode-grid,.moods {display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,47%)),1fr))}
@@ -386,4 +413,75 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #lobby .tier-amount {gap:2px;font-size:.92rem}
     #lobby .lw-custom-panel {padding:8px}
     #lobby .lw-preview .lw-pv-tier {white-space:normal}
+}
+
+/* Give the invitation its own destination. With a large default font,
+   borrow space across the window so the name and Join stay together. */
+#modal-start #home-join {
+    padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:.35em;
+    color:#c9daff;border-color:#849ee8;min-height:44px;background:#1d285d
+}
+#home-join::before {
+    content:"";width:1em;height:1em;flex:none;background:currentColor;mask:var(--hash) center/contain no-repeat
+}
+#modal-start .home-extras {gap:7px 4px}
+#modal-start :is(.home-options,.home-returning) {min-width:0}
+@media (min-width:840px) {
+    #modal-start .launch-sheet:has(#welcome:not(.hidden)) {
+        width:clamp(480px,52rem - 352px,1240px);container:arrival / inline-size
+    }
+    #modal-start .launch-sheet:has(#lobby:not(.hidden) :is(#friend-routes:not(.hidden),#setup-panel.simple:not(.hidden)[data-mode=join])) {
+        width:clamp(480px,32rem,980px)
+    }
+    @container arrival (min-width:680px) {
+        #welcome {
+            display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:3cqw;
+            align-items:start
+        }
+        #welcome .home-brand {position:relative;margin:0 auto 12px}
+        #welcome .home-brand::before,#welcome .home-brand::after {top:12%;font-size:min(1.3rem,4cqw)}
+        #welcome .home-returning:not(:has(:is(#my-games,#resume-banner):not(.hidden))) {align-self:center}
+        #welcome h1 {font-size:min(7.4cqw,3.25rem)}
+        #welcome .coco-tribute {font-size:1rem;line-height:1.25}
+        #welcome .home-footer,#welcome .app-version-start {grid-column:1/-1}
+        #welcome .home-footer {margin-top:8px}
+        #welcome .app-version-start {margin-top:3px}
+        #welcome .route {padding-block:11px;font-size:1.22rem}
+        #welcome #home-actions {margin-bottom:14px}
+    }
+    @container (min-width:23rem) {
+        #online-join-panel:not(.retry) #join-return {grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    #setup-panel.simple[data-mode=join] .settings-section::after {display:none}
+    #setup-panel.simple #online-join-panel {margin-top:0}
+    #lobby:has(#setup-panel.simple[data-mode=join]) .lobby-nav {padding-bottom:10px;margin-bottom:12px}
+    #lobby:has(#setup-panel.simple[data-mode=join]) #lobby-heading {font-size:1.5rem}
+}
+@media (min-width:840px) and (max-height:510px) {
+    #modal-start .launch-sheet:has(#welcome:not(.hidden)) {width:clamp(820px,42rem,1240px);--sheet-pad:18px}
+    #modal-start .launch-sheet:has(#lobby #setup-panel.simple:not(.hidden)[data-mode=join]) {--sheet-pad:18px}
+    #welcome .home-brand::before,#welcome .home-brand::after {font-size:22px}
+    #welcome #pet-home {width:112px}
+    #modal-start #welcome .route {font-size:1.1rem;gap:9px;padding:3px 9px}
+    #modal-start #welcome .route small {display:none}
+    #modal-start #welcome .home-footer {padding-top:1px;margin-top:2px}
+    #modal-start #welcome .home-extras {gap:4px;margin:0}
+    #modal-start #welcome #home-actions {margin-bottom:10px}
+    #modal-start #welcome .app-version-start {margin:1px auto 0}
+    #modal-start #welcome .home-extras button {padding-block:3px}
+    #lobby #setup-panel.simple #online-join-panel[data-step=name] label[for=join-code] {
+        font-size:1rem;line-height:1.1;margin:0 0 5px
+    }
+    #lobby #setup-panel.simple #online-join-panel[data-step=name] {
+        display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px
+    }
+    #setup-panel.simple #online-join-panel[data-step=name]>* {grid-column:1/-1}
+    #setup-panel.simple #online-join-panel[data-step=name]:has(#join-guest-row:not(.hidden)) #join-guest-row {grid-column:1}
+    #setup-panel.simple #online-join-panel[data-step=name]:has(#join-guest-row:not(.hidden)) #join-go {grid-column:2;margin:0;min-width:5rem}
+    #modal-start #welcome .coco-tribute {font-size:.96rem}
+    #lobby:has(#setup-panel.simple[data-mode=join]) .lobby-nav {padding-bottom:6px;margin-bottom:6px}
+    #lobby #setup-panel.simple #online-join-panel :is(.setting-row,.guest-name-row) {margin:0;padding:4px 0}
+    #lobby #setup-panel.simple #online-join-panel :is(.net-status,.setting-hint) {margin:6px 0;line-height:1.2}
+    #setup-panel.simple #online-join-panel #join-go {margin-top:5px}
+    #setup-panel.simple #online-join-panel #join-return {margin-block:5px}
 }

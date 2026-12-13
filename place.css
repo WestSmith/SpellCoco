@@ -16,6 +16,62 @@
 #app .return-hint {flex:1 1 8em;text-align:center;color:var(--ink-soft);line-height:1.25;font-size:.96rem;overflow-wrap:anywhere}
 #app .dict-checker .return-row {margin-top:8px}
 #app :is(.dict-checker>summary,#dict-check-result) {overflow-wrap:anywhere}
+#dict-check-result .definable {color:var(--blue-hi);text-decoration:underline;text-underline-offset:.14em}
+#dict-check-result .dict-result-yes {color:var(--coco-eyes-hi)}
+#dict-check-result:empty {margin:0;min-height:0}
+/* On shorter screens the book is the disclosure. Its name stays available
+   to a screen reader, and the full title reappears when the book closes. */
+@media (min-width:840px) {
+    .grid-panel .dict-checker {position:relative;container:book / inline-size}
+    .dict-checker:is([data-layout=short],[data-layout=inline])[open]>summary {
+        position:absolute;inset:4px auto auto 3px;justify-content:center;
+        width:44px;height:44px;min-height:44px;padding:0;--icon-size:24px
+    }
+    #app .dict-checker:is([data-layout=short],[data-layout=inline])[open]>summary::after {display:none}
+    #app .dict-checker:is([data-layout=short],[data-layout=inline])[open]>summary::before {--icon-size:24px}
+    #app .dict-checker[data-layout=inline]:not([open])>summary {padding-block:3px;line-height:1.1}
+    /* A closed dictionary must remain within reach too. A second line
+       can trigger a redundant shortcut that displaces Zoomies and Replay. */
+    #app .dict-checker[data-layout=inline][data-space=tight]:not([open])>summary {
+        padding-inline:7px;gap:6px
+    }
+    #app .dict-checker[data-layout=inline][data-space=tight]:not([open])>summary::before {--icon-size:26px}
+    .dict-checker[data-layout=inline][data-space=tight] .check-label,
+    .dict-checker:is([data-layout=short],[data-layout=inline])[open]>summary>span,
+    .dict-checker[data-layout=inline]:not([data-space=regular]) .is-valid,
+    .dict-checker[data-layout=inline][data-space=tight] .point-unit,
+    .dict-checker[data-layout=inline][data-space=tight] #dict-check-result:has(.lookup-bonus) .definable span,
+    .dict-checker[data-layout=inline] :is(.checked-term,.is-valid .verb,.points-kind,.point-unit:has(+.lookup-bonus)) {
+        position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+        overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0
+    }
+    .dict-checker:is([data-layout=short],[data-layout=inline]) .quiet-body {padding:4px 7px 7px 50px}
+    .grid-panel .dict-checker-row {flex-wrap:nowrap}
+    .grid-panel .dict-checker-row input {flex:1 1 0;width:0}
+    .grid-panel :is(.dict-checker-input,.dict-checker-btn) {padding:3px 9px;line-height:1.1}
+    .grid-panel #dict-check-result {line-height:1.18;margin-top:4px;text-align:center}
+    .grid-panel #dict-check-result:empty {margin-top:0}
+    .grid-panel #dict-check-result .definable {line-height:1.1}
+    .dict-checker[data-layout=inline] .quiet-body {
+        display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+        padding:3px 6px 5px 50px
+    }
+    .dict-checker[data-layout=inline] .return-row {grid-column:1/-1}
+    .dict-checker[data-layout=inline] #dict-check-result:not(:empty) {
+        margin:0 0 0 8px;max-width:52cqw;text-wrap:balance
+    }
+    .dict-checker[data-layout=inline] .definable {padding:1px 3px}
+    .grid-panel .dict-checker[data-layout=inline] :is(.dict-checker-input,.dict-checker-btn) {padding-block:1px}
+    #app .dict-checker[data-layout=inline][open]>summary {top:3px}
+    .dict-checker[data-layout=short] #dict-check-result:not(:empty) {margin-left:-43px}
+}
+/* Leave room for the focus outline without a small scroll on D. The
+   whole row, including its border, fits below the 88vmin board. */
+@media (min-width:840px) and (max-height:620px) {
+    .grid-panel {row-gap:6px;padding-bottom:0}
+    .dict-checker[data-layout=inline] .quiet-body {padding-block:2px 2px}
+    #app .dict-checker[data-layout=inline][open]>summary {top:2px}
+}
 #app .tile.returned:focus {outline:3px solid var(--coco-eyes-hi);outline-offset:2px;z-index:3}
 #app :where(.mini-turn,.small-round) {display:none}
 #app:not([data-closer=word]) :is(#scores-back,#jump-scores) {display:none}
@@ -38,11 +94,39 @@
 #app[data-closer=scores] .mini-turn {order:-9}
 #app[data-closer=scores] .mini-turn:not(:has(#timer-display:not(.hidden))),
 #app[data-closer=scores] :is(.whose-turn,.round-indicator-row) {display:none}
-#app[data-closer=scores] .small-round {
+#app:is([data-closer=scores],[data-snug][data-closer=usual]) .small-round {
     display:flex;position:absolute;top:calc(100% + 2px);right:0;width:48%;justify-content:center;align-items:center;
-    height:40px;color:var(--honey);font:600 min(1.25rem,7.5cqw)/1 var(--rounded);pointer-events:none
+    height:40px;color:var(--honey);font:600 min(1.06rem,6.2cqw)/1 var(--rounded);
+    pointer-events:none;white-space:nowrap;gap:.25em
 }
-#app[data-closer=scores] .player-bar-wrap:not(:has(.side-left)) .small-round {right:auto;left:0}
+#app:is([data-closer=scores],[data-snug][data-closer=usual]) .player-bar-wrap:not(:has(.side-left)) .small-round {right:auto;left:0}
+/* At high text magnification use the lane opposite the resting cat for
+   the round. A change of word should never cause this switch. */
+#app[data-snug][data-closer=usual] .round-indicator-row {display:none}
+#app[data-snug] .action-zone {padding-block:5px 9px;gap:6px;--zone-pad:7px}
+#app[data-snug] .action-zone .coco-hairline {display:none}
+#app[data-snug] .action-zone .coco-row {margin-block:2px}
+#app[data-snug] #zoomies-desc {display:none}
+#app[data-snug] .ability-bar .btn-ability::before {display:none}
+#app[data-snug] .player-card {padding-block:5px 3px}
+#app[data-snug] #pair-game,#app[data-snug] :is(#letter-ref,#lw-ref)>summary {padding-block:4px}
+#app[data-snug] #letter-ref {margin-top:3px}
+/* A short laptop with enlarged text may have only one clear row below
+   the three abilities. Share it only when the player has both moves. */
+@media (min-width:840px) and (max-height:675px) {
+    #app[data-snug] header .logo {font-size:clamp(19px,6cqw,max(33px,1.2rem))}
+    @container scores (min-width:17.5em) {
+        #app[data-snug] .player-score {font-size:1.75rem}
+    }
+    #app[data-snug][data-closer=usual] .action-zone:has(#coco-zone.hidden):has(#zoomies-zone:not(.hidden)):has(#btn-replay:not(.hidden)) {
+        display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch;
+        > * {grid-column:1/-1}
+        #zoomies-zone {grid-column:1;margin:0}
+        #zoomies-zone :is(.coco-info,.coco-zoom-slot) {display:none}
+        #btn-zoomies {width:100%;max-width:none;height:100%;padding:2px}
+        #btn-replay {grid-column:2;padding:2px 3px}
+    }
+}
 
 /* If that still puts Submit below the fold, move both full scorecards
    together. Bring the same pettable Coco up beside the player's name. */
@@ -107,6 +191,11 @@
     min-height:44px;padding:6px 12px
 }
 .coco-bubble.speech-by.from-right {right:var(--ledge);left:auto}
+.coco-bubble.speech-rest {
+    top:calc(100% + 55px);min-width:0;max-width:calc(100% - 16px);
+    min-height:44px;padding:5px 12px
+}
+.side-panel:has(.speech-rest:not(.hidden)) #word-display.empty {visibility:hidden}
 .coco-bubble.speech-by::after {width:15px;height:var(--tip);top:calc(100% - 20px)}
 .coco-bubble.speech-by.from-left::after {
     left:calc(1px - var(--tip)/2);transform:translate(-50%,-50%) rotate(-90deg)
@@ -124,4 +213,105 @@
         linear-gradient(#9143004d,transparent) top / 100% 7px scroll,
         linear-gradient(transparent,#9143004d) bottom / 100% 7px scroll;
     background-color:var(--coco-cream);background-repeat:no-repeat
+}
+
+/* At full page zoom, a 16:9 desktop can leave just 480 CSS pixels.
+   Spend ornamental padding on tiles and leave the strip below for the book. */
+@media (min-width:840px) and (height < 540px) {
+    #app {--board-size:88vmin}
+    #app .grid-frame {padding:6px;border-radius:15px}
+    #app #grid {--gutter:6px}
+    #app .grid-panel {padding-block:2px 0;row-gap:4px}
+    .grid-panel .dict-checker[data-layout=inline] .quiet-body {padding-block:1px}
+    .grid-panel .dict-checker[data-layout=inline] .dict-checker-row {gap:4px}
+    .grid-panel .dict-checker[data-layout=inline] :is(.dict-checker-input,.dict-checker-btn) {padding-inline:5px}
+    .grid-panel .dict-checker[data-layout=inline] #dict-check-result:not(:empty) {margin-left:5px}
+    #app .dict-checker[data-layout=inline][open]>summary {top:1px}
+    #app .side-panel {max-height:calc(100dvh - 8px)}
+    #app {padding-block:calc(4px + env(safe-area-inset-top)) calc(4px + env(safe-area-inset-bottom))}
+    #app .grid-panel {margin-top:-4px}
+    #app[data-snug] .player-card {padding-block:3px 1px;row-gap:0}
+    #app[data-snug] .player-name {line-height:1.12}
+    #app[data-snug] .player-score {margin:0}
+    #app[data-snug] .side-panel header {padding-block:0 2px}
+    #app[data-snug] .action-zone {padding-block:2px 6px;--zone-pad:5px;gap:4px}
+    #app[data-snug] .action-buttons button {padding-block:1px}
+    #app[data-snug] .action-zone .ability-bar {margin:0}
+}
+@media (min-width:840px) and (max-height:620px) {
+    @container sidebar (max-width:17.49em) {
+        #app[data-snug] .player-totals {flex-direction:row;align-items:center}
+        #app[data-snug] .player-card {
+            grid-template-columns:minmax(0,1fr) auto;padding-inline:4px;column-gap:1px;align-items:center
+        }
+        #app[data-snug] .turn-tag {min-height:0;line-height:1}
+        #app[data-snug] .turn-detail,#app[data-snug] .treat-limit {
+            position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0
+        }
+        #app[data-snug] .player-gems {padding:1px;letter-spacing:0}
+        #app[data-snug] .player-score {font-size:clamp(1.45rem,11.6cqw,1.75rem)}
+        #app[data-snug] .player-bar:has(.four-digits) .player-totals {flex-direction:column;align-items:start}
+        #app[data-snug] .action-zone {padding-inline:6px;--spelling-height:min(3.6rem,78px)}
+        #app[data-snug] .action-zone .ability-bar:not(:has(#btn-time:not([hidden]))) {
+            display:grid;grid-template-columns:1.16fr 1fr .9fr;gap:6px
+        }
+        #app[data-snug] .ability-bar button.btn-ability {padding:3px 1px;white-space:normal;overflow-wrap:anywhere;gap:1px 4px;line-height:1.08}
+        #app[data-snug] .action-zone .btn-replay {font-size:min(1rem,6.8cqw);line-height:1.08}
+        #app[data-snug] .action-zone .coco-row .btn-coco {line-height:1.08}
+        #app[data-snug] #word-display:not(.long,.very-long,.empty) {font-size:min(2.2rem,11cqw)}
+    }
+    @container sidebar (max-width:15.5em) {
+        #app[data-snug][data-closer=usual] .action-zone:has(#coco-zone.hidden):has(#zoomies-zone:not(.hidden)):has(#btn-replay:not(.hidden)) {
+            grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
+            #btn-zoomies {font-size:min(1rem,7cqw);gap:2px}
+        }
+    }
+}
+/* A very short window can still hold all five rows. Put the real Coco
+   and the round in the header in place of his decorative portrait. */
+@media (min-width:840px) and (height < 466px) {
+    #app .grid-frame {padding:4px}
+    #app .grid-panel {row-gap:3px;padding-top:1px}
+    #app .grid-panel .dict-checker {max-width:max(var(--board-size),406px)}
+    #app #grid {--gutter:5px}
+    #app .side-panel {width:max(320px,100% - max(406px,var(--board-size)) - 31px)}
+    #app[data-snug][data-closer=usual] .side-panel:has(#timer-display.hidden):has(#unlock-audio.hidden):has(#ingame-rejoin.hidden) {
+        .logo-row {visibility:hidden}
+        .volume-slider {display:none}
+        .action-zone {margin-top:0}
+        .player-bar-wrap .small-round {left:0;right:auto;top:-48px;width:calc(100% - 260px);font-size:min(1rem,5.7cqw)}
+        .player-bar-wrap .coco-lounge {top:-51px;left:calc(100% - 258px);width:110px;height:46px}
+    }
+    #app[data-snug] #word-display:not(.long,.very-long,.empty) {font-size:min(2.2rem,8.6cqw)}
+    #app[data-snug] .ability-bar button.btn-ability {font-size:min(1rem,6.5cqw)}
+    #app[data-snug] #word-area {flex-flow:row wrap;column-gap:6px;min-height:var(--spelling-height)}
+    #app[data-snug] .action-zone {--spelling-height:65px}
+    #app[data-snug] .action-zone #btn-replay {font-size:min(1rem,6.12cqw);line-height:1.01}
+    #app[data-snug] #word-display {letter-spacing:.02em}
+    .grid-panel .dict-checker[data-layout=inline] #dict-check-result:not(:empty) {max-width:57cqw}
+}
+@media (min-width:840px) and (height < 540px) {
+    @container sidebar (max-width:17.49em) {
+        #app[data-snug] #score-preview .bonus-detail {
+            position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0
+        }
+        #app[data-snug] .action-zone #score-preview {font-size:min(.95rem,6.75cqw);line-height:1.04}
+    }
+}
+@media (min-width:840px) and (height < 400px) {
+    #app {--board-size:min(88vmin,max(265px,100dvh - 54px))}
+}
+
+/* A long word can leave little room for the input. Put the book on
+   Define and keep both parts of its score in sight. */
+@media (min-width:840px) {
+    #app .dict-checker[data-layout=inline][data-space=tight][open]:has(.lookup-bonus)>summary::before {display:none}
+    #app .dict-checker[data-layout=inline][data-space=tight][open]:has(.lookup-bonus)>summary::after {display:block}
+    .dict-checker[data-layout=inline][data-space=tight] #dict-check-result:has(.lookup-bonus) .definable {
+        display:inline-grid;place-items:center;vertical-align:middle;width:44px;height:44px;
+        padding:0;background:var(--control);border:1px solid var(--control-edge);border-radius:10px
+    }
+    .dict-checker[data-layout=inline][data-space=tight] #dict-check-result:has(.lookup-bonus) .definable::before {
+        content:"";width:28px;height:28px;background:currentColor;mask:var(--book) center/contain no-repeat
+    }
 }

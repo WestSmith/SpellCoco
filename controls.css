@@ -154,12 +154,29 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
 
 /* The board keeps a single, stable action area. The three treat buttons
    share a row. With an active timer there are two equal pairs. */
-#app header .btn-icon {
+#app header :is(.btn-icon,.net-pill) {
     width:42px;height:44px;display:grid;place-items:center;line-height:1;--icon-size:22px;
     border-radius:12px;color:#ede7ff;border:1px solid #897fc2;background:#241e55
 }
 #app header .btn-icon:hover {color:var(--honey);background:#362e74}
 #app header #btn-mute[aria-pressed=true] {color:var(--selected-text);border-color:#cc709e;background:#441e47}
+/* Connection shares the toolbar's scale. Its shape also signals a drop
+   when colour is unavailable. Keep it a status, without button behaviour. */
+#app header .net-pill {
+    flex:none;background:#12343e;border-color:#5ec796;color:#93f5bf;
+    --signal:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><ellipse cx='12' cy='12' rx='4.1' ry='9.5'/><path d='M3 12h18'/></svg>")
+}
+#app header .net-pill.bad {
+    background:#461f41;border-color:#ff98a2;color:#ffb9c1;
+    --signal:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v4m0 4v.2'/></svg>")
+}
+#app header .net-pill::before {
+    content:"";height:var(--icon-size);width:var(--icon-size);
+    mask:var(--signal) center/contain no-repeat;background:currentColor
+}
+@media (forced-colors:active) {
+    #app header .net-pill::before {background:CanvasText;forced-color-adjust:none}
+}
 header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margin-top:3px}
 .action-zone {
     container-type:inline-size;border-color:var(--control-edge);background:linear-gradient(152deg,#211950,#14103c);
@@ -214,6 +231,32 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
     .ability-bar:where(:not(:has(#btn-time:not([hidden])))) button.btn-ability {flex-direction:row;gap:9px}
     .action-zone .action-buttons {grid-template-columns:1fr 1.2fr}
     .action-zone .action-buttons button {font-size:clamp(20px,10cqw,1.05rem);padding-inline:3px}
+}
+/* Keep the three original actions together. Decorative glyphs yield to
+   prices before a price wraps. Measure against the local type as well
+   as the root so a reading style can enlarge just the game controls. */
+@media (min-width:840px) {
+    .action-zone :is(.action-buttons button,.btn-replay) {padding-block:4px}
+    .action-zone .btn-replay {overflow-wrap:anywhere}
+    .action-zone .ability-bar {margin:1px 0 2px;gap:8px}
+    .action-zone .ability-bar button.btn-ability {
+        display:flex;flex-flow:row wrap;align-content:center;gap:2px 5px;
+        padding:4px 3px;min-height:44px
+    }
+    .action-zone .coco-hairline {margin:0}
+    .action-zone .coco-row .btn-coco {width:auto;min-width:min(5.8rem,38%);padding:5px 10px}
+    .action-zone .coco-row .coco-desc {margin:0}
+    @container (max-width:24em) {
+        #app .action-zone .ability-bar button.btn-ability::before {display:none}
+    }
+    @container (min-width:13.4em) {
+        .action-zone .ability-bar:not(:has(#btn-time:not([hidden]))) {grid-template-columns:repeat(3,minmax(0,1fr))}
+        .action-zone .coco-row {flex-wrap:nowrap}
+        .action-zone .coco-row .btn-coco {max-width:46%;flex:0 1 auto}
+    }
+    @container (max-width:13.4em) {
+        .action-zone .ability-bar {grid-template-columns:minmax(0,1fr)}
+    }
 }
 #pair-game,.lw-ref>summary,.quiet-row>summary {
     display:flex;gap:10px;align-items:center;padding:9px 12px;min-height:46px;

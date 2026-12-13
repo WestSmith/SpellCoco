@@ -130,7 +130,6 @@
 
 .paw-stage {grid-area:board;width:100%;min-width:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:14px}
 #paw-frame {max-width:min(560px,max(340px,100dvh - 125px));animation:none;margin-block:5px;overflow:visible}
-#paw-grid .tile-gem {animation:none}
 #paw-grid .tile {cursor:default;transition:none;scroll-margin-block:6px;--tile-path-face:#3559c5;--tile-path-face-alt:#2545a9;--tile-sel-face:#c0166d;--tile-sel-face-alt:#a60953}
 #paw-grid .tile:disabled {opacity:1}
 #paw-grid:not(.live) {touch-action:pan-y}

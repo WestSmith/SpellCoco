@@ -2,6 +2,14 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.4 — Room to play
+
+- Wide windows give more space to the board and controls. Turn off “Use full width” in Settings for a centered game.
+- Keep the board, treat balances, Shuffle, Swap, Hint, Zoomies and Replay together on more desktop screens. The free dictionary fits its answer to the space under the tiles. Escape still returns to your word.
+- Each crystal has a solid outline independent of its glow. The connection indicator matches the sound and settings controls.
+- Join from Home with a code or invitation. A full room shows the original names for returning players. Close your previous tab before changing browsers. Your saved pair stays private to your browser.
+- Enjoy more time to read Coco’s jokes after the score. You can still dismiss them or play on.
+
 SPELLCOCO v107.3 — Always save our games
 
 - Two regular players can choose “Always save our games” once in each browser. New rooms and rematches check the saved pair again. Guests and matching names alone stay outside the record.

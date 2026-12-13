@@ -670,27 +670,36 @@
             box-shadow:0 2px 10px var(--gold-glow), 0 0 0 1px rgba(255,255,255,0.3) inset;
         }
 
-        /* Coco treat — v39: high-contrast purple crystal (Keith's pick).
-           Deep purple ~6:1 on cream tiles; flips to gold on selected/path tiles.
-           v60: SOLID fill, facet lines removed (same shape) — easier focus. */
+        /* Keith's solid, uncut crystal. Rasterise only the soft light
+           behind it. The outline is a vector at the tile's actual size. */
         .tile-gem{
-            position:absolute;
-            top:clamp(3px,4%,6px);
-            right:clamp(3px,4%,7px);
-            width:clamp(16px,3.9vmin,24px);
-            height:clamp(15px,3.6vmin,22px);
-            background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M7 1.5h10l5.5 7L12 20.5 1.5 8.5z' fill='%237d3eb8' stroke='%23271252' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
-            filter:drop-shadow(0 2px 5px rgba(180,105,224,0.7));
-            animation:gemPulse 2s ease-in-out infinite alternate;
+            position:absolute;top:4%;right:4%;width:24px;height:22px;
+            --crystal:#7d3eb8;--edge:#301459;--light:#b469e0;
+            pointer-events:none;forced-color-adjust:none
         }
+        .tile-gem svg{
+            position:relative;display:block;width:100%;height:100%;
+            fill:var(--crystal);stroke:var(--edge);stroke-width:2;
+            stroke-linejoin:round;shape-rendering:geometricPrecision
+        }
+        .tile-gem::before{
+            content:"";position:absolute;inset:16% 18% 23%;opacity:.32;
+            border-radius:50%;box-shadow:0 1px 8px 3px var(--light);
+            animation:crystalBreath 2s ease-in-out infinite alternate
+        }
+        @keyframes crystalBreath{to{opacity:.58}}
         @keyframes gemPulse{
             0%{filter:drop-shadow(0 1px 3px rgba(180,105,224,0.5))}
             100%{filter:drop-shadow(0 2px 8px rgba(180,105,224,1))}
         }
         .tile.selected .tile-gem,.tile.path-tile .tile-gem{
-            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M7 1.5h10l5.5 7L12 20.5 1.5 8.5z' fill='%23ffc37d' stroke='%23764408' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
-            filter:drop-shadow(0 2px 6px rgba(255,195,125,0.85));
-            animation:none;
+            --crystal:#ffc37d;--edge:#673705;--light:#ffc37d
+        }
+        :is(.tile.selected,.tile.path-tile,#paw-grid .tile) .tile-gem::before{animation:none}
+        @media (forced-colors:active){
+            .tile-gem{--crystal:ButtonText;--edge:ButtonFace}
+            .tile.selected .tile-gem,.tile.path-tile .tile-gem{--crystal:Highlight;--edge:ButtonText}
+            .tile-gem::before{display:none}
         }
         .tile.error-shake{
             animation:shake 0.4s;
@@ -1579,15 +1588,6 @@
             background:rgba(255,61,146,0.12);border:1px solid var(--pink);color:var(--pink-hi);
             cursor:pointer;font-family:inherit;vertical-align:middle;
         }
-        .net-pill{
-            font-size:0.92rem;font-weight:700;
-            min-width:1.8em;height:1.8em;
-            display:flex;align-items:center;justify-content:center;
-            padding:0 5px;border-radius:999px;flex-shrink:0;
-            border:2px solid var(--bg-border);background:var(--bg-input);color:var(--ink-soft);
-        }
-        .net-pill.ok{border-color:#3dbf6e;color:#7fe3a8;}
-        .net-pill.bad{border-color:var(--red,#ff5252);color:#ff9c9c;}
         /* v54: in-game room code (always visible online) + rejoin prompt on partner drop */
         .ingame-room{
             display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;
@@ -1619,10 +1619,19 @@
         .side-btn.seat-locked:not(.active){display:none;}
         /* v60: SOLID purple — same shape, facet lines gone. The crystal
            texture cost Keith focus time ("it wastes time for my eyes"). */
+        /* Match the solid board crystal at any price or balance text size.
+           The two outlines are painted directly at their final size. */
         .ticon{
-            display:inline-block;width:0.95em;height:0.88em;
-            background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M7 1.5h10l5.5 7L12 20.5 1.5 8.5z' fill='%23ce92ee' stroke='%234d2577' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
-            vertical-align:-0.08em;
+            display:inline-block;width:.95em;height:.88em;vertical-align:-.08em;
+            background:#4d2577;clip-path:polygon(25% 2%,75% 2%,100% 37%,50% 99%,0 37%);
+        }
+        .ticon::before{
+            content:"";display:block;width:100%;height:100%;background:#ce92ee;
+            clip-path:polygon(29% 10%,71% 10%,90% 37%,50% 86%,10% 37%);
+        }
+        @media (forced-colors:active){
+            .ticon{forced-color-adjust:none;background:Canvas}
+            .ticon::before{background:CanvasText}
         }
         .paw{
             background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='6.5' cy='7' rx='2.1' ry='2.7' fill='%23ffa845'/%3E%3Cellipse cx='12' cy='5.4' rx='2.1' ry='2.7' fill='%23ffa845'/%3E%3Cellipse cx='17.5' cy='7' rx='2.1' ry='2.7' fill='%23ffa845'/%3E%3Cpath d='M12 9.8c-3.9 0-6.6 2.7-6.6 5.6 0 2 1.7 3.3 3.4 3.3 1.2 0 2.1-.5 3.2-.5s2 .5 3.2.5c1.7 0 3.4-1.3 3.4-3.3 0-2.9-2.7-5.6-6.6-5.6z' fill='%23ffa845'/%3E%3C/svg%3E") center/contain no-repeat !important;
@@ -1654,7 +1663,7 @@
         @media (prefers-reduced-motion: reduce){
             .logo, .modal-content h1, .winner-banner, .round-overlay .round-text,
             #word-display.valid, .btn-start, .grid-frame, .nebula, .star, .particle,
-            .tile-gem, .coco-timer-active{
+            .tile-gem::before, .coco-timer-active{
                 animation:none !important;
             }
             .logo, .modal-content h1, .winner-banner, #word-display.valid, .btn-start{
@@ -1697,15 +1706,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v107.3">
-    <link rel="stylesheet" href="home.css?v=v107.3">
-    <link rel="stylesheet" href="practice.css?v=v107.3">
-    <link rel="stylesheet" href="stories.css?v=v107.3">
-    <link rel="stylesheet" href="history.css?v=v107.3">
-    <link rel="stylesheet" href="challenge.css?v=v107.3">
-    <link rel="stylesheet" href="controls.css?v=v107.3">
-    <link rel="stylesheet" href="place.css?v=v107.3">
-    <link rel="stylesheet" href="paw.css?v=v107.3">
+    <link rel="stylesheet" href="play.css?v=v107.4">
+    <link rel="stylesheet" href="home.css?v=v107.4">
+    <link rel="stylesheet" href="practice.css?v=v107.4">
+    <link rel="stylesheet" href="stories.css?v=v107.4">
+    <link rel="stylesheet" href="history.css?v=v107.4">
+    <link rel="stylesheet" href="challenge.css?v=v107.4">
+    <link rel="stylesheet" href="controls.css?v=v107.4">
+    <link rel="stylesheet" href="place.css?v=v107.4">
+    <link rel="stylesheet" href="paw.css?v=v107.4">
 </head>
 <body>
 
@@ -1726,7 +1735,7 @@
                     <input type="range" class="volume-slider" id="volume-slider" aria-label="Volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
                 </div>
                 <div id="timer-display" role="timer" aria-label="Seconds remaining" class="hidden">--</div>
-                <div id="net-pill" class="net-pill hidden">🌐</div>
+                <div id="net-pill" class="net-pill hidden" role="img" aria-label="Connection"></div>
             </div>
         </header>
         <button type="button" id="unlock-audio" class="ingame-room hidden" onclick="initAudio()">Enable game sound</button>
@@ -1756,8 +1765,6 @@
             <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
         <div class="action-zone">
-            <!-- v74: watch the last turn back — swaps, shuffles and the word's path -->
-            <button type="button" class="btn-replay hidden" id="btn-replay" onclick="openReplay()">Replay last turn</button>
             <div class="word-area" id="word-area">
                 <div id="word-display" class="empty" aria-hidden="true">Tap letters to spell</div>
                 <div id="score-preview"></div>
@@ -1780,9 +1787,9 @@
                 <span class="coco-zoom-slot" id="coco-zoom-slot"></span>
                 <div class="coco-info">
                     <div class="coco-title" id="zoomies-title">Coco Zoomies!</div>
-                    <div class="coco-desc">Reroll every letter on the board</div>
+                    <div class="coco-desc" id="zoomies-desc">Reroll every letter</div>
                 </div>
-                <button class="btn-coco" id="btn-zoomies" onclick="game.useAbility('zoomies')">Zoom! <span class="cost">4<span class="ticon"></span></span></button>
+                <button class="btn-coco" id="btn-zoomies" aria-describedby="zoomies-desc" title="Coco Zoomies! Reroll every letter" onclick="game.useAbility('zoomies')">Zoom! <span class="cost">4<span class="ticon"></span></span></button>
             </div>
             <div class="coco-row" id="coco-zone">
                 <span class="coco-paw-slot" id="coco-paw-slot"></span>
@@ -1792,16 +1799,18 @@
                 </div>
                 <button class="btn-coco" id="btn-coco" onclick="game.cocoAttack()">Go! <span class="cost">4<span class="ticon"></span></span></button>
             </div>
+            <!-- Replay follows the abilities in both reading and tab order. -->
+            <button type="button" class="btn-replay hidden" id="btn-replay" onclick="openReplay()">Replay last turn</button>
         </div>
 
         <details class="dict-checker quiet-row">
-            <summary>Dictionary check (free)</summary>
+            <summary title="Dictionary check (free)"><span>Dictionary <span class="check-label">check </span>(free)</span></summary>
             <div class="quiet-body">
                 <div class="dict-checker-row">
-                    <input type="text" class="dict-checker-input" id="dict-check-input" aria-label="Check a word" placeholder="Type a word..." maxlength="15" onkeydown="if(event.key==='Enter')checkDictWord()">
+                    <input type="text" class="dict-checker-input" id="dict-check-input" aria-label="Check a word for free" aria-controls="dict-check-result" placeholder="Check a word" maxlength="15" oninput="document.getElementById('dict-check-result').replaceChildren()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();checkDictWord()}">
                     <button class="dict-checker-btn" onclick="checkDictWord()">Check</button>
                 </div>
-                <div class="dict-checker-result" id="dict-check-result"></div>
+                <div class="dict-checker-result" id="dict-check-result" role="status" aria-atomic="true"></div>
             </div>
         </details>
 
@@ -1825,6 +1834,7 @@
 <div id="modal-start" class="modal">
     <div class="modal-content launch-sheet">
       <div id="welcome">
+        <div class="home-returning">
         <div class="home-brand">
             <button type="button" id="pet-home" aria-label="Pet Coco to hear his purr" title="Pet Coco"></button>
             <h1 id="welcome-title">Spell<wbr>Coco</h1>
@@ -1839,6 +1849,8 @@
         </div>
 
         <div id="my-games" class="my-games hidden"></div>
+        </div>
+        <div class="home-options">
 
         <div id="home-actions">
             <button class="route hidden" id="usual" onclick="Home.quick()"><span class="route-icon pin-star" aria-hidden="true"></span><span>Play our usual game<small id="usual-desc"></small></span></button>
@@ -1846,8 +1858,10 @@
             <button class="route" id="play-friend" onclick="Home.friends()"><span class="route-icon pair-tiles" aria-hidden="true"><i>A</i><i>Z</i></span><span>Play a friend<small>Online or on the same screen</small></span></button>
         </div>
         <div class="home-extras">
-            <button id="open-practice" class="quiet-link" onclick="Practice.open()">Try one practice turn</button>
+            <button id="home-join" class="plain" onclick="Home.mode('join')">Join a room</button>
+            <button id="open-practice" class="quiet-link" onclick="Practice.open()">Practice a turn</button>
             <button id="open-favourites" class="quiet-link hidden" onclick="Stories.library()">Favourites</button>
+        </div>
         </div>
         <nav class="home-footer" aria-label="Game options">
             <button id="open-setup" onclick="Home.mode('local',true)">Game setup</button>
@@ -1864,7 +1878,7 @@
         </div>
         <div class="hidden" id="friend-routes">
           <button class="route" id="invite-friend" onclick="Home.mode('host')"><span>Invite a friend<small>Make a room and copy a private link</small></span></button>
-          <button class="route" id="join-friend" onclick="Home.mode('join')"><span>Join a room<small>Enter your friend’s code</small></span></button>
+          <button class="route" id="join-friend" onclick="Home.mode('join')"><span>Join a room<small>Use an invite link or a code</small></span></button>
           <button class="route" id="pass-play" onclick="Home.mode('local')"><span>Pass &amp; play<small>Take turns on this device</small></span></button>
           <p class="setting-hint">Online games wait for you. You can close the game and take your next turn later.</p>
         </div>
@@ -1887,7 +1901,7 @@
                 </button>
                 <button class="choice-btn" id="mode-join" onclick="setMode('join')">
                     <span class="lw-preset-name">Join a room</span>
-                    <span class="lw-preset-desc">Use a code</span>
+                    <span class="lw-preset-desc">Link or code</span>
                 </button>
             </div>
             <div id="local-players-panel" class="online-panel">
@@ -1966,6 +1980,15 @@
                 <p class="net-status" id="host-status">Creating room…</p>
             </div>
             <div id="online-join-panel" class="online-panel hidden">
+                <label for="join-code">Room code or invite link</label>
+                <input type="text" class="dict-checker-input" id="join-code" placeholder="Type or paste here" maxlength="2048" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="RoomJoin.edit()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();joinGame()}">
+                <p class="net-status" id="join-status" tabindex="-1"></p>
+                <div id="join-return" role="group" aria-label="Choose a player">
+                    <button type="button" class="plain" id="join-as-0"></button>
+                    <button type="button" class="plain" id="join-as-1"></button>
+                </div>
+                <p class="setting-hint" id="join-switch">Switching browsers? Let your last move save, then close the old game tab.</p>
+                <button type="button" class="quiet-link" id="join-change">Use a different code</button>
                 <div class="setting-row">
                     <span>Play as</span>
                     <div class="side-toggle" role="group" aria-label="Play as">
@@ -1975,15 +1998,11 @@
                     </div>
                 </div>
                 <div class="guest-name-row hidden" id="join-guest-row">
-                    <label for="join-guest-name">Your name</label>
-                    <input type="text" class="dict-checker-input" id="join-guest-name" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();joinGame()}" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="onlineGuestChanged(this)">
+                    <label for="join-guest-name">Guest name</label>
+                    <input type="text" class="dict-checker-input" id="join-guest-name" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();joinGame()}" value="Coco's Guest" maxlength="14" style="text-transform:none;letter-spacing:0.02em;" onchange="if(this.value.trim())onlineGuestChanged(this)">
                 </div>
                 <p class="net-status" id="join-opp-side"></p>
-                <div class="dict-checker-row" style="margin-top:8px;">
-                    <input type="text" class="dict-checker-input" id="join-code" aria-label="Room code" placeholder="Room code" maxlength="20" style="text-transform:uppercase;" onkeydown="if(event.key==='Enter')joinGame()">
-                    <button class="dict-checker-btn" onclick="joinGame()">Join</button>
-                </div>
-                <p class="net-status" id="join-status"></p>
+                <button id="join-go" type="button" class="dict-checker-btn" onclick="joinGame()">Join</button>
             </div>
             <button type="button" id="pair-lobby" class="setup-row pair-link" onclick="Partners.open()">Pair history &amp; sharing</button>
             <button type="button" id="customize" class="setup-row" onclick="Home.expand()">All players &amp; settings</button>
@@ -2481,6 +2500,7 @@
             <label><span><span id="motion-label">Reduce motion</span><small id="motion-origin"></small></span><input type="checkbox" id="comfort-motion" aria-labelledby="motion-label" aria-describedby="motion-origin"></label>
             <label><span>Higher contrast</span><input type="checkbox" id="comfort-contrast"></label>
             <label><span>Number the path</span><input type="checkbox" id="comfort-numbers"></label>
+            <label><span>Use full width<small id="width-help">On wide screens, give the board and controls the space at the sides.</small></span><input type="checkbox" id="comfort-wide" checked aria-describedby="width-help" aria-label="Use full width"></label>
             <label><span>Time to read Coco’s messages</span><select id="comfort-speech"><option value="1">Usual</option><option value="1.75">Longer</option><option value="3">Extra time</option></select></label>
         </section>
         <section aria-labelledby="settings-audio">
@@ -2504,17 +2524,17 @@
       <button class="btn-submit" id="settings-done" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v107.3"></script>
-<script src="comfort.js?v=v107.3"></script>
-<script src="home.js?v=v107.3"></script>
-<script src="practice.js?v=v107.3"></script>
-<script src="picks.js?v=v107.3"></script>
-<script src="stories.js?v=v107.3"></script>
-<script src="history.js?v=v107.3"></script>
-<script src="partners.js?v=v107.3"></script>
-<script src="challenge.js?v=v107.3"></script>
-<script src="place.js?v=v107.3"></script>
-<script src="paw.js?v=v107.3"></script>
+<script src="engine.js?v=v107.4"></script>
+<script src="comfort.js?v=v107.4"></script>
+<script src="home.js?v=v107.4"></script>
+<script src="practice.js?v=v107.4"></script>
+<script src="picks.js?v=v107.4"></script>
+<script src="stories.js?v=v107.4"></script>
+<script src="history.js?v=v107.4"></script>
+<script src="partners.js?v=v107.4"></script>
+<script src="challenge.js?v=v107.4"></script>
+<script src="place.js?v=v107.4"></script>
+<script src="paw.js?v=v107.4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -2995,7 +3015,7 @@ const NET={
     setPill(icon,cls,label){const p=document.getElementById('net-pill');if(!p)return;
         updateNetDots();   // v65: every connection-state change refreshes the card dots
         if(!icon){p.classList.add('hidden');return}
-        p.className='net-pill '+(cls||'');p.innerText=icon;
+        p.className='net-pill '+(cls||'');
         p.title=label||'';p.setAttribute('aria-label',label||'');},
     sendStart(){
         // v42: tell the joiner their FINAL (possibly deduped) identity
@@ -3171,19 +3191,12 @@ function hostGameAsync(){
     const hs=document.getElementById('host-status');if(hs)hs.innerText='Connecting…';
     asyncEnter(code);
 }
-function joinGameAsync(){
-    if(Home.simple()&&!Home.guestReady())return;
-    const code=(document.getElementById('join-code').value||'').trim().toUpperCase();
-    if(!/^[A-Z0-9]{4,40}$/.test(code)){const js=document.getElementById('join-status');if(js)js.innerText='Enter the room code';return}
-    NET.code=code;
-    const js=document.getElementById('join-status');if(js)js.innerText='Connecting…';
-    asyncEnter(code);
-}
+function joinGameAsync(){RoomJoin.submit()}
 function asyncEnter(code,profile=ONLINE_SIDE.type){
     NET.cleanup();
     AutoHistory.pick(profile);
     NET.async=true;NET.mode='host';NET.transport='relay';NET.seat=null;NET.connected=false;NET.everConnected=false;
-    NET.__reseat=false;NET.__rehello=false;   // v55: clear identity-resolution flags for a fresh attempt
+    NET.__reseat=false;NET.__rehello=false;NET.__busyTries=0;   // fresh attempt
     NET.myName=onlineMyName();NET.code=code;
     // A remembered invite can enter the waiting room without any local gesture.
     if(soundEnabled)initAudio();
@@ -3247,6 +3260,7 @@ function netNudge(){
 window.addEventListener('online',netNudge);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)netNudge()});
 function asyncFail(){
+    RoomJoin.failed();
     const el=document.getElementById(UI_MODE==='join'?'join-status':'host-status');
     if(el)el.innerText='⚠ Couldn’t reach the game server — check your connection';
     NET.setPill('⚠','bad','Online: offline');
@@ -3569,7 +3583,7 @@ function asyncWelcome(m){
     if(m.busy){
         // Already seated here? Then this was an identity TAP that collided with
         // the other player's live seat — undo the tap, keep our own seat.
-        if(NET.seat!=null&&NET.seat>=0&&m.names&&m.names[NET.seat]){
+        if(NET.connected&&NET.seat!=null&&NET.seat>=0&&m.seat===NET.seat&&m.names&&m.names[NET.seat]){
             const keepName=m.names[NET.seat];
             ONLINE_LOCKED=false;NET.myName=keepName;pickSide(keepName);
             if(game)game.showToast('🙀 That name is being played live — you’re still '+keepName);
@@ -3579,12 +3593,14 @@ function asyncWelcome(m){
         // This device remembers BEING that identity — probably our own dying
         // socket (killed tab / half-open mobile pipe). Knock again; the server's
         // heartbeat clears the corpse within seconds.
-        if(recallId(NET.code)===NET.myName&&(NET.__busyTries=(NET.__busyTries||0)+1)<=2){
+        if(!ONLINE_TAPPED&&recallId(NET.code)===NET.myName&&(NET.__busyTries=(NET.__busyTries||0)+1)<=2){
             const el=document.getElementById(UI_MODE==='join'?'join-status':'host-status');
             if(el)el.innerText='Reconnecting as '+NET.myName+'…';
-            setTimeout(()=>{if(NET.async&&NET.code)sendHello()},4000);
+            const ws=NET.ws, name=NET.myName;
+            setTimeout(()=>{if(NET.async&&NET.ws===ws&&NET.myName===name&&!NET.connected)sendHello()},4000);
             return;
         }
+        if(UI_MODE==='join'&&!game){RoomJoin.refused(m);return}
         // Someone ELSE is live as that name — take the open seat instead.
         if((m.names||[]).filter(Boolean).length<2&&!NET.__reseat){
             const mine=openSeatName(NET.myName);
@@ -3603,6 +3619,7 @@ function asyncWelcome(m){
     // v55: room already holds two OTHER players and we aren't one of them. If this
     // device remembers being one of them, re-hello as that identity; else explain.
     if(m.full){
+        if(UI_MODE==='join'&&!game){RoomJoin.refused(m);return}
         const known=recallId(NET.code);
         if(known&&m.names&&m.names.indexOf(known)>=0&&!NET.__rehello){NET.__rehello=true;ONLINE_LOCKED=false;NET.myName=known;pickSide(known);try{sendHello();}catch(e){}return;}
         const el=document.getElementById(UI_MODE==='join'?'join-status':'host-status');if(el)el.innerText='⚠ This game already has two players';if(game&&!game.over)game.showToast('⚠ This room already has two players');NET.disconnect();return;
@@ -3621,6 +3638,7 @@ function asyncWelcome(m){
     }
     NET.__reseat=false;NET.__rehello=false;
     NET.seat=m.seat;NET.myIndex=m.seat;NET.connected=true;
+    RoomJoin.joined();
     NET.oppName=(m.names&&m.names[1-m.seat])||null;
     // v55: the relay roster owns who holds each seat — adopt it, and once BOTH
     // seats are filled, LOCK it so a later disconnect/rejoin can't change the name.
@@ -3686,7 +3704,7 @@ function asyncWelcome(m){
     else{
         NET.noteRev(m.rev);
         const hs=document.getElementById('host-status');if(hs)hs.innerText='✓ Connected — press Start to begin, and share the code with '+(NET.oppName||'your opponent')+'.';
-        const js=document.getElementById('join-status');if(js)js.innerText='✓ Connected — waiting for the game to start…';
+        const js=document.getElementById('join-status');if(js)js.innerText=m.seat===0?'You’re the host. Press Start game when you’re ready.':'You’re in. Waiting for the host to start…';
         const sb=document.querySelector('#modal-start .btn-start');
         if(sb){if(m.seat===0){sb.innerText='Start game';sb.disabled=false;}else{sb.innerText='Waiting for opponent to start…';sb.disabled=true;}}
         reflectOpponentName();
@@ -3733,11 +3751,9 @@ function asyncPeer(m){
     }
 }
 // Shared link: opening westsmith.github.io/SpellCoco/?game=<code> joins that room.
-// v54: ONE nameless link works for both players. Identity is resolved per device:
-//   1) explicit ?me=<name> (back-compat with older invite links)
-//   2) this device's remembered identity for this room (auto-rejoin as self)
-//   3) otherwise show the Join panel and let the player tap who they are
-//      (a server peek pre-selects the open seat when the server supports it).
+// One nameless link works for both players. An identity saved for this room
+// can resume automatically. Older links can suggest a guest name, but a
+// URL can't change a remembered seat or turn on a personal profile.
 function asyncCheckUrl(){
     try{
         const q=new URLSearchParams(location.search);
@@ -3745,11 +3761,13 @@ function asyncCheckUrl(){
         if(!(c&&/^[A-Z0-9]{4,40}$/i.test(c)))return false;
         const code=c.toUpperCase();
         Home.invite(code);
-        UI_MODE='join';NET.mode='join';
-        if(me&&/^[A-Za-z0-9 '\-]{1,14}$/.test(me)){pickSide(me);asyncEnter(code,'');return true;}
         const known=recallId(code);
-        if(known){pickSide(known);asyncEnter(code,AutoHistory.resume(code,known));return true;}
-        promptJoinIdentity(code);
+        if(known){RoomJoin.resume(code,known,AutoHistory.resume(code,known));return true;}
+        if(me&&/^[A-Za-z0-9 '\-]{1,14}$/.test(me)){
+            ONLINE_SIDE.type='Guest';ONLINE_SIDE.guest=sanitizeGuestName(me);
+            renderOnlineSide();
+        }
+        RoomJoin.inspect(code,true);
         return true;
     }catch(e){}
     return false;
@@ -3824,11 +3842,9 @@ function renderMyGames(){
 function openMyGame(code){
     const e=gamesReg()[code];
     Home.invite(code);
-    unlockIdentity();ONLINE_TAPPED=false;   // fresh identity resolution for this room
-    UI_MODE='join';NET.mode='join';
     const me=(e&&e.me)||recallId(code);
-    if(me)pickSide(me);
-    asyncEnter(code,AutoHistory.resume(code,me));   // welcome brings the board (or the recap, if finished)
+    if(me)RoomJoin.resume(code,validPlayerName(me),AutoHistory.resume(code,me));
+    else RoomJoin.inspect(code,true);
 }
 // v55: identity helpers. The relay seats by NAME, so two clients must never send
 // the same name — and once both seats are set, a player can't change theirs.
@@ -3863,44 +3879,19 @@ function unlockIdentity(){
 function reflectOpponentName(){
     if(game||!NET.oppName)return;
     if(UI_MODE==='host'){const hs=document.getElementById('host-status');if(hs&&NET.connected)hs.innerText=`✓ ${NET.oppName} is in — press Start to begin.`;}
-    else{const js=document.getElementById('join-status');if(js&&NET.connected)js.innerText=`✓ In the room with ${NET.oppName} — waiting for the host to start…`;}
-}
-// Unknown identity on a shared link → show the Join panel, prefilled, and (best effort)
-// ask the server who's already here so we can pre-pick the OPEN seat.
-function promptJoinIdentity(code){
-    setMode('join');
-    const inp=document.getElementById('join-code');if(inp)inp.value=code;
-    const js=document.getElementById('join-status');if(js)js.innerText=Home.simple()&&ONLINE_SIDE.type==='Guest'?'Enter your name to join.':'Check your name, then Join.';
-    asyncPeek(code,(roster)=>{if(roster)applyRosterToJoinPanel(roster);});
-}
-function applyRosterToJoinPanel(roster){
-    const names=(roster.names||[]).filter(Boolean).map(cleanNameStr);   // v67: peek roster is remote data too
-    if(!names.length)return;
-    if(Home.simple()){
-        if(!NET.connected&&UI_MODE==='join')document.getElementById('join-status').innerText=names.length>1?'Both seats are taken. Use your original name to rejoin.':names[0]+' is in the room.';
-        return;
+    else{
+        const js=document.getElementById('join-status');
+        if(js&&NET.connected)js.innerText=NET.async&&NET.seat===0?
+            `${NET.oppName} is here. Press Start game when you’re ready.`:
+            `You’re playing as ${NET.myName}. Waiting for ${NET.oppName} to start…`;
     }
-    const taken=new Set(names);
-    const full=!!roster.full||names.length>=2;
-    const openCanon=['Keith','Shawn'].filter(t=>!taken.has(t));
-    ['Keith','Shawn'].forEach(t=>{
-        const b=document.getElementById('join-'+t);if(!b)return;
-        const block=taken.has(t)&&!full;            // only block if an alternative seat is open
-        b.disabled=block;b.classList.toggle('seat-taken',block);
-        b.title=block?(t+' is already in this game'):'';
-    });
-    const js=document.getElementById('join-status');
-    if(openCanon.length===1&&!full){
-        pickSide(openCanon[0]);
-        if(js)js.innerText=`${[...taken][0]} is already in — you’re ${openCanon[0]}. Tap Join.`;
-    }else if(js){js.innerText='Someone’s already in this game. Pick who you are, then Join.';}
 }
 // Read-only roster peek: a throwaway socket that NEVER sends hello, so it claims no
 // seat. Falls back silently (null) on older servers that don't answer 'peek'.
-function asyncPeek(code,cb,status=false){
+function asyncPeek(code,cb,status=false,timeout=1600){
     let done=false,ws;
     const finish=(r)=>{if(done)return;done=true;clearTimeout(to);try{if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close();}}catch(e){}cb(r);};
-    const to=setTimeout(()=>finish(null),1600);
+    const to=setTimeout(()=>finish(null),timeout);
     try{ws=new WebSocket(ASYNC_URL+'/r/'+code);}catch(e){finish(null);return;}
     ws.onopen=()=>{try{ws.send(JSON.stringify({type:'__a',op:'peek',...(status?{status:true}:{})}))}catch(e){finish(null)}};
     ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m&&m.type==='__a'&&m.op==='roster')finish(m);};
@@ -4051,6 +4042,7 @@ function asyncFx(m){if(!game)return;if(m.toast)game.showToast(netSafeHtml(m.toas
 let UI_MODE='local'; // v41: 'local' | 'solo' | 'host' | 'join' — NET.mode stays networking-only
 function setMode(m){
     NET.cleanup();UI_MODE=m;
+    RoomJoin.reset();
     NET.mode=(m==='host'||m==='join')?m:'local';NET.setPill('');
     Home.changed(m);Partners.mode(m);
     updateAudioPrompt();
@@ -4104,6 +4096,7 @@ function onlineGuestChanged(input){
     reHelloOnTap(true);
 }
 function renderOnlineSide(){
+    RoomJoin.updateLabel();
     ['Keith','Shawn','Guest'].forEach(t=>{
         const a=document.getElementById('side-'+t);if(a)a.classList.toggle('active',ONLINE_SIDE.type===t);
         const b=document.getElementById('join-'+t);if(b)b.classList.toggle('active',ONLINE_SIDE.type===t);
@@ -4958,31 +4951,40 @@ function cocoReactionFor(p,r,g){
 //     stable event id so even delayed continuations respect dismissal;
 //   - anything later — and EVERY personality line (quips, teases, reactions,
 //     net bubbles) — is its own standalone bubble;
-//   - a new bubble never barges in: the current one gets ≥1.7s on screen,
-//     then a short blink (280ms hidden) makes "new message" unmistakable
-//     without animation (Keith's sensory-load rule).
+//   - a joke waits for the score's full reading time. A short blink
+//     (280ms hidden) makes the change unmistakable without animation.
+//     Action feedback such as a paid hint still gets a timely handoff.
 // A bubble waits out BOTH the round-overlay fade (FX.overlayUntil) and
 // Coco's amble (FX.loungeUntil — Shawn: it used to pop up mid-walk, before
 // he'd settled). Eyes stay open across a blink if more bubbles are queued.
 // Bubbles pending when the game ends are dropped (the recap carries them).
 function cleanScoreEvent(v){return typeof v==='string'&&/^[A-Za-z0-9:]{1,64}$/.test(v)?v:null}
 const COCO_SAY={dismissedEvents:new Set(),q:[],flushTimer:null,hideTimer:null,showing:false,openAt:0,current:null,dismissed:null,event:null};
-const COCO_MERGE_MS=900,COCO_MIN_SHOW=1700,COCO_BLINK=280;
+const COCO_MERGE_MS=900,COCO_MIN_SHOW=1700,COCO_BLINK=280,COCO_QUIP_MS=8000;
 function cocoSay(html,standalone,eventId){
     const b=document.getElementById('coco-bubble'),lounge=document.getElementById('coco-lounge');
     if(!b||!lounge||!html)return;
     if(standalone)window._lastPersonalityAt=Date.now();
-    const now=Date.now(),tail=COCO_SAY.q[COCO_SAY.q.length-1];
+    const now=Date.now(),q=COCO_SAY.q;
     // Keep event identity across bubbles; cached senders without ids retain
     // the arrival-time grouping used by older clients, independent of other speech.
     if(!standalone&&!eventId&&(!COCO_SAY.event||now-COCO_SAY.event.t>=COCO_MERGE_MS))COCO_SAY.event={t:now};
     const event=standalone?null:(eventId||COCO_SAY.event);
     if(event&&(event.dismissed||event===COCO_SAY.dismissed||COCO_SAY.dismissedEvents.has(event)))return;
     if(event&&typeof event==='object')event.t=now;
-    if(!standalone&&tail&&!tail.solo&&tail.event===event&&now-tail.t<COCO_MERGE_MS&&tail.lines.length<4)tail.lines.push(html);
-    else{
-        if(COCO_SAY.q.length>=3)COCO_SAY.q.shift();   // backlog cap — keep the freshest
-        COCO_SAY.q.push({lines:[html],solo:!!standalone,t:now,event});
+    // Keep just the freshest unspoken reaction behind gameplay feedback.
+    // A burst of chatter must never evict a score or defer a paid hint.
+    const pending=q.at(-1)?.solo?q.pop():null,tail=q.at(-1);
+    if(standalone){
+        if(q.length<3)q.push({lines:[html],solo:true,t:now,event,about:tail?.event||COCO_SAY.current?.event});
+    }else{
+        if(tail&&tail.event===event&&now-tail.t<COCO_MERGE_MS&&tail.lines.length<4)tail.lines.push(html);
+        else{
+            if(q.length>=3)q.shift();
+            q.push({lines:[html],solo:false,t:now,event,feedback:!eventId});
+        }
+        // Don't credit a joke about the last word to a different score.
+        if(pending&&q.length<3&&(!eventId||eventId===pending.about))q.push(pending);
     }
     _cocoSchedule(0);
 }
@@ -4995,6 +4997,11 @@ function _cocoPump(){
     if(wait>0){_cocoSchedule(wait+250);return}
     if(COCO_SAY.showing){   // let the current bubble land, then blink-swap
         if(document.activeElement===document.getElementById('coco-bubble'))return; // blur resumes the queue
+        // Leave the handoff to the visible bubble's own expiry. Only
+        // untagged feedback (actions, clock, connection and legacy notices)
+        // needs to interrupt a joke. Scores have a stable string event id.
+        if(COCO_SAY.q[0].solo)return;
+        if(COCO_SAY.current.solo&&!COCO_SAY.q.some(next=>next.feedback))return;
         const upFor=Date.now()-COCO_SAY.openAt;
         const minimum=COCO_MIN_SHOW*Comfort.speech();
         if(upFor<minimum){_cocoSchedule(minimum-upFor);return}
@@ -5018,9 +5025,13 @@ function _cocoRender(bub){
     lounge.classList.add('speaking');
     COCO_SAY.current=bub;
     COCO_SAY.showing=true;COCO_SAY.openAt=Date.now();
+    const duration=(bub.solo?COCO_QUIP_MS:3800+(bub.lines.length-1)*1200)*Comfort.speech();
     clearTimeout(COCO_SAY.hideTimer);
     const expire=()=>{
         if(document.activeElement===b)return;
+        // A resume timer from keyboard focus can fall on this very tick.
+        // Always keep the blink between messages, including after a pause.
+        clearTimeout(COCO_SAY.flushTimer);COCO_SAY.flushTimer=COCO_SAY.hideTimer=null;
         _cocoHide(COCO_SAY.q.length>0);
         if(COCO_SAY.q.length)_cocoSchedule(COCO_BLINK);
     };
@@ -5028,10 +5039,11 @@ function _cocoRender(bub){
     b.onblur=()=>{
         if(!COCO_SAY.showing||COCO_SAY.current!==bub)return;
         clearTimeout(COCO_SAY.hideTimer);
-        COCO_SAY.hideTimer=setTimeout(expire,900);
+        // Tabbing past a message mustn't cut the reading time to 900 ms.
+        COCO_SAY.hideTimer=setTimeout(expire,Math.max(900,duration-(Date.now()-COCO_SAY.openAt)));
         if(COCO_SAY.q.length)_cocoSchedule(900);
     };
-    COCO_SAY.hideTimer=setTimeout(expire,(3800+(bub.lines.length-1)*1200)*Comfort.speech());
+    COCO_SAY.hideTimer=setTimeout(expire,duration);
 }
 // Keep the familiar cheek tail whenever there is space. When zoom or a
 // partially scrolled page leaves no room, place a readable card on the
@@ -5371,6 +5383,9 @@ function calcBasePoints(word) {
 function checkDictWord(){
     const i=document.getElementById('dict-check-input'),r=document.getElementById('dict-check-result'),w=i.value.trim().toUpperCase();
     const safe=escHtml(w);
+    // Keep the term in the spoken result even when the input beside it
+    // already shows the same letters. A fresh keystroke clears this answer.
+    const term=`<span class="checked-term">${safe} </span>`;
     if(!w){r.innerText='';return}
     if(w.length===1){
         const letter=LETTERS[w];
@@ -5383,15 +5398,15 @@ function checkDictWord(){
         }
         return;
     }
-    if(isValidWord(w)){
+    if(/^[A-Z]{2,15}$/.test(w)&&isValidWord(w)){
         const pts=calcBasePoints(w);
         const lwb=calcLongWordBonus(w.length);
-        const bonus=lwb>0?` +${lwb} long`:'';
-        r.innerHTML=`<span class="dict-result-yes">✓ "${safe}" is valid — ~${pts} pts (base)${bonus}</span> <button type="button" aria-label="Define ${w}" class="definable" style="color:var(--blue-hi);font-size:0.85rem;" onclick="defineWord('${w}')">define</button>`;
+        const bonus=lwb>0?`<span class="lookup-bonus">+${lwb}<span class="points-kind"> long</span></span>`:'';
+        r.innerHTML=`<span class="dict-result-yes">✓ ${term}<span class="is-valid"><span class="verb">is </span>valid · </span>${pts}<span class="points-kind"> base</span><span class="point-unit"> pts </span>${bonus}</span> <button type="button" aria-label="Define ${w}" title="Define ${w}" class="definable" onclick="defineWord('${w}')"><span>Define</span></button>`;
     } else {
         const pts=calcBasePoints(w);
         const wait=dictFileLoaded?'':' <span style="color:var(--ink-dim);font-size:0.85rem;">(full word list still loading — try again in a moment)</span>';   // v72: the ~700-word built-in list is all we know until then
-        r.innerHTML=`<span class="dict-result-no">✗ "${safe}" not found — would be ~${pts} pts (base)</span>${wait}`;
+        r.innerHTML=`<span class="dict-result-no">✗ ${term}not found<span class="points-kind"> · ${pts} base pts</span></span>${wait}`;
     }
 }
 function clearDictChecker(){document.getElementById('dict-check-input').value='';document.getElementById('dict-check-result').innerText=''}
@@ -5416,7 +5431,7 @@ class Tile{
             h+=`<span class="tile-multiplier mod-${this.multiplier}" aria-hidden="true"><span class="bonus-times">×</span>${label.slice(1)}</span>`;
             h+=`<span class="sr-only">, ${spoken}</span>`;
         }
-        if(this.hasGem)h+='<span class="tile-gem"></span><span class="sr-only">, treat</span>';
+        if(this.hasGem)h+='<span class="tile-gem" aria-hidden="true"><svg viewBox="0 0 24 22" focusable="false"><path d="M7 2H17L22 8 12 20 2 8Z"/></svg></span><span class="sr-only">, treat</span>';
         h+=`<span class="sr-only">, row ${this.r+1}, column ${this.c+1}</span>`;
         el.innerHTML=h;this.isNew=false;
         return el
@@ -6412,7 +6427,7 @@ class Game{
                 const[st,lab]=netDotState(i===NET.myIndex);
                 dot=`<span class="pdot ${st}" data-pi="${i}" role="img" title="${lab}" aria-label="${p.name} — ${lab}"></span>`;
             }
-            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><span class="turn-tag">${i===this.turnIndex?'▸ Turn':''}</span><div class="player-totals"><div class="player-score">${p.score}<span class="sr-only"> points</span></div><div class="player-gems"><span class="ticon" aria-hidden="true"></span> ${p.gems}<span aria-hidden="true">/</span><span class="sr-only"> of </span>${CONFIG.maxGems}<span class="sr-only"> treats</span></div></div><div class="player-lastword">${p.lastWord||''}</div><span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
+            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><span class="turn-tag">${i===this.turnIndex?'<span aria-hidden="true">▸</span><span class="turn-detail"> Turn</span>':''}</span><div class="player-totals"><div class="player-score${p.score>=1000?' four-digits':''}">${p.score}<span class="sr-only"> points</span></div><div class="player-gems"><span class="ticon" aria-hidden="true"></span> ${p.gems}<span class="treat-limit"><span aria-hidden="true">/</span><span class="sr-only"> of </span>${CONFIG.maxGems}</span><span class="sr-only"> treats</span></div></div><div class="player-lastword">${p.lastWord||''}</div><span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
             d.setAttribute('role','button');d.tabIndex=0;
             d.onclick=()=>this.showPlayerHistory(i);
             d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.showPlayerHistory(i)}};
@@ -6450,7 +6465,7 @@ class Game{
                 sp.innerText=solo?'🐾 Coco is hunting for a word…':`${this.currentPlayer.name} is spelling…`;
                 sp.style.color='var(--ink-dim)';
             }else if(calc.isValid){
-                sp.innerHTML=`${calc.score} points`+(calc.gemCount>0?` + ${calc.gemCount}${TICON}`:'')+(calc.longBonus>0?` (incl. +${calc.longBonus} long word)`:'');
+                sp.innerHTML=`${calc.score} points`+(calc.gemCount>0?` + ${calc.gemCount}${TICON}`:'')+(calc.longBonus>0?` (<span class="bonus-detail">incl. </span>+${calc.longBonus} long<span class="bonus-detail"> word</span>)`:'');
                 sp.style.color='var(--coco-eyes-hi)';
             } else {
                 sp.innerHTML=calc.word.length===1?'':`${calc.score} pts if accepted`+
@@ -6746,7 +6761,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v107.3';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107.4';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){

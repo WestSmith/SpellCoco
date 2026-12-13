@@ -46,6 +46,9 @@ async function check(browser,url,stop) {
         assert.equal(p.url(),target);
         assert.equal(await p.inputValue('#join-code'),code);
         assert(await p.locator('#join-guest-name').isVisible());
+        await p.waitForFunction(()=>document.querySelector('#join-status').textContent.includes('Check your connection'));
+        assert(await p.isEditable('#join-code'));
+        assert(await p.isEnabled('#join-go'));
         assert.equal(await p.evaluate(()=>NET.connected),false);
         assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
         const fonts=await p.evaluate(async()=>Promise.all(Array.from(document.fonts,async face=>(await face.load()).status)));

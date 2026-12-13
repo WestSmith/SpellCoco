@@ -11,8 +11,10 @@ const Place = (() => {
         const side=find('.side-panel'),panel=find('.grid-panel'),header=find('header');
         const scores=find('.player-bar-wrap'),list=find('#player-list'),lounge=find('#coco-lounge');
         const actions=find('.action-zone'),controls=find('.action-buttons'),submit=find('#btn-submit');
-        const timer=find('#timer-display'),bubble=find('#coco-bubble');
-        const checker=find('.dict-checker'),input=find('#dict-check-input');
+        const abilities=find('.ability-bar');
+        const timer=find('#timer-display'),bubble=find('#coco-bubble'),ability=find('#btn-hint');
+        const checker=find('.dict-checker'),input=find('#dict-check-input'),boardFrame=find('.grid-frame');
+        const answer=find('#dict-check-result');
         const here=()=>game&&!game._dead&&!game.over&&game.tiles.length&&!main.inert;
         const scroll=(el,block='nearest')=>el.scrollIntoView({block,inline:'nearest',behavior:'instant'});
         function make(tag,cls,text){
@@ -68,6 +70,7 @@ const Place = (() => {
         const hint=make('span','return-hint','Esc returns to your tile.');
         guide.append(backKey,hint);
         checker.querySelector('.quiet-body').append(guide);
+        input.title='D from a tile opens the dictionary. Escape returns to that tile.';
         find('#board-keys').append(' D opens the dictionary. Escape in the dictionary or scores returns to your tile.');
 
         // The keyboard cursor may differ from the last letter of the word.
@@ -82,7 +85,7 @@ const Place = (() => {
                 headline.textContent=game.currentPlayer.name+'’s turn';
                 const round=game.round+' / '+CONFIG.rounds;
                 headline.append(make('span','mini-round','Round '+round));
-                smallRound.replaceChildren(make('span','sr-only','Round '),'✦ '+round);
+                smallRound.replaceChildren(make('span','round-label','Round '),round);
                 return true;
             }
             return false;
@@ -102,7 +105,11 @@ const Place = (() => {
             checker.open=true;
             input.focus({preventScroll:true});
             if(input.value)input.select();
-            scroll(input,'center');
+            // Centering a field which is already visible can scroll the
+            // top of the board out of sight in a tall desktop window.
+            const bounds=input.getBoundingClientRect(),view=panel.getBoundingClientRect();
+            if(!panel.contains(checker)||bounds.top<Math.max(view.top,0)||bounds.bottom>Math.min(view.bottom,innerHeight))
+                scroll(input,'center');
         }
         function openScores(){
             if(!here())return;
@@ -176,29 +183,45 @@ const Place = (() => {
             const visible=r=>r&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
             const board=rect(grid);
             const targets=[focus,rect(controls),rect(timer),rect(input),
-                board.top>=0&&board.bottom<=innerHeight?board:null,rect(word),rect(spelling),board,rect(launch),rect(replay)];
+                board.top>=0&&board.bottom<=innerHeight?board:null,rect(word),rect(spelling),board,rect(launch),rect(replay),
+                rect(abilities),rect(find('#btn-zoomies')),rect(find('#btn-coco'))];
             const face=rect(lounge);
-            function clear(){
+            function clear(avoid=targets){
                 const b=rect(bubble);
                 return b.top>=viewTop&&b.bottom<=viewEnd&&b.left>=3&&b.right<=innerWidth-3&&
-                    !targets.some(r=>visible(r)&&b.right>r.left-4&&b.left<r.right+4&&b.bottom>r.top-4&&b.top<r.bottom+4);
+                    !avoid.some(r=>visible(r)&&b.right>r.left-4&&b.left<r.right+4&&b.bottom>r.top-4&&b.top<r.bottom+4);
             }
-            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by');
+            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by','speech-rest');
             // Try the space beside his whiskers. A longer speech grows up
             // over the other seat, leaving the active player’s name intact.
             if(mode!=='word'){
                 if(!stack&&mode==='usual'){
                     const stage=rect(list),current=rect(list.querySelector('.active')||list);
-                    const ledge=Math.ceil(Math.max(face.width+20,current.width+4));
                     const bottom=Math.min(face.bottom-6,rect(actions).top-3,rect(word).top-6);
-                    if(stage.width-ledge>=145&&Math.abs(bottom-face.bottom)<20){
+                    const beside=(ledge,avoid)=>{
+                        if(stage.width-ledge<145||Math.abs(bottom-face.bottom)>=20)return false;
                         bubble.style.setProperty('--ledge',ledge+'px');
                         bubble.style.setProperty('--tip',Math.min(65,ledge-face.width-6)+'px');
                         bubble.style.setProperty('--baseline',(stage.bottom-bottom)+'px');
                         bubble.classList.add('speech-by');
-                        if(clear())return;
+                        if(clear(avoid))return true;
                         bubble.classList.remove('speech-by');
+                        return false;
+                    };
+                    // A quip gets the space beside Coco first. With large
+                    // print, let him borrow the empty prompt before covering
+                    // a balance. The first letter gets that space back.
+                    if(COCO_SAY.current?.solo){
+                        const totals=[...list.querySelectorAll('.player-totals')].map(rect);
+                        if(beside(Math.ceil(face.width+20),targets.concat(totals)))return;
+                        if(spelling.classList.contains('empty')&&game.myTurn&&!game.pendingSwap&&
+                            !find('#btn-undo-swap').offsetWidth&&!word.querySelector('.inline-note')){
+                            bubble.classList.add('speech-rest');
+                            if(clear([focus,rect(controls),rect(timer),rect(input),board,rect(abilities),...totals]))return;
+                            bubble.classList.remove('speech-rest');
+                        }
                     }
+                    if(beside(Math.ceil(Math.max(face.width+20,current.width+4)),targets))return;
                 }
                 if(clear())return;
                 if(matchMedia('(min-width:840px)').matches){
@@ -243,6 +266,9 @@ const Place = (() => {
             bubble.scrollTop=0;
             placeSpeech();
         }).observe(bubble,{childList:true});
+        new MutationObserver(()=>{
+            if(!bubble.classList.contains('hidden')&&COCO_SAY.current?.solo)placeSpeech();
+        }).observe(spelling,{attributes:true,attributeFilter:['class']});
         for(const el of [window,side,panel])el.addEventListener('scroll',checkSpeech,{passive:true});
 
         // Probe with CSS order first. Reorder the actual interactive nodes
@@ -263,17 +289,45 @@ const Place = (() => {
                 }
             }
         }
+        // Use the space under the actual board, including when the browser
+        // enlarges type independently. Never make a tile smaller to fit a lookup.
+        function fitDictionary(){
+            if(!panel.contains(checker)){
+                delete checker.dataset.layout;
+                delete checker.dataset.space;
+                return;
+            }
+            const style=getComputedStyle(panel);
+            const available=innerHeight-boardFrame.getBoundingClientRect().bottom-panel.scrollTop-
+                parseFloat(style.rowGap)-parseFloat(style.paddingBottom);
+            const line=parseFloat(getComputedStyle(input).fontSize);
+            const layout=available<62+1.5*line?'inline':available<123+2*line?'short':'full';
+            if(checker.dataset.layout!==layout)checker.dataset.layout=layout;
+            // A reading style can enlarge inputs and results independently
+            // of both the page root and the disclosure's own type.
+            const measure=checker.getBoundingClientRect().width/
+                Math.max(line,parseFloat(getComputedStyle(answer).fontSize));
+            const space=measure<15.7?'tight':measure<21.4?'brief':'regular';
+            if(checker.dataset.space!==space)checker.dataset.space=space;
+        }
         // A fully visible dictionary beneath the board is already a shortcut.
         // Measure at the top of the panel so scrolling never reshuffles controls.
         function shortcut(){
             const below=panel.contains(checker),field=checker.open?find('.dict-checker-row'):checker.querySelector('summary');
             const limit=panel.getBoundingClientRect(),box=field.getBoundingClientRect();
-            const near=below&&mode==='usual'&&box.height>0&&
-                box.bottom+panel.scrollTop<=Math.min(limit.bottom,innerHeight)-3;
+            // The panel may hug its last row. A 1px border can measure
+            // 0.995px at 150% display scaling with 67% browser zoom.
+            const near=below&&mode!=='word'&&box.height>0&&
+                box.bottom+panel.scrollTop<=Math.min(limit.bottom+.75,innerHeight-1);
+            // On a short desktop the keyboard jump should never claim
+            // the last visible row ahead of the three everyday actions.
+            const after=below&&mode!=='word'?abilities:controls;
+            if(launch.previousElementSibling!==after)after.after(launch);
+            if(near&&document.activeElement===backKey)input.focus({preventScroll:true});
+            guide.classList.toggle('hidden',near);
             if(near===launch.classList.contains('hidden'))return;
             if(near&&document.activeElement===dictKey)(checker.open?input:field).focus({preventScroll:true});
             launch.classList.toggle('hidden',near);
-            hint.textContent=near?'D from a tile. Esc to return.':'Esc returns to your tile.';
         }
         function measure(){
             frame=0;
@@ -285,9 +339,18 @@ const Place = (() => {
                 Math.min(innerHeight,side.getBoundingClientRect().bottom)+.75;
             noticeTurn();
             const stack=getComputedStyle(side).display==='contents';
+            if(panel.contains(checker)){
+                // A user style may change buttons without changing the root.
+                const text=getComputedStyle(ability),px=parseFloat(text.fontSize);
+                const line=parseFloat(text.lineHeight)||px*1.17;
+                const width=Math.round(px*25)+'px';
+                if(side.style.getPropertyValue('--action-width')!==width)side.style.setProperty('--action-width',width);
+                main.toggleAttribute('data-snug',innerHeight<Math.min(840,Math.max(575,px*25+45,line*21)));
+            }else main.removeAttribute('data-snug');
             const old=mode;
             mode=main.dataset.closer=stack?'stack':'usual';
             restore(timer,clockHome);
+            fitDictionary();
             if(!stack&&!fits()){
                 mode=main.dataset.closer='scores';
                 insert(timer,extra);
@@ -295,7 +358,8 @@ const Place = (() => {
             }
             if(mode!==old)arrange(mode);
             shortcut();
-            if(focused&&active.isConnected&&!(active===dictKey&&launch.classList.contains('hidden'))){
+            if(focused&&active.isConnected&&!(active===dictKey&&launch.classList.contains('hidden'))&&
+                !(active===backKey&&guide.classList.contains('hidden'))){
                 if((active===scoreKey||active===scoreBack)&&mode!=='word'){
                     list.querySelector('.player-card.active')?.focus({preventScroll:true});
                 }else if(document.activeElement!==active){
@@ -338,7 +402,7 @@ const Place = (() => {
             document.body.append(probe);
             const sizes=new ResizeObserver(schedule);
             for(const node of [probe,header,list,controls,find('#word-area'),find('.round-indicator-row'),
-                find('.grid-frame'),find('.dict-checker-row'),find('#ingame-room'),find('#ingame-rejoin'),find('#unlock-audio'),timer]){
+                boardFrame,find('.dict-checker-row'),answer,ability,find('#ingame-room'),find('#ingame-rejoin'),find('#unlock-audio'),timer]){
                 if(node)sizes.observe(node);
             }
         }

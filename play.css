@@ -124,45 +124,72 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
    produced by a browser zoom change. The board keeps its v102 footprint.
    The dictionary can scroll below it without taking space from the tiles. */
 @media (min-width:840px) {
-    .grid-panel {min-width:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--purple) transparent;padding:10px 6px 16px;margin-top:-10px;max-height:calc(100dvh - 20px)}
+    .grid-panel {min-width:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--purple) transparent;padding:10px 6px 9px;margin-top:-10px;max-height:calc(100dvh - 12px)}
     .grid-panel>*,.side-panel>* {flex-shrink:0}
     #app {--board-size:min(560px,max(88vmin,min(22.5rem,100dvh - 40px)))}
     .grid-frame,.grid-panel .dict-checker {max-width:var(--board-size)}
     .side-panel {
         /* Use the space beside the board for enlarged type before stacking
            balances. Reserve 42px for the column gap, padding and scrollbar. */
-        width:clamp(320px,min(25rem,100% - var(--board-size) - 42px),556px);
+        width:clamp(320px,min(max(25em,25rem,var(--action-width,0px)),100% - var(--board-size) - 42px),556px);
         max-height:calc(100dvh - 40px);container:sidebar / inline-size
     }
-    #round-indicator {font-size:min(8.6cqw,clamp(1.12rem,2.1vw,1.43rem));letter-spacing:.085em}
+    /* Reserve the right column for the board. Keep the round and paws
+       together and use the space next to the score for the treat balance. */
+    .side-panel {gap:6px}
+    .side-panel header {padding:1px 5px 6px}
+    .side-panel .mark-sm {width:46px;height:46px}
+    .round-indicator-row {flex-direction:row;justify-content:center;flex-wrap:wrap;gap:3px 12px}
+    .round-pips {gap:5px}
+    #round-indicator {font-size:min(6.25cqw,clamp(1.06rem,2vw,1.25rem));letter-spacing:.055em}
+    .player-bar {gap:8px}
+    .player-card {padding-block:7px 6px;row-gap:1px}
+    .action-zone {
+        padding:7px 11px 11px;gap:8px;--zone-pad:9px;
+        /* One word line at 2.2rem and a 1.05rem score. Respect a
+           reader's larger line spacing before their first selection. */
+        --spelling-height:max(clamp(62px,3.95rem,100px),min(3.25lh,4.55rem,128px))
+    }
+    @container scores (min-width:17.5em){
+        .player-totals {flex-direction:row;align-items:center}
+        .player-score {font-size:clamp(1.75rem,8.25cqw,2.1rem)}
+    }
+    @container scores (max-width:20em) {
+        .player-bar-stage .player-bar:has(.four-digits) .player-totals {flex-direction:column;align-items:start}
+    }
+    @container sidebar (max-width:20em){
+        .round-pips {display:none}
+    }
+    @container sidebar (max-width:18em){
+        .logo small {display:none}
+    }
 }
 @media (min-width:840px) and (max-width:1120px) {
     #app {padding-inline:calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right));gap:12px}
 }
-/* Just above the short layout, enlarged text can push Submit below the
-   panel. Keep the paw pips, previous word, letter size and score size. */
-@media (min-width:840px) and (675px < height <= 735px) {
-    @container sidebar (max-width:18em) {
-        header {padding-block:0 4px}
-        .player-card {padding-block:6px 4px}
-        .action-zone {padding-block:7px 11px;gap:7px;--zone-pad:9px;--spelling-height:3.95rem}
-    }
+@media (min-width:840px) and (max-height:800px) {
+    #app {padding-block:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-bottom))}
+    .side-panel {gap:5px;max-height:calc(100dvh - 15px)}
+    .grid-panel {max-height:100dvh;gap:10px;padding-bottom:5px}
+    .side-panel header {padding-block:0 4px}
+    .side-panel .logo small {display:none}
+    .round-indicator-row {padding-block:0}
+    .player-card {padding-block:6px 4px}
+    .action-zone {gap:7px}
 }
 @media (min-width:840px) and (max-height:675px) {
-    #app {padding-block:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-bottom))}
-    .side-panel {gap:5px;max-height:calc(100dvh - 20px)}
-    .grid-panel {max-height:100dvh}
     .grid-frame {padding:min(1.5vw,12px)}
-    header {padding-block:0 4px}
-    .round-indicator-row {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:0;padding:3px 0}
-    .round-pips {margin:0;gap:5px}
-    .round-indicator-row {flex-direction:row}
-    @container sidebar (max-width:18rem){
-        .round-pips {display:none}
-    }
-    .player-card {padding-block:7px 5px}
+    .grid-panel {padding-block:6px 1px;gap:9px}
     .player-lastword {display:none}
-    .action-zone {padding:7px 11px 11px;gap:7px;--zone-pad:9px;--spelling-height:3.95rem}
+}
+/* Where the spare strip under a classic board is less than 75px, put
+   the surplus width into the letters by tightening the frame and gaps.
+   Keep the v102 footprint as the minimum, even at large text sizes. */
+@media (min-width:840px) and (540px <= height < 635px) {
+    #app {--board-size:min(560px,max(88vmin,min(22.5rem,100dvh - 64px)))}
+    #app .grid-frame {padding:6px}
+    #app #grid {--gutter:6px}
+    #app .grid-panel {padding-block:4px 0;row-gap:6px}
 }
 @media (min-width:840px) and (max-height:540px) {
     .side-panel {gap:4px}
@@ -354,3 +381,23 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
 .coco-bubble.edge-speech.speech-bottom {top:auto;bottom:8px}
 .coco-bubble.edge-speech::after {display:none}
 #grid .tile {scroll-margin-block:5px}
+/* Let the board use the vertical space above an open lookup. Give the
+   rest of the window to the players instead of adding outer margins.
+   The grid stays square so dragging diagonally feels the same. */
+@media (min-width:840px) {
+    :where(body:not(.compact-play)) #app {
+        max-width:none;
+        padding-inline:calc(clamp(12px,1vw,21px) + env(safe-area-inset-left)) calc(clamp(12px,1vw,21px) + env(safe-area-inset-right));
+        gap:10px
+    }
+    :where(body:not(.compact-play)) .side-panel {width:max(320px,100% - var(--board-size) - 38px)}
+    #grid .tile {font-size:min(12.5cqw,max(9.8cqw,clamp(1.9rem,7.3vmin,3.2rem)))}
+    #grid .tile-gem {width:min(28.7cqw,max(24cqw,clamp(16px,3.9vmin,24px)))}
+    #grid {--badge-type:min(22.4cqw,max(16cqw,clamp(.72rem,2.6vmin,.95rem)))}
+}
+@media (min-width:840px) and (min-height:635px) {
+    :where(body:not(.compact-play)) #app {--board-size:clamp(560px,100dvh - 84px,max(560px,52vw))}
+}
+@media (min-width:840px) and (min-height:761px) {
+    :where(body:not(.compact-play)) #app {--board-size:min(max(560px,52vw),max(677px,100dvh - 138px))}
+}

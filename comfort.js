@@ -3,7 +3,7 @@ const Comfort = (() => {
     const key = 'spellcoco.comfort.v1';
     const setup = 'spellcoco.settings';
     const system = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const prefs = { still: false, contrast: false, numbers: false, speech: 1, volume: 50 };
+    const prefs = { still: false, contrast: false, numbers: false, wide: true, speech: 1, volume: 50 };
     const el = id => document.getElementById(id);
     const reduced = () => system.matches || prefs.still;
 
@@ -11,12 +11,14 @@ const Comfort = (() => {
         document.body.classList.toggle('still', reduced());
         document.body.classList.toggle('strong-ink', prefs.contrast);
         document.body.classList.toggle('number-path', prefs.numbers);
+        document.body.classList.toggle('compact-play', !prefs.wide);
         el('btn-mute').setAttribute('aria-pressed', String(soundEnabled));
         el('btn-mute').classList.toggle('active', soundEnabled);
         el('sound-toggle').checked = el('comfort-sound').checked = soundEnabled;
         showVolume();
         el('comfort-contrast').checked = prefs.contrast;
         el('comfort-numbers').checked = prefs.numbers;
+        el('comfort-wide').checked = prefs.wide;
         el('comfort-speech').value = prefs.speech;
         el('comfort-motion').checked = reduced();
         el('comfort-motion').disabled = system.matches;
@@ -69,7 +71,7 @@ const Comfort = (() => {
     }
     function syncDisplay() {
         const data = read(key) || {};
-        for (const k of ['still','contrast','numbers'])
+        for (const k of ['still','contrast','numbers','wide'])
             if (!unsaved.has(k) && typeof data[k] === 'boolean') prefs[k] = data[k];
         if (!unsaved.has('speech') && [1, 1.75, 3].includes(data.speech)) prefs.speech = data.speech;
         if (!unsaved.has('volume') && Number.isFinite(data.volume) && data.volume >= 0 && data.volume <= 100)
@@ -106,7 +108,7 @@ const Comfort = (() => {
         preference('volume', Math.max(0, Math.min(100, Number(v) || 0)));
     }
     function init() {
-        for (const [id, k] of [['motion','still'], ['contrast','contrast'], ['numbers','numbers']]) {
+        for (const [id, k] of [['motion','still'], ['contrast','contrast'], ['numbers','numbers'], ['wide','wide']]) {
             const checkbox = el('comfort-' + id);
             checkbox.onchange = () => preference(k, checkbox.checked);
         }

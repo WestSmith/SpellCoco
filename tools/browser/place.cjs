@@ -77,7 +77,12 @@ async function journey(b,w,h,scale,touch=false) {
     await p.keyboard.type('PURR');await key('Enter');
     await p.waitForFunction(()=>document.querySelector('#dict-check-result').textContent.includes('PURR'));
     await shot(p,name+'-dictionary');
-    await launch('#jump-back');await returned(p,24);
+    if(shortcut)await launch('#jump-back');
+    else {
+        assert(!await p.isVisible('#jump-back'),'The whole board and field share a screen.');
+        await key('Escape');
+    }
+    await returned(p,24);
     await key('ArrowLeft');await key('d');
     const input=p.locator('#dict-check-input');
     await input.evaluate(e=>e.setSelectionRange(1,3,'backward'));

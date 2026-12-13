@@ -84,9 +84,13 @@ async function check(browser,width,height,large=false) {
     await shot(p,name+'-backtrack');
     if (width<600) await tile(p,13).tap();else await tile(p,13).click();
     assert.equal(await word(p),'PU');
-    const crystal=()=>tile(p,11).locator('.tile-gem').evaluate(e=>getComputedStyle(e).backgroundImage);
-    const purple=await crystal();
-    await drag(p,[11,12]);assert.equal(await word(p),'PURR');assert.notEqual(await crystal(),purple);
+    const crystal=()=>tile(p,11).locator('.tile-gem svg path').evaluate(e=>{
+        const {width,height}=e.getBoundingClientRect(),style=getComputedStyle(e);
+        return [style.fill,style.stroke,width>6&&height>6];
+    });
+    assert.deepEqual(await crystal(),['rgb(125, 62, 184)','rgb(48, 20, 89)',true]);
+    await drag(p,[11,12]);assert.equal(await word(p),'PURR');
+    assert.deepEqual(await crystal(),['rgb(255, 195, 125)','rgb(103, 55, 5)',true]);
     assert.match(await p.locator('#practice-score').textContent(),/12 points .* 1\s+treat/);
     if (!large) assert.equal((await layout()).boardTop,start.boardTop);
     await shot(p,name+'-purr');

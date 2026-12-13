@@ -205,14 +205,14 @@ const Home = (() => {
     function mode(m,full=false){
         if(ready)prepare(m,full);
         setMode(m);
-        if(ready&&m==='join')el('join-status').textContent=ONLINE_SIDE.type==='Guest'?'Enter your name and room code.':'Enter the room code.';
+        if(ready&&m==='join')el('join-code').focus();
     }
     function invite(code) {
         if(!ready)return;
         prepare('join',false);
+        setMode('join');
         el('join-code').value=code;
         el('join-status').textContent='Opening invitation…';
-        el(ONLINE_SIDE.type==='Guest'?'join-guest-name':'join-code').focus({preventScroll:true});
     }
     function guestReady(){
         const input=el('join-guest-name');
@@ -268,4 +268,183 @@ const Home = (() => {
     }
     function leave(){location.assign(location.pathname)}
     return {init,refreshTurns,quick,pin,unpin,friends,mode,invite,guestReady,back,expand,changed,rawSave,protectSave,confirmDiscard:()=>ask('discard'),cancel,confirm,leave,simple:()=>simple};
+})();
+
+// The room owns the names. A read-only lookup never claims a seat. In a
+// full room the player explicitly chooses one of the two existing names.
+const RoomJoin=(()=>{
+    const el=id=>document.getElementById(id);
+    const panel=()=>el('online-join-panel');
+    const field=()=>el('join-code');
+    const say=text=>{el('join-status').textContent=text};
+    let revision=0, checked='', owner='', checking=false, requested=false;
+
+    function codeOf(value){
+        let raw=value.trim();
+        if(!/^[a-z0-9]+$/i.test(raw)){
+            // Extract only the code. Never navigate to a pasted URL, pass on
+            // extra query fields, or accept an identity from the clipboard.
+            try{
+                const link=new URL(raw), path=s=>s.replace(/\/(?:index\.html)?$/,'');
+                if(!/^https?:$/.test(link.protocol)||link.protocol!==location.protocol||
+                    link.hostname!==location.hostname||path(link.pathname)!==path(location.pathname)||
+                    link.username||link.password||link.searchParams.getAll('game').length!==1)return '';
+                raw=link.searchParams.get('game');
+            }catch{return ''}
+        }
+        return /^[a-z0-9]{4,40}$/i.test(raw)?raw.toUpperCase():'';
+    }
+    function updateLabel(){
+        const label=panel().dataset.step==='code'?'Find room':
+            ONLINE_SIDE.type==='Guest'?'Join':'Join as '+ONLINE_SIDE.type;
+        if(el('join-go').textContent!==label)el('join-go').textContent=label;
+    }
+    function step(next){
+        panel().dataset.step=next;
+        field().readOnly=next==='waiting'||next==='joined';
+        updateLabel();
+        if(Home.simple())el('lobby-heading').textContent=next==='return'?'Rejoin game':'Join a room';
+    }
+    function reset(editing=false){
+        ++revision;
+        checked=owner='';checking=requested=false;
+        if(UI_MODE!=='join')return;
+        if(!editing)field().value='';
+        panel().classList.remove('has-regular','retry');
+        for(const name of ['Keith','Shawn'])el('join-'+name).classList.remove('hidden');
+        for(const i of [0,1])el('join-as-'+i).onclick=null;
+        el('join-change').onclick=null;
+        say('');step(Home.simple()?'code':'name');
+    }
+    function edit(){
+        if(field().readOnly)return;
+        reset(true);
+        // A reload must not reopen the previous invitation after an edit.
+        if(location.search)history.replaceState(null,'',location.pathname);
+    }
+    function readingCode(){
+        const code=codeOf(field().value);
+        if(code)field().value=code;
+        else{
+            say('Enter a room code or paste the full SpellCoco invite link.');
+            field().focus();
+        }
+        return code;
+    }
+    function join(code){
+        if(!Home.guestReady())return;
+        if(onlineMyName()===owner){choose(code,[owner]);return}
+        step('waiting');say('Joining as '+onlineMyName()+'…');
+        asyncEnter(code);
+    }
+    function resume(code,name,profile){
+        // A roster name is enough to resume play, never to import a pair
+        // or its private history. Use only this browser’s existing choice.
+        ONLINE_SIDE.type=profile||'Guest';
+        if(!profile)ONLINE_SIDE.guest=name;
+        ONLINE_SIDE.picked=true;
+        renderOnlineSide();
+        step('waiting');say('Rejoining as '+name+'…');
+        asyncEnter(code,profile);
+    }
+    function choose(code,names,busy=''){
+        const single=names.length===1;
+        step('return');
+        panel().classList.toggle('retry',!!busy);
+        say(busy?busy+' is still connected. Close the other game tab after your move saves. Already closed it? Try again in a minute.':
+            single?names[0]+' opened this room. Are you returning or joining as a new player?':'Choose your name.');
+        names.forEach((name,i)=>{
+            const b=el('join-as-'+i);
+            b.className=busy?(busy===name?'primary':'hidden'):'plain';
+            b.textContent=(busy===name?'Try again as ':'Rejoin as ')+name;
+            b.onclick=()=>{
+                if(UI_MODE!=='join'||panel().dataset.step!=='return'||codeOf(field().value)!==code)return;
+                ONLINE_TAPPED=true;
+                resume(code,name,AutoHistory.resume(code,name));
+            };
+        });
+        if(single){
+            const other=el('join-as-1');
+            other.className='plain';other.textContent='Join as a new player';
+            other.onclick=()=>{
+                ONLINE_SIDE.type='Guest';ONLINE_SIDE.guest='';ONLINE_TAPPED=false;
+                renderOnlineSide();
+                panel().classList.remove('retry');
+                showPlayer(code,names[0],false);
+            };
+        }
+        const change=el('join-change');
+        change.textContent=busy&&!single?'Choose another player':'Use a different code';
+        change.onclick=()=>{
+            if(busy&&!single){choose(code,names);return}
+            field().value='';edit();field().focus();
+        };
+        // The next Tab reaches the choices. Read the reason for a blocked
+        // return first, even if the player reached this screen with Enter.
+        el('join-status').focus();
+    }
+    function showPlayer(code,host,submit){
+        checked=code;owner=host;
+        step('name');
+        const other=host==='Shawn'?'Keith':host==='Keith'?'Shawn':'';
+        if(other){
+            panel().classList.add('has-regular');
+            el('join-'+host).classList.add('hidden');
+        }
+        say(host+' is in the room.');
+        if(submit){join(code);return}
+        if(document.activeElement===field()||document.activeElement===el('join-go')||
+            document.activeElement===el('lobby-heading')||document.activeElement===document.body||
+            document.activeElement===el('join-as-1'))
+            el(ONLINE_SIDE.type!=='Guest'?'join-go':other?'join-'+other:'join-guest-name').focus();
+    }
+    function inspect(code,invite=false){
+        const version=++revision;
+        checking=true;requested=!invite&&!Home.simple();
+        if(invite)step('name');
+        say('Checking room…');
+        asyncPeek(code,roster=>{
+            if(revision!==version||UI_MODE!=='join'||codeOf(field().value)!==code)return;
+            checking=false;
+            const names=Array.isArray(roster?.names)?roster.names.filter(Boolean).slice(0,2).map(cleanNameStr):[];
+            if(!names.length){
+                say(roster?'No room found. Check the code or ask for a new link.':'Couldn’t reach this room. Check your connection and try again.');
+                if(!invite)field().focus();
+                return;
+            }
+            // A saved default could be the name of the sole host. Never
+            // claim that seat on the basis of a preference for another game.
+            if(names.length===2||onlineMyName()===names[0]){
+                choose(code,names);return;
+            }
+            showPlayer(code,names[0],requested);
+        },false,6000);
+    }
+    function submit(){
+        if(UI_MODE!=='join'||field().readOnly)return;
+        if(panel().dataset.step==='return'){el('join-status').focus();return}
+        const code=readingCode();
+        if(!code)return;
+        if(checking){if(panel().dataset.step==='name')requested=true;return}
+        if(checked===code)join(code);
+        else inspect(code);
+    }
+    function refused(m){
+        const code=NET.code, name=NET.myName;
+        // A denied lobby socket must not silently claim a seat on focus
+        // when the player returns from closing the old browser.
+        NET.cleanup();NET.mode='join';unlockIdentity();
+        field().value=code;
+        const names=Array.isArray(m.names)?m.names.filter(Boolean).slice(0,2):[];
+        if(names.length){choose(code,names,m.busy&&names.includes(name)?name:'');return}
+        reset(true);
+        say('Couldn’t confirm the players. Check the room code and try again.');
+        el('join-status').focus();
+    }
+    function joined(){if(UI_MODE==='join')step('joined')}
+    function failed(){
+        if(UI_MODE!=='join'||game)return;
+        NET.cleanup();NET.mode='join';unlockIdentity();reset(true);
+    }
+    return {reset,edit,inspect,submit,resume,refused,joined,failed,updateLabel};
 })();
