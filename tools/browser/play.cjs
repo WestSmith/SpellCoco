@@ -57,7 +57,14 @@ async function check(b,w,h) {
     await p.click('#btn-replay');assert(await p.evaluate(()=>!REPLAY.playing));
     await p.keyboard.press('ArrowRight');assert.match(await p.locator('#replay-caption').textContent(),/^P…/);
     await p.keyboard.press('Escape');assert.equal(await focus(p),'btn-replay');
-    await p.evaluate(()=>dismissCocoBubble());
+    // The score can arrive just after Replay closes. Use the visible
+    // message, then open the scorecard beneath it with an ordinary tap.
+    const message=p.locator('#coco-bubble:not(.hidden)');
+    await message.waitFor({state:'visible'});
+    assert.match(await message.getAttribute('aria-label'),/PAW \+10 pts/);
+    if(w<600)await message.tap();
+    else await message.click();
+    assert(!await p.isVisible('#coco-bubble'),'One tap should uncover the scorecards');
     await p.locator('.player-card').first().click();await p.click('#history-body .definable');
     assert(await p.locator('#modal-define').isVisible());await p.keyboard.press('Escape');
     assert(await p.evaluate(()=>document.activeElement.classList.contains('definable')));
