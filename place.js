@@ -200,7 +200,7 @@ const Place = (() => {
             const wordBox=rect(word),score=bubble.classList.contains('score-lines');
             const title=score&&bubble.firstElementChild?.firstChild;
             const total=title?.nodeName==='B';
-            const targets=[focus,rect(controls),rect(timer),rect(input),
+            const targets=[focus,rect(controls),rect(timer),rect(input),rect(header),
                 board.top>=0&&board.bottom<=innerHeight?board:null,wordBox,rect(spelling),board,rect(launch),rect(replay),
                 rect(abilities),rect(pointTools),rect(find('#btn-zoomies')),rect(find('#btn-coco')),...totals];
             const face=rect(lounge);
@@ -209,7 +209,77 @@ const Place = (() => {
                 return b.top>=viewTop&&b.bottom<=viewEnd&&b.left>=3&&b.right<=innerWidth-3&&
                     !avoid.some(r=>visible(r)&&b.right>r.left-4&&b.left<r.right+4&&b.bottom>r.top-4&&b.top<r.bottom+4);
             }
-            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by','speech-rest','speech-total');
+            bubble.classList.remove('edge-speech','speech-bottom','speech-over','speech-slot','speech-by','speech-rest',
+                'speech-total','speech-cheek','speech-cards','speech-up','speech-tight','speech-points');
+            // In portrait the board is Coco’s ledge. In short landscape
+            // windows he can be above the scores instead. Measure his actual
+            // position so the tail follows both seats and text sizes.
+            const row=rect(list),above=face.bottom<=row.top+1,wide=matchMedia('(min-width:840px)').matches;
+            function nearCoco(allowCards){
+                if(!visible(face)||face.top>viewEnd||mode==='word')return false;
+                const stage=list.parentElement,onLeft=lounge.classList.contains('side-left');
+                const tip=onLeft?face.right-row.left:row.right-face.left;
+                stage.style.setProperty('--speaker',tip+'px');
+                const headroom=Math.max(viewTop,rect(header).bottom+4);
+                const end=above?row.bottom:Math.min(row.bottom,face.top);
+                const height=Math.floor(end-Math.max(row.top,headroom)-2);
+                const canCover=allowCards&&height>=44&&end<=viewEnd&&!list.contains(active);
+                const overflow=()=>bubble.scrollHeight>bubble.clientHeight;
+                if(!above){
+                    const bottom=stack?rect(boardFrame).top-5:Math.min(face.bottom-2,wordBox.top-3);
+                    const last=[...list.querySelectorAll('.player-lastword:not(:empty)')].map(rect);
+                    const start=Math.max(headroom,...totals.concat(last).filter(visible).map(r=>r.bottom+3));
+                    const room=Math.floor(bottom-(row.bottom<viewTop+44&&!list.contains(active)?headroom:start));
+                    stage.style.setProperty('--chin',(bottom-row.bottom)+'px');
+                    // A focused card stays visible. If someone has scrolled
+                    // the scores away, let the message scroll beside him.
+                    if(room>=44&&bottom<=viewEnd&&row.width-tip>110){
+                        bubble.classList.add('speech-cheek');
+                        bubble.style.setProperty('--say-height',room+'px');
+                        if(overflow())bubble.classList.add('speech-tight');
+                        if(!overflow())return true;
+                        if(!canCover){
+                            // When only one enlarged line remains, show a
+                            // whole score. Scrolling reveals the original
+                            // message and its accessible name never changes.
+                            if(total){
+                                bubble.classList.add('speech-total');
+                                const line=parseFloat(getComputedStyle(bubble).lineHeight);
+                                const points=title.textContent.match(/\+\d+ pts$/);
+                                if(points&&rect(title).height>line+2){
+                                    bubble.dataset.points=points[0];
+                                    bubble.classList.add('speech-points');
+                                }
+                                bubble.style.setProperty('--say-height',Math.min(room,Math.max(44,Math.ceil(line)+9))+'px');
+                            }
+                            return true;
+                        }
+                        bubble.classList.remove('speech-cheek','speech-tight','speech-total');
+                    }
+                }
+                if(!canCover)return false;
+                // Cover whole rows. With large type, leave the names and
+                // turn tag visible if the message fits below them.
+                const edge=above?row.top+1:end-1;
+                stage.style.setProperty('--lip',(edge-row.top)+'px');
+                stage.style.setProperty('--reach',Math.abs(edge-(face.top+.52*face.height))+'px');
+                bubble.style.setProperty('--say-height',height+'px');
+                bubble.classList.add('speech-cards');
+                bubble.classList.toggle('speech-up',above);
+                if(overflow())bubble.classList.add('speech-tight');
+                if(!above&&height>96){
+                    const names=[...list.querySelectorAll('.player-name,.turn-tag')].map(rect).filter(visible);
+                    const below=Math.floor(edge-Math.max(...names.map(r=>r.bottom))-3);
+                    const ink=[...bubble.children].reduce((h,line)=>h+rect(line).height,0);
+                    if(below>=Math.max(44,ink+16)&&below<height)bubble.style.setProperty('--say-height',below+'px');
+                }
+                return true;
+            }
+            const narrow=stack||!wide||above;
+            if(narrow&&nearCoco(true)){
+                bubble.scrollTop=reading;
+                return;
+            }
             if(mode==='word'){
                 // In the shortest two-column window no overlay can clear the
                 // board and the shortcuts. Scroll with them, after Submit.
@@ -257,11 +327,17 @@ const Place = (() => {
                     if(!score&&beside(outer,targets))return;
                 }
                 if(clear())return;
-                if(matchMedia('(min-width:840px)').matches){
+                if(wide){
                     bubble.classList.add('speech-over');
                     if(clear())return;
                     bubble.classList.remove('speech-over');
                 }
+            }
+            // In short, magnified two-column layouts, use the spare half
+            // of the ledge before considering a detached announcement.
+            if(!narrow&&nearCoco(false)){
+                bubble.scrollTop=reading;
+                return;
             }
             // At extreme zoom, find a readable strip in the controls
             // column. Give focus and the action buttons first choice, then
@@ -270,27 +346,6 @@ const Place = (() => {
             bubble.classList.add('edge-speech','speech-slot');
             bubble.style.setProperty('--say-left',Math.ceil(left+(right-left-width)/2)+'px');
             bubble.style.setProperty('--say-width',Math.floor(width)+'px');
-            // A magnified score can otherwise land across both balances.
-            // Borrow the non-interactive wordmark only when the entire
-            // opening score fits there. The full message remains scrollable.
-            if(total&&!stack&&mode==='usual'){
-                const brand=rect(find('.logo-row')),tools=rect(find('.header-right'));
-                if(visible(brand)&&visible(tools)){
-                    const mark=rect(find('.mark-sm'));
-                    const x=Math.ceil(Math.max(left,brand.left,(mark?.right||0)+5));
-                    const w=Math.floor(Math.min(right,tools.left-8)-x);
-                    bubble.classList.add('speech-total');
-                    bubble.style.setProperty('--say-left',x+'px');
-                    bubble.style.setProperty('--say-width',Math.max(1,w)+'px');
-                    bubble.style.setProperty('--say-height',Math.ceil(Math.max(46,brand.height))+'px');
-                    bubble.style.setProperty('--say-top',Math.ceil(Math.max(viewTop,tools.top-1))+'px');
-                    const t=rect(title),b=rect(bubble);
-                    if(w>140&&t.bottom<=b.bottom-3&&clear([...targets,tools])){bubble.scrollTop=reading;return}
-                    bubble.classList.remove('speech-total');
-                    bubble.style.setProperty('--say-left',Math.ceil(left+(right-left-width)/2)+'px');
-                    bubble.style.setProperty('--say-width',Math.floor(width)+'px');
-                }
-            }
             const style=getComputedStyle(bubble);
             const line=parseFloat(style.lineHeight)||1.35*parseFloat(style.fontSize);
             const wanted=Math.min(Math.max(48,line+20),Math.max(44,innerHeight/3));

@@ -213,9 +213,56 @@
 .coco-bubble.speech-by.from-right::after {
     right:calc(1px - var(--tip)/2);transform:translate(50%,-50%) rotate(90deg)
 }
+/* His whiskers end just inside his drawing. Anchor the tip there, on
+   either seat, independently of the height of the scrollable text. */
+#app .coco-bubble:is(.speech-cheek,.speech-cards) {
+    position:absolute;inset:auto 0;min-width:0;max-width:none;
+    margin:0;padding:3px 9px;border-radius:15px;min-height:44px;
+    font-size:1rem;line-height:1.2;text-align:center;text-wrap:balance;
+    overscroll-behavior:contain
+}
+#app .coco-bubble.speech-cheek {
+    bottom:calc(-1 * var(--chin));left:calc(var(--speaker) + 13px);right:auto;
+    width:fit-content;max-width:calc(100% - var(--speaker) - 13px)
+}
+#app .coco-bubble.speech-cheek.from-right {
+    left:auto;right:calc(var(--speaker) + 13px)
+}
+#app .coco-bubble.speech-cards {
+    width:100%;height:var(--say-height);top:calc(var(--lip) - var(--say-height))
+}
+#app .coco-bubble.speech-up {top:var(--lip)}
+#app .coco-bubble.speech-tight {padding-block:2px;line-height:1.12}
+#app .coco-bubble.speech-cheek.speech-total {padding-inline:5px;text-wrap:wrap}
+#app .coco-bubble.speech-points::before {content:attr(data-points);display:block;font-weight:700;margin-bottom:.5em}
+#app .player-bar-wrap:has(.speech-cheek:not(.hidden)) .small-round {visibility:hidden}
+#app .coco-bubble:is(.speech-cheek,.speech-cards)::after {display:none}
+#app .player-bar-stage:has(>:is(.speech-cheek,.speech-cards):where(:not(.hidden)))::before {
+    content:"";position:absolute;pointer-events:none;z-index:4;
+    width:32px;height:var(--reach);top:calc(var(--lip) - 3px);
+    left:calc(var(--speaker) - 9px);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' preserveAspectRatio='none'%3E%3Cpath d='M11 0V2Q14 19 5 34Q22 20 28 2V0Z' fill='%23fff3e0'/%3E%3Cpath d='M11 2Q14 19 5 34Q22 20 28 2' fill='none' stroke='%23a5591d' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat
+}
+#app .player-bar-stage:has(>.speech-cheek)::before {
+    width:21px;height:23px;top:calc(100% + var(--chin) - 31px);
+    left:calc(var(--speaker) - 5px);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 23'%3E%3Cpath d='M21 2H18Q13 12 2 16Q10 18 18 16H21Z' fill='%23fff3e0'/%3E%3Cpath d='M18 2Q13 12 2 16Q10 18 18 16' stroke-linejoin='round' stroke='%23a5591d' stroke-width='2' fill='none'/%3E%3C/svg%3E")
+}
+#app .player-bar-stage:has(>.speech-up)::before {
+    top:calc(var(--lip) - var(--reach) + 3px);transform:scaleY(-1)
+}
+#app .player-bar-stage:has(>.from-right.speech-cards)::before {
+    left:auto;right:calc(var(--speaker) - 9px);scale:-1 1
+}
+#app .player-bar-stage:has(>.from-right.speech-cheek)::before {
+    left:auto;right:calc(var(--speaker) - 5px);scale:-1 1
+}
 .coco-bubble.edge-speech.speech-slot {
     inset:var(--say-top,7px) auto auto var(--say-left);transform:none;
-    min-width:0;width:var(--say-width);max-height:var(--say-height);
+    min-width:0;width:var(--say-width)
+}
+.coco-bubble:is(.speech-slot,.speech-cheek,.speech-cards) {
+    max-height:var(--say-height);
     overflow:auto;scrollbar-width:thin;scrollbar-color:var(--coco-deep) var(--coco-cream);
     background:
         linear-gradient(var(--coco-cream),transparent) top / 100% 19px local,
@@ -1052,4 +1099,9 @@ body.strong-ink #app .player-bar-stage::after {background:linear-gradient(var(--
     #app #grid .tile:focus-visible,#app #grid .returned:focus {outline:3px dashed Highlight;outline-offset:2px}
     #app #grid .tile[data-path]::after {background:HighlightText;color:Highlight}
     #app .coco-bubble::after {display:none}
+    #app .player-bar-stage:has(>.speech-cards)::before,
+    #app .player-bar-stage:has(>.speech-cheek)::before {
+        background:ButtonText;clip-path:polygon(35% 0,90% 0,15% 100%)
+    }
+    #app .player-bar-stage:has(>.speech-cheek)::before {clip-path:polygon(100% 5%,100% 75%,0 72%)}
 }

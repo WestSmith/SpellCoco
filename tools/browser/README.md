@@ -25,6 +25,8 @@ The three historical tags are local review checkpoints. If working in another ch
 
 ## Exercise the game
 
+The `speech` suite checks the tail at both ends of the ledge, in portrait and landscape, through 200% text. It checks that the logo, clock, word and tiles stay clear and that speaking leaves the board and controls in place.
+
 ```sh
 for suite in live-word player-history perch steps abilities play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact pointing point-fit purr purr-fallback
 do

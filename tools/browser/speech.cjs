@@ -113,7 +113,74 @@ async function play(b,w,h,percent,seat,full=true){
     await p.context().close();
     console.log(id,'· active message, focus, dismissal, Submit exactly once');
 }
+// Check the drawn tail, not just the message's rectangle. The previous
+// viewport fallback could pass every gameplay check while hiding the logo.
+async function phone(b){
+    const p=await screen(b,390,844,{hasTouch:true});
+    await load(p);await start(p);await staged(p);
+    const sizes=[[390,844],[844,390],[320,568],[375,667],[667,375],[430,932],
+        [932,430],[390,844,155],[320,568,200],[768,1024]];
+    for(const seat of [0,1]){
+        await p.evaluate(seat=>{
+            const s=game.serialize();
+            s.turnIndex=seat;s.players[0].lastWord='PIETY';s.players[1].lastWord='SAWING';
+            retireGame();game=Game.fromState(s);game.activate();
+            for(const id of [13,19,24])game.handleTileClick(id);
+        },seat);
+        for(const [w,h,percent=100] of sizes){
+            await p.setViewportSize({width:w,height:h});
+            await p.evaluate(n=>{
+                document.documentElement.style.fontSize=n+'%';
+                window.scrollTo(0,0);
+            },percent);
+            await settle(p);
+            const base=await coords(p);
+            for(const kind of ['score','quip']){
+                if(kind==='score')await speak(p);
+                else{
+                    await p.evaluate(()=>{
+                        cocoSayReset();FX.overlayUntil=FX.loungeUntil=0;
+                        cocoSpeak('Carry on. I’m supervising.');_cocoPump();
+                    });
+                    await settle(p);
+                }
+                const id=[w,h,percent,seat,kind].join('-');
+                const info=await p.evaluate(()=>{
+                    const $=s=>document.querySelector(s),box=e=>e.getBoundingClientRect();
+                    const msg=$('#coco-bubble'),r=box(msg),stage=box(msg.parentNode);
+                    const tail=getComputedStyle(msg.parentNode,'::before');
+                    const x=stage.left+parseFloat(tail.left),y=stage.top+parseFloat(tail.top);
+                    const right=x+parseFloat(tail.width),bottom=y+parseFloat(tail.height);
+                    const cat=box($('#coco-lounge')),left=msg.classList.contains('from-left');
+                    const avoid=['header','#grid','#word-display','#btn-submit','#timer-display','#coco-lounge'];
+                    const hidden=avoid.filter(s=>{
+                        const t=box($(s));
+                        return t.width&&t.height&&t.left<r.right&&t.right>r.left&&t.top<r.bottom&&t.bottom>r.top;
+                    });
+                    return {
+                        hidden,tail:tail.content!=='none'&&tail.pointerEvents==='none'&&
+                            x<r.right&&right>r.left&&bottom>r.top&&y<r.bottom&&
+                            Math.abs((left?x:right)-(left?cat.right:cat.left))<12&&
+                            y<cat.bottom&&bottom>cat.top,
+                        fits:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth+1&&
+                            r.height>=44&&msg.scrollWidth<=msg.clientWidth+1,
+                        scroll:msg.scrollHeight-msg.clientHeight,style:msg.className
+                    };
+                });
+                if(w===390&&percent===100)await shot(p,'phone-'+id);
+                assert(info.fits&&info.tail&&!info.hidden.length,id+' '+JSON.stringify(info));
+                if(percent===100)assert(info.scroll<=1,id+' '+JSON.stringify(info));
+                assert.deepEqual(await coords(p),base,id+' moved the board or controls');
+            }
+            await p.evaluate(()=>dismissCocoBubble());
+            assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.player-bar-stage'),'::before').content),'none');
+        }
+    }
+    console.log('Phone speech · both seats, scores and quips, '+sizes.length+' sizes and text settings');
+    await p.context().close();
+}
 run(async b=>{
+    await phone(b);
     for(const args of [[1280,900,100,0],[1280,900,100,1],[1024,580,150,0],[960,467,200,1],
         [682,326,200,0],[390,844,100,1],[320,568,200,0,false],[384,180,200,1,false]])await play(b,...args);
 });

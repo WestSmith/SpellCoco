@@ -9,6 +9,7 @@ SPELLCOCO v107.7 — Coco on the ledge
 - Coco keeps his full size as he stands. His paws stay planted between steps and he slows before turning to curl up. He takes more steps on wider ledges. If the display struggles to keep up, the stars and gem glow hold still until he settles.
 - He looks ahead as he walks, then glances back before settling in. The far eye and whiskers pass behind his muzzle as he turns. The markings on his back, tail and foreleg come from his resting portrait.
 - Coco lowers his head under the scores when text is large. Resizing from a short window to an ultrawide display keeps the board and ledge in place on the next turn.
+- On a phone, Coco speaks beside his whiskers or over the scores. The tail follows his face when you turn the phone. The logo, tiles and word stay clear.
 - Tap Coco for a short purr or hold him to listen to the full loop. The game includes one cleaned 6.8-second recording. It loads separately so you can start playing even if it’s unavailable.
 - Settings, room information and sound share one row. The room button opens the roster and rejoin details. The board keeps its size and the frame follows its rounded corners.
 - While you watch, you can see the word and its local dictionary result. If both players allow pointing and the room supports it, choose Point to a tile to share a temporary paw print. An ordinary tap explains whose turn it is. Neither action uses treats or plays a letter.
