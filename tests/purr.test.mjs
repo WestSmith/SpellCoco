@@ -12,6 +12,10 @@ test('the only packaged clip is the approved untagged, mono 48 kHz master',()=>{
     assert.equal(createHash('sha256').update(clip).digest('hex'),'8bddaf7b412eb64832d36c4a59f99128094a7430fe474431fb5d4c9fae62dac9');
     assert.doesNotThrow(()=>purrTag(clip,true));
     assert.equal((clip.length-44)/96000,6.798);
+    const expected='sha256-'+createHash('sha256').update(clip).digest('base64');
+    for(const file of ['index.html','sw.js']){
+        assert.ok(readFileSync(new URL('../'+file,import.meta.url),'utf8').includes(expected),file);
+    }
 });
 
 test('the purr warms once without unlocking audio, playing a sound or contacting another origin',async()=>{

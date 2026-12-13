@@ -1,15 +1,6 @@
-/* SpellCoco service worker — v62: turn notifications (Web Push). v68: safer click handling.
-   v73: caching. Before this the worker had no fetch handler, so the 2 MB word
-   list was downloaded on every launch and nothing worked offline.
-   - dictionary.txt: stale-while-revalidate. The cached copy answers at once
-     and a background request (usually a cheap 304) refreshes it for next time.
-   - keep the installed versions of scripts and styles together on a slow
-     navigation. A later release can serve different bytes at the same path.
-   - remaining same-origin GETs (the page, custom_words.txt, icons):
-     network first, so an online player always gets the current build; the
-     cached copy answers on failure, HTTP 5xx or a 3s shell timeout.
-   v84: install precaches the shell and word lists for the first offline launch.
-   Cross-origin requests (the relay, PeerJS, Wiktionary) are never touched. */
+/* SpellCoco offline play and turn alerts. Pin versioned files together,
+   refresh the dictionary in the background and prefer live pages with a
+   three-second fallback. Leave cross-origin traffic to the browser. */
 const CACHE = 'spellcoco-v107.7';
 const SHELL = ['./', 'index.html', 'engine.js?v=v107.7', 'comfort.js?v=v107.7', 'play.css?v=v107.7', 'controls.css?v=v107.7',
   'home.js?v=v107.7', 'practice.js?v=v107.7', 'home.css?v=v107.7', 'practice.css?v=v107.7',
@@ -27,12 +18,23 @@ const SHELL_TIMEOUT = 3000;
 const installed = new Set(SHELL.map(p => new URL(p, self.location.href).href));
 const purr = new URL('coco-purr.wav?v=v107.7', self.location.href).href;
 
+// Bound the optional download so the game can install on a slow link.
+// The page also fetches the recording and allows more time for playback.
+async function warmPurr(cache) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), SHELL_TIMEOUT);
+  try {
+    const response = await fetch(purr, {
+      signal: stop.signal, mode: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer',
+      integrity: 'sha256-i92ve0Eutkgy02xKWfmRKAlKdDD+R0Qx+11Mn65i2sk='
+    });
+    if (response.ok) await cache.put(purr, response);
+  } catch { /* optional */ }
+  finally { clearTimeout(timer); }
+}
+
 self.addEventListener('install', (e) => e.waitUntil(
-  caches.open(CACHE).then(c => Promise.all([
-    c.addAll([...installed]),
-    // A missing sound should never prevent the game from installing.
-    c.addAll([purr]).catch(() => {})
-  ]))
+  caches.open(CACHE).then(c => Promise.all([c.addAll([...installed]), warmPurr(c)]))
     .then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', (e) => e.waitUntil(

@@ -39,7 +39,8 @@ function snapshot(label, source) {
   const root = path.join(run, label);
   fs.mkdirSync(root);
   for (const f of fs.readdirSync(source)) {
-    if (f === 'index.html' || f === 'backup.html' || /\.(css|js|json|png|svg|txt)$/.test(f) || f === 'fonts')
+    if (f === 'index.html' || f === 'backup.html' || f === 'coco-purr.wav' ||
+        /\.(css|js|json|png|svg|txt)$/.test(f) || f === 'fonts')
       fs.cpSync(path.join(source, f), path.join(root, f), { recursive: true });
   }
   fs.cpSync(path.join(source, 'worker/src'), path.join(root, 'worker/src'), { recursive: true });

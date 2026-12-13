@@ -16,12 +16,33 @@ function worker() {
     match:async k=>{for(const name of stores.keys()){const hit=await cache(name).match(k);if(hit)return hit}}};
   const self={location:{origin:'https://x.test',href:'https://x.test/SpellCoco/sw.js'},addEventListener:(k,f)=>listeners[k]=f,
     skipWaiting:async()=>{},clients:{claim:async()=>{}}};
-  vm.runInNewContext(source,{self,caches,URL,Response:{error:()=>({error:true})},setTimeout:(f,ms)=>{const id=++next;timers.set(id,{f,ms});return id},clearTimeout:id=>timers.delete(id),
-    fetch:async req=>{if(mode==='offline')throw Error('offline');if(mode==='hang')return new Promise(()=>{});return mode==='5xx'?{...response('SERVICE UNAVAILABLE'),status:503,ok:false}:response(req.url)}});
+  vm.runInNewContext(source,{self,caches,URL,AbortController,Response:{error:()=>({error:true})},setTimeout:(f,ms)=>{const id=++next;timers.set(id,{f,ms});return id},clearTimeout:id=>timers.delete(id),
+    fetch:async(req,options)=>{
+      if(mode==='offline')throw Error('offline');
+      if(mode==='hang')return new Promise((_,reject)=>options?.signal.addEventListener('abort',()=>reject(Error('timeout'))));
+      return mode==='5xx'?{...response('SERVICE UNAVAILABLE'),status:503,ok:false}:response(req.url||req);
+    }});
   async function event(name){const waits=[];listeners[name]({waitUntil:p=>waits.push(p)});await Promise.all(waits)}
   function get(path,nav=false){let reply;const waits=[];listeners.fetch({request:{url:'https://x.test/SpellCoco/'+path,method:'GET',mode:nav?'navigate':'cors',headers:{has:()=>false}},respondWith:p=>reply=p,waitUntil:p=>waits.push(p)});return reply}
   return {cache,stores,event,get,timers,setMode:m=>mode=m};
 }
+test('the offline game installs if the purr stalls, fails or has a server error',async()=>{
+  for(const mode of ['hang','offline','5xx']){
+    const w=worker();w.setMode(mode);
+    const install=w.event('install');
+    if(mode==='hang'){
+      await new Promise(resolve=>setImmediate(resolve));
+      const timeout=[...w.timers.values()].find(t=>t.ms===3000);
+      assert.ok(timeout);timeout.f();
+    }
+    await install;
+    assert.equal(w.timers.size,0);
+    w.setMode('offline');
+    assert.ok((await w.get('index.html',true)).ok);
+    assert.ok((await w.get('dictionary.txt')).ok);
+    assert.ok(![...w.stores.values()].some(m=>[...m.keys()].some(key=>key.includes('coco-purr.wav'))));
+  }
+});
 test('install alone precaches every local dependency and dictionary for first offline launch',async()=>{
   const w=worker();await w.event('install');w.setMode('offline');
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');

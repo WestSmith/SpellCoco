@@ -5124,7 +5124,8 @@ async function fetchPurr(){
     const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),12000);
     try{
         const reply=await fetch('coco-purr.wav?v='+APP_VERSION,{
-            signal:controller.signal,mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',priority:'low'
+            signal:controller.signal,mode:'same-origin',redirect:'error',referrerPolicy:'no-referrer',priority:'low',
+            integrity:'sha256-i92ve0Eutkgy02xKWfmRKAlKdDD+R0Qx+11Mn65i2sk='
         });
         if(!reply.ok)return;
         // The distributed loop is a fixed, untagged PCM WAV. Reject partial
