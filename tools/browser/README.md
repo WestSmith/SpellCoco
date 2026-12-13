@@ -26,7 +26,7 @@ The three historical tags are local review checkpoints. If working in another ch
 ## Exercise the game
 
 ```sh
-for suite in live-word player-history perch abilities play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact
+for suite in live-word player-history perch steps abilities play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact
 do
     node "tools/browser/$suite.cjs" || break
 done
@@ -39,7 +39,8 @@ kill -INT "$preview_pid"
 - `rejoin` opens invitations, pastes a link or code, tests invalid inputs, and moves an established seat between isolated browser profiles. It checks disabled names, keyboard focus, changes while the chooser is open, connection recovery and the return of both players. To check the fallback, start the preview with `--relay-root "$LAB/v107.3"` and run `LEGACY_RELAY=1 node tools/browser/rejoin.cjs`.
 - `live-word` connects two seats, extends CAT to CATZ, backtracks and submits CATS. It checks local additions, keyboard focus, forced colours, the room button’s spoken name and stable positions for the word, Submit and abilities.
 - `player-history` checks the per-round scorecard, Replay, definitions and the long-game layout at normal and enlarged text sizes.
-- `perch` measures the drawn cat against the ledge in both turn states at 16 sizes, including portrait and landscape phones with enlarged text.
+- `perch` measures the drawn cat against the ledge in both turn states at 18 sizes, including portrait and landscape phones with enlarged text.
+- `steps` checks the turn of Coco’s head, the whiskers and stripes, paw placement, size, speed and the transition from enlarged text to an ultrawide display. It also checks reduced motion and live spelling between two local seats during a walk.
 - `abilities` checks the cost labels, keyboard focus, widths and target sizes of Shuffle, Zoomies and every letter in the Swap picker. Cancelling must leave the game and the treat balance unchanged.
 - `settings` checks all three gear buttons, keyboard return, reflow, cross-tab preferences, dictionary checks and storage failures.
 - `automatic` plays two full games, changes the host, reloads during a turn, checks the rematch and stops saving in a separate tab. A guest on the same device cannot restore a regular pair from the names.

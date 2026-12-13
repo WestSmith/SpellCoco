@@ -566,13 +566,18 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
         /* A long display gives the players more room. Keep Coco on their
            halves, within a few strides of each other even on an ultrawide. */
         --cat-inset:max(clamp(-4px,50cqw - var(--cat-width),8px),50cqw - 2.3 * var(--cat-width));
-        --cat-drop:calc(var(--cat-height) - 6px);
+        /* Leave room for his ears when he gets up to walk. */
+        --cat-drop:calc(var(--cat-height) + clamp(1px,5dvh - 24px,9px));
         --rest:calc(var(--cat-drop) - .22 * var(--cat-height));
         margin-bottom:max(0px,var(--cat-drop) - 58px)
     }
     #app:is([data-snug][data-closer=usual],[data-closer=scores]) .player-bar-wrap {
-        --max-rest:182px;--cat-drop:calc(var(--cat-height) - 8px)
+        /* On short screens preserve the last row of controls. He lowers
+           his head to pass under the names when the ledge is higher. */
+        --max-rest:182px;
+        --cat-drop:calc(var(--cat-height) + clamp(-5px,25dvh - 150px,6px))
     }
+    #app[data-snug][data-closer=usual] .player-bar-wrap {margin-top:-3px}
     #app[data-closer=scores] .player-bar-wrap {margin-bottom:max(42px,var(--cat-drop) - 11px)}
     #app:is([data-closer=usual],[data-closer=scores]) .coco-lounge {
         width:var(--cat-width);height:var(--cat-height);bottom:calc(-1 * var(--cat-drop));
@@ -592,6 +597,14 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
             radial-gradient(circle at center,#f99cdba8,transparent 15px),
             var(--swish) center/clamp(0px,100% - 2 * var(--cat-width),650px) 20px no-repeat,
             linear-gradient(90deg,transparent,#f98abd 7%,#cc8df8 44%,#7aa3ff 93%,transparent) center/100% 2px no-repeat
+    }
+}
+/* Give the lifted head another six pixels below the player names.
+   Take them from above the scores so the phone board stays put. */
+@media (max-width:839.99px) and (min-height:751px) {
+    #app[data-closer=stack] .player-bar-wrap {
+        --lounge-space:max(50px,.78 * var(--lounge-height) - 6px);
+        margin-top:-6px
     }
 }
 #app .action-zone {border-color:transparent;background:none;box-shadow:none}

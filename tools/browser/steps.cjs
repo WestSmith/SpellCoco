@@ -36,6 +36,8 @@ const settled=async(p,left)=>{
 const travel=async (p,left,label)=>{
     await p.focus(cat);await frame(p);
     const before=await p.locator(cat).evaluate(el=>el.getBoundingClientRect().toJSON());
+    const field=p.locator('#app .grid-frame:has(#grid)');
+    const board=await field.boundingBox();
     await switchSides(p);
     await p.waitForSelector(cat+' .coco-stride',{state:'attached'});
     const check=await p.evaluate(()=>{
@@ -84,6 +86,14 @@ const travel=async (p,left,label)=>{
     });
     await settled(p,left);
     const after=await p.locator(cat).evaluate(el=>el.getBoundingClientRect().toJSON());
+    // A stale compact layout can move both the ledge and the board
+    // during the turn delay, before the first animated frame is drawn.
+    if(label.startsWith('Ultrawide')){
+        const finalBoard=await field.boundingBox();
+        assert(Math.abs(before.y-after.y)<1,'Ledge height changed during '+label);
+        assert(Math.abs(board.width-1302)<1,'Expected the 1440px layout before '+label);
+        for(const k of ['x','y','width','height'])assert(Math.abs(board[k]-finalBoard[k])<1,'Board '+k+' changed during '+label);
+    }
     const dx=after.x-before.x;
     assert(left?dx<0:dx>0);
     assert(check.visible&&check.stillFocused&&check.same,'Preserve the button, focus and board');
@@ -115,13 +125,63 @@ const travel=async (p,left,label)=>{
     assert(planted>=4&&cruise.length>=2,'He must step across the ledge');
     const first=cruise[0],last=cruise.at(-1);
     const pace=1000*Math.abs(last.x-first.x)/(before.width*(last.now-first.now));
-    assert(pace>0.55&&pace<0.93,'Unexpected pace in drawing widths per second: '+pace);
+    // 202–238 units/s in a 240-unit drawing. Allow two percent for
+    // sampling the start and finish of the constant-speed section.
+    assert(pace>.82&&pace<1.02,'Unexpected pace in drawing widths per second: '+pace);
     console.log(label,Math.round(dx)+'px',check.frames.length,'frames',pace.toFixed(2),'widths/sec',check.contacts,'paw poses');
 };
 run(async b=>{
     const p=await screen(b,1396,823,{reducedMotion:'no-preference'});
     await load(p);await start(p);await staged(p);await frame(p);
     await settled(p,true);
+    // Freeze the actual game drawing, without depending on the refresh rate.
+    // At A6 both are visible. At A7 the whiskers have tucked behind the
+    // muzzle. By A8 the far eye has also passed behind the bridge.
+    const review=await p.evaluate(()=>{
+        const el=document.getElementById('coco-lounge'),raf=window.requestAnimationFrame;
+        const rest=el.querySelector('.coco-at-rest');
+        const stripes=part=>rest.querySelector('[data-markings="'+part+'"]').getAttribute('d').match(/M[^M]+/g);
+        const coat=stripes('flank'),tail=stripes('tail');
+        const start=performance.now(),clock=Object.getOwnPropertyDescriptor(performance,'now');
+        let advance;
+        try{
+            Object.defineProperty(performance,'now',{configurable:true,value:()=>start});
+            window.requestAnimationFrame=fn=>{advance=fn;return 0};
+            const duration=CocoWalk.go(el,false);
+            const rig=el.querySelector('.coco-stride');
+            const head=rig.querySelector('[data-head]');
+            const drawn=name=>Array.from(rig.querySelectorAll('[data-'+name+']'),e=>e.getAttribute('d'));
+            const issues=new Set(),views=[];
+            for(const ms of [0,155,359,380,405,480,560,720,1100,1700,duration-1490,duration-1050,duration-225,duration-32]){
+                advance(start+ms);
+                if(!rig.isConnected||/NaN|undefined|Infinity/.test(rig.outerHTML))issues.add('invalid pose');
+                if(String(drawn('stripe'))!==String(coat)||String(drawn('tail-stripe'))!==String(tail))issues.add('changed stripe');
+                const eye=head.querySelector('[data-eye=far]').style.display!=='none';
+                const far=head.querySelector('[data-whiskers=far]');
+                const whiskers=far.style.display!=='none';
+                if(ms===359){
+                    const span=far.transform.baseVal.consolidate().matrix.a;
+                    if(!(span>0&&span<1))issues.add('whiskers disappeared in one step');
+                }
+                if(ms===359||ms===380||ms===405||ms===duration-1050)views.push([eye,whiskers]);
+                if(ms>=405&&ms<=duration-1490){
+                    const nose=head.querySelector('[data-nose]').getBBox();
+                    const near=head.querySelector('[data-whiskers=near]');
+                    if(eye||whiskers||near.getBBox().x<=nose.x+nose.width)issues.add('feature ahead of nose');
+                    if((near.getAttribute('d').match(/M/g)||[]).length!==2)issues.add('visible whisker count');
+                }
+            }
+            return {issues:[...issues],views,counts:[coat.length,tail.length]};
+        }finally{
+            if(clock)Object.defineProperty(performance,'now',clock);
+            else delete performance.now;
+            window.requestAnimationFrame=raf;
+            CocoWalk.stop();
+            el.classList.add('side-left');
+        }
+    });
+    assert.deepEqual(review,{issues:[],views:[[true,true],[true,false],[false,false],[true,true]],counts:[6,5]});
+    console.log('Fourteen poses checked for facial features, whiskers and all eleven markings');
     await travel(p,false,'Desktop right');
     await travel(p,true,'Desktop left');
     await p.setViewportSize({width:1360,height:635});

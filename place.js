@@ -364,8 +364,15 @@ const Place = (() => {
                 const line=parseFloat(text.lineHeight)||px*1.17;
                 const width=Math.round(px*25)+'px';
                 if(side.style.getPropertyValue('--action-width')!==width)side.style.setProperty('--action-width',width);
+                // Measure the new font before applying the focus margins.
+                // Otherwise WebKit can retain the previous height's styles
+                // for both panels until the next turn redraws the scores.
+                main.classList.toggle('short-window',innerHeight<=800);
                 main.toggleAttribute('data-snug',innerHeight<Math.min(840,Math.max(575,px*25+45,line*21)));
-            }else main.removeAttribute('data-snug');
+            }else{
+                main.classList.remove('short-window');
+                main.removeAttribute('data-snug');
+            }
             const old=mode;
             mode=main.dataset.closer=stack?'stack':'usual';
             restore(timer,clockHome);

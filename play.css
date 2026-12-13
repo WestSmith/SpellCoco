@@ -1,5 +1,8 @@
 /* The path, the word and its two actions keep their positions across turns. */
 :focus-visible {outline:3px solid var(--gold-hi);outline-offset:3px}
+/* Allow room for a focus ring when the panels scroll. Applying the
+   margin to descendants also refreshes both panels at the height change. */
+#app.short-window * {scroll-margin-block:4px}
 :where(h1,h2,h3)[tabindex="-1"]:focus {outline:none}
 .modal-content {overscroll-behavior:contain;scroll-padding-block:14px;overflow-wrap:anywhere}
 body:has(.modal:not(.hidden)) {overflow:hidden}
@@ -465,8 +468,10 @@ body.strong-ink .tile {--mult-DL:#204692;--mult-TL:#60238c;--mult-2W:#9d1149}
     #grid {--badge-type:min(22.4cqw,max(16cqw,clamp(.72rem,2.6vmin,.95rem)))}
 }
 @media (min-width:840px) and (min-height:635px) {
-    :where(body:not(.compact-play)) #app {--board-size:clamp(560px,100dvh - 84px,max(560px,52vw))}
-}
-@media (min-width:840px) and (min-height:761px) {
-    :where(body:not(.compact-play)) #app {--board-size:min(max(560px,52vw),max(677px,100dvh - 138px))}
+    /* Keep the same sizes in one expression. WebKit can retain the old
+       height breakpoint until a turn redraws the scores, moving the ledge.
+       From 761 to 815px the board holds at 677px while the book gains room. */
+    :where(body:not(.compact-play)) #app {
+        --board-size:clamp(560px,min(100dvh - 84px,max(677px,100dvh - 138px)),max(560px,52vw))
+    }
 }
