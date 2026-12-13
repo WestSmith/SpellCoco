@@ -339,10 +339,10 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
 #app header .logo-row {overflow:visible}
 #app header .mark-sm {
     --peek:clamp(52px,16.5cqw,68px);
-    width:var(--peek);height:var(--peek);margin-block:calc((46px - var(--peek)) / 2)
+    width:var(--peek);height:var(--peek);margin-block:-1px -7px
 }
-@media (max-height:675px) {
-    #app header .mark-sm {--peek:52px}
+@media (max-height:820px) {
+    #app header .mark-sm {--peek:54px}
 }
 @media (width < 840px) {
     #app header .mark-sm {--peek:54px;margin-block:-5px}
