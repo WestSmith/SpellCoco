@@ -4,7 +4,7 @@ const {screen,load,start,staged,run,assert,shot}=require('./helpers.cjs');
 const scenarios=[
     [1280,800,100],[960,453,100],[960,453,150],[960,467,150],[1024,518,200],
     [840,482,200],[839,482,150],[740,360,125],[640,350,100],[608,284,150],
-    [273,110,200],[384,180,150],[390,844,200],[375,667,100],[320,568,100],[320,568,200],
+    [273,110,200],[384,180,150],[390,844,100],[390,844,200],[375,667,100],[320,568,100],[320,568,200],
     [853,423,125],[1024,650,125],[1160,676,200],[1280,678,200],[1280,800,200]
 ];
 async function resize(p,width,height,percent){
@@ -77,6 +77,12 @@ async function inspect(p,w,h,scale,online){
         test(bonus?.querySelector('.tile-multiplier')?.getAttribute('aria-hidden')==='true'&&
             /double word/.test(bonus.textContent),'Missing spoken word bonus');
         test(font(letter)>=30.3&&font(value)>=15,'Letter or corner type too small');
+        if(innerWidth===390&&scale===100){
+            test(font(letter)>=font(tile)*1.1,'Main letter did not grow on the phone');
+            test(parseFloat(getComputedStyle(letter).webkitTextStrokeWidth)>.4,'Missing extra ink on the phone');
+            test(font(value)<font(tile)*.64,'Point value inherited the extra scale');
+        }
+        if(innerWidth>=1200&&scale===100)test(Math.abs(font(letter)-font(tile))<.1,'Desktop face changed');
         if(innerWidth>=840&&innerHeight>=400){
             // v102's frame is bounded by 88vmin, 560px and the available
             // column. Do not let the dictionary steal height from the board.

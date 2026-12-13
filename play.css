@@ -323,6 +323,18 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
 }
 .grid .tile {container:face / inline-size}
 .grid .tile>span:first-child {position:relative;right:var(--letter-inset,4.5%);line-height:1;letter-spacing:0}
+/* The bundled Fredoka already tops out at 700. On a phone give the main
+   letter more of the cream face and a little extra ink. Keep the corner
+   values independent and yield to the large-text rules on crowded faces. */
+@media (max-width:600px), (max-height:500px) and (pointer:coarse) {
+    @container face (width > 1.43em) {
+        :is(#grid,#paw-grid) .tile>span:first-child {
+            font-size:clamp(1em,61cqw,1.14em);
+            -webkit-text-stroke:.015em currentColor;
+            top:-.027em
+        }
+    }
+}
 .grid .tile-value {font-size:var(--point-type,.52em);padding:0 .1em;bottom:1.8%;right:1.3%;letter-spacing:0}
 .grid .tile-multiplier {font-size:var(--badge-type);line-height:1;padding:.085em .12em;letter-spacing:0}
 .grid .tile[data-path]::after {
