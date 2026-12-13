@@ -2464,12 +2464,14 @@
 </div>
 
 <div id="modal-history" class="modal hidden">
-    <div class="modal-content" style="width:420px;max-height:80vh;display:flex;flex-direction:column;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-shrink:0;">
-            <h3 id="history-player-name" style="margin:0;font-size:1.3rem;"></h3>
-            <button class="btn-clear" style="max-width:none;padding:6px 14px;font-size:0.9rem;" onclick="closeHistoryModal()">Close</button>
+    <div class="modal-content">
+        <div class="history-heading">
+            <h3 id="history-player-name"></h3>
+            <button type="button" class="plain" aria-label="Close word history" title="Close" onclick="closeHistoryModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m5 5 14 14M5 19 19 5"/></svg>
+            </button>
         </div>
-        <div id="history-body" style="overflow-y:auto;flex:1;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--purple) transparent;"></div>
+        <div id="history-body"></div>
     </div>
 </div>
 
@@ -6371,64 +6373,73 @@ class Game{
     }
 
     showPlayerHistory(playerIndex){
-        const p=this.players[playerIndex];
-        document.getElementById('history-player-name').innerText=`${p.name} · ${p.score} pts`;
-        const body=document.getElementById('history-body');
-        if(p.wordsPlayed.length===0&&!(this.turns||[]).some(t=>t.by===playerIndex)){
-            body.innerHTML='<p class="history-empty">No words played yet.</p>';
-        } else {
-            let html='';
-            for(let r=1;r<=this.round;r++){
-                const words=p.wordsPlayed.filter(w=>w.round===r);
-                const log=p.abilityLog[r]||{};
-                const ti=this.turnIndexFor(playerIndex,r);   // v75: this round's turn, for ▶ Replay
-                if(!words.length&&!log.gemsSpent&&ti<0)continue;
-                const roundPts=words.reduce((s,w)=>s+w.score,0);
-                const roundGems=words.reduce((s,w)=>s+w.gemCount,0);
-                html+=`<div class="history-round">
-                    <div class="history-round-header"><span>Round ${r} — ${roundPts} pts · ${roundGems}${TICON} earned</span>${replayTurnButton(playerIndex,r,p.name)}</div>`;
-                words.forEach(w=>{
-                    const extras=[];
-                    const multLabel={'DL':'×2L','TL':'×3L','2W':'×2W','3W':'×3W'};
-                    // Letter mults from tile data
-                    const lMults=[...new Set(w.tiles.filter(t=>t.multiplier==='DL'||t.multiplier==='TL').map(t=>multLabel[t.multiplier]))];
-                    lMults.forEach(m=>extras.push(m));
-                    if(w.wordMult>1)extras.push(multLabel[w.wordMult===2?'2W':'3W']);
-                    if(w.longBonus>0)extras.push(`+${w.longBonus} long`);
-                    if(w.gemCount>0)extras.push(`${w.gemCount}${TICON}`);
-                    if(w.best)extras.push(w.best.score>w.score?(this.over?`⭐ best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})`:`⭐ best possible: ${w.best.score} pts`):'🏆 best possible');
-                    else if(w.bestScore)extras.push(w.bestScore>w.score?`⭐ best possible: ${w.bestScore} pts`:'🏆 best possible');
-                    // v48: swap ceiling — word + letters only post-game (no-spoiler rule)
-                    if(w.swapBest)extras.push(this.over?`🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})`:`🔄 with a swap: ${w.swapBest.score} pts`);
-                    else if(w.swapScore)extras.push(`🔄 with a swap: ${w.swapScore} pts`);
-                    html+=`<div class="history-word-row">
-                        <div>
-                            <button type="button" aria-label="Define ${w.word}" class="history-word definable" onclick="defineWord('${w.word}')">${w.word}</button>
-                            ${extras.length?`<div class="history-meta">${extras.join(' · ')}</div>`:''}
-                        </div>
-                        <span class="history-score">+${w.score}</span>
-                    </div>`;
-                });
-                if(log.gemsSpent){
-                    const parts=[];
-                    if(log.shuffles)parts.push(`🔀 ${log.shuffles} shuffle${log.shuffles>1?'s':''}`);
-                    if(log.swaps)parts.push(`🔄 ${log.swaps} swap${log.swaps>1?'s':''}`);
-                    if(log.cocos)parts.push(`🐾 ${log.cocos} Coco`);
-                    if(log.times)parts.push(`⏱ ${log.times} +15s`);
-                    if(log.hints)parts.push(`💡 ${log.hints} hint${log.hints>1?'s':''}`);
-                    if(log.zoomies)parts.push(`🌪 ${log.zoomies} zoomies`);
-                    parts.push(`${log.gemsSpent}${TICON} spent`);
-                    html+=`<div class="history-ability-row">${parts.join(' · ')}</div>`;
-                }
-                html+=`</div>`;
+        const p=this.players[playerIndex],body=document.getElementById('history-body');
+        document.getElementById('history-player-name').innerHTML=`<span><span class="sr-only">Word history for </span>${escHtml(p.name)}</span> <span>${p.score} pts</span>`;
+        const wordLink=word=>{
+            // A board can hold 25 letters. The definition service accepts 2–15.
+            const safe=cleanNetWord(word);
+            return safe?`<button type="button" aria-label="Define ${safe}" title="Define ${safe}" class="definable" onclick="defineWord('${safe}')">${safe}</button>`:`<span>${escHtml(word)}</span>`;
+        };
+        const count=(n,label)=>`${n} ${label}${n===1?'':'s'}`;
+        const gems=(n,label)=>`<span>${n}<span class="ticon" aria-hidden="true"></span><span class="sr-only"> ${n===1?'treat':'treats'}</span> ${label}</span>`;
+        // A completed turn can be reviewed while the same board is still in play.
+        // Only expose the point ceilings until the game has actually ended.
+        const comparisons=w=>{
+            const best=w.best?.score??w.bestScore,swap=w.swapBest?.score??w.swapScore;
+            const values=[];
+            if(best)values.push(best<=w.score?'<span class="history-best">Best possible</span>':
+                `<span><span>Board best${this.over&&w.best?' '+wordLink(w.best.word):''}</span> <b>${best} pts</b></span>`);
+            if(swap){
+                const label=this.over&&w.swapBest
+                    ?`Swap ${escHtml(w.swapBest.from)}→${escHtml(w.swapBest.to)} ${wordLink(w.swapBest.word)}`:'With a swap';
+                values.push(`<span class="history-swap"><span>${label}</span> <b>${swap} pts</b></span>`);
             }
-            const totalWords=p.wordsPlayed.length;
-            const totalSpent=Object.values(p.abilityLog).reduce((s,l)=>s+(l.gemsSpent||0),0);
-            html+=`<div class="history-total-row"><span>${totalWords} word${totalWords!==1?'s':''} played</span><span style="color:var(--gold-hi)">${p.score} pts total</span></div>`;
-            if(totalSpent)html+=`<div style="font-size:0.95rem;color:var(--ink-soft);padding-top:4px;">${totalSpent}${TICON} spent on abilities total</div>`;
-            body.innerHTML=html;
+            return values.length?`<div class="history-comparisons">${values.join('')}</div>`:'';
+        };
+        const spending=log=>{
+            if(!log.gemsSpent)return '';
+            const parts=[];
+            if(log.shuffles)parts.push(count(log.shuffles,'shuffle'));
+            if(log.swaps)parts.push(count(log.swaps,'swap'));
+            if(log.cocos)parts.push(count(log.cocos,'Coco Attack'));
+            if(log.times)parts.push(`${count(log.times,'time boost')} (+${CONFIG.bonusTime*log.times}s)`);
+            if(log.hints)parts.push(count(log.hints,'hint'));
+            if(log.zoomies)parts.push(log.zoomies===1?'Zoomies':`${log.zoomies} × Zoomies`);
+            return gems(log.gemsSpent,parts.length?'spent on '+parts.join(', '):'spent');
+        };
+        let rounds='';
+        for(let r=1;r<=this.round;r++){
+            const words=p.wordsPlayed.filter(w=>w.round===r);
+            const log=p.abilityLog[r]||{},replay=replayTurnButton(playerIndex,r,p.name);
+            if(!words.length&&!log.gemsSpent&&!replay)continue;
+            const roundPts=words.reduce((s,w)=>s+w.score,0);
+            rounds+=`<section class="history-round">
+                <h4 class="history-round-title" aria-label="Round ${r} — ${roundPts} pts">Round ${r}</h4>${replay}`;
+            if(!words.length){
+                const pending=!replay&&!this.over&&r===this.round;
+                rounds+=`<div class="history-play"><span>${pending?'No word yet':'No word'}</span><b>+0</b></div>
+                    <div class="history-effects">${spending(log)}</div>`;
+            }
+            words.forEach((w,i)=>{
+                const extras=[];
+                const mults=new Set((w.tiles||[]).map(t=>t.multiplier));
+                if(mults.has('DL'))extras.push('<span>×2 letter</span>');
+                if(mults.has('TL'))extras.push('<span>×3 letter</span>');
+                if(w.wordMult>1)extras.push(`<span>×${w.wordMult} word</span>`);
+                if(w.longBonus>0)extras.push(`<span>+${w.longBonus} length bonus</span>`);
+                rounds+=`<div class="history-play">${wordLink(w.word)} <b>+${w.score}</b></div>
+                    ${extras.length?`<div class="history-effects">${extras.join('')}</div>`:''}
+                    <div class="history-effects">${gems(w.gemCount||0,'earned')}${i?'':spending(log)}</div>
+                    ${comparisons(w)}`;
+            });
+            rounds+='</section>';
         }
+        const earned=p.wordsPlayed.reduce((n,w)=>n+(w.gemCount||0),0);
+        const spent=Object.values(p.abilityLog).reduce((n,l)=>n+(l.gemsSpent||0),0);
+        body.innerHTML=rounds?`<div class="history-stats"><span>${count(p.wordsPlayed.length,'word')}</span>
+            ${gems(earned,'earned')}${spent?gems(spent,'spent'):''}</div>${rounds}`:'<p class="history-empty">No words played yet.</p>';
         document.getElementById('modal-history').classList.remove('hidden');
+        body.scrollTop=0;
     }
 
     showCocoOverlay(fromNet){
