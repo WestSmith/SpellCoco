@@ -65,6 +65,12 @@ The star under the scores marks the centre of Coco’s ledge. The colour stripe 
 
 Choose either player to open their **scorecard** for this game. The stars follow the rounds. Tap a word to look it up, or choose **Replay** to watch the move. The board best and best with a swap show points while a match is in progress. Their words appear after the game ends. The totals at the top count treats earned and spent separately.
 
+When you’re watching online, tapping the board tells you who’s playing. To suggest a letter, choose **Point to a tile** and select one tile. The other player sees a brief paw print. It costs no treats and leaves the word alone. Both people need a compatible game and room. Either person can turn off **Share tile pointers** in **Room details** for this visit.
+
+The globe opens **Room details**. Before switching browsers, copy the room link and wait for your move to finish saving. Close the first tab, open the link in the other browser and rejoin as yourself. A connected player’s seat stays unavailable. Rejoining restores the match. Your browser’s private history stays on that browser.
+
+Coco walks to the next player when the turn changes. You can start spelling straight away. Reduced motion seats him immediately. Tap him on the ledge for a little of his real purr, or hold him with a pointer or Space to keep listening. Release or press Escape to stop. A deliberate tap on the ledge can still play when game sounds are off. Set the volume to zero for silence.
+
 ## Checking a word
 
 The game loads its bundled dictionary and custom words at startup. The free dictionary box and the word you see your partner building use the list on your device. A different personal list or an online match can change what the other player can submit.

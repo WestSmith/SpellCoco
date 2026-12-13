@@ -9,13 +9,13 @@ npm ci --prefix tools/preview --ignore-scripts --no-audit --no-fund
 export LAB="$(mktemp -d)"
 npm install --prefix "$LAB" --no-audit --no-fund playwright@1.56.1 @axe-core/playwright@4.14.1
 "$LAB/node_modules/.bin/playwright" install chromium webkit
-export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107.6"
+export NODE_PATH="$LAB/node_modules" SNAPSHOT_ROOT="$LAB/v107.7"
 export PORT=4483 LEGACY_PORT=4482 AXE=1 SHOTS="$LAB/images"
-mkdir -p "$LAB/v102" "$LAB/v107.3" "$LAB/v107.5" "$LAB/v107.6"
+mkdir -p "$LAB/v102" "$LAB/v107.3" "$LAB/v107.5" "$LAB/v107.7"
 git archive safety/v102-main | tar -x -C "$LAB/v102"
 git archive review/v107.3 | tar -x -C "$LAB/v107.3"
 git archive review/v107.5-final | tar -x -C "$LAB/v107.5"
-git archive HEAD | tar -x -C "$LAB/v107.6"
+git archive HEAD | tar -x -C "$LAB/v107.7"
 node tools/preview.mjs --root "$SNAPSHOT_ROOT" --port "$PORT" --data "$LAB/rooms" \
     --legacy-root "$LAB/v102" --legacy-port "$LEGACY_PORT" &
 preview_pid=$!
@@ -26,13 +26,27 @@ The three historical tags are local review checkpoints. If working in another ch
 ## Exercise the game
 
 ```sh
-for suite in live-word player-history perch steps abilities play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact
+for suite in live-word player-history perch steps abilities play home interface comfort settings keyboard practice stories paw paw-layout magnification scaling place speech challenge recovery album replay-space pairs same-names automatic matches privacy invite-cache backup rejoin compact pointing point-fit purr purr-fallback
 do
     node "tools/browser/$suite.cjs" || break
 done
 kill -INT "$preview_pid"
 ```
 
+For the cached upgrade check, start a separate pair of local clients with v107.5 as the older build. Wait for both addresses before running the test.
+
+```sh
+export PORT=4577 LEGACY_PORT=4578
+node tools/preview.mjs --root "$SNAPSHOT_ROOT" --port "$PORT" --data "$LAB/upgrade-rooms" \
+    --legacy-root "$LAB/v107.5" --legacy-port "$LEGACY_PORT" &
+upgrade_pid=$!
+# After both clients are listening
+node tools/browser/upgrade.cjs
+kill -INT "$upgrade_pid"
+```
+
+- `upgrade` mixes cached and current HTML, styles and scripts, plays a word and opens the scorecard.
+- `pointing` and `point-fit` cover a deliberate suggestion, switching it off, accessibility and touch controls. `purr` checks the recording, release behaviour, muted audio, a slow load and offline playback. `purr-fallback` stalls the download and then serves a corrupted copy on disposable local origins. It checks that the board still loads and that the recording recovers on a healthy connection.
 - Set `CHROME=1` for installed Google Chrome or `ENGINE=webkit` for Playwright WebKit. Keep each run’s screenshots in its own `SHOTS` directory. Omit `SHOTS` to skip screenshots. The rollback script uses Chromium’s network and profile controls.
 - `play` covers the board, touch and nested dialogs. `home` exercises invitations, pinned games and the keyboard at reduced viewport heights. `keyboard` and `magnification` check focus position, text wrapping and navigation. `AXE=1` runs selected WCAG 2.0/2.1 A and AA checks. Automated audits cannot replace people using assistive technology.
 - `compact` plays a real move on the local relay, then changes the second player's text size and viewport while a word stays selected. It checks every tile, both balances, the toolbar, the three abilities, Zoomies, Replay, Coco’s jokes and four kinds of dictionary result, including a 15-letter word. The last move must arrive intact at the other seat.
@@ -58,7 +72,7 @@ kill -INT "$preview_pid"
 ```sh
 node --test tools/preview/preview.test.mjs
 node tools/browser/rollback.cjs --baseline "$LAB/v102" --previous "$LAB/v107.5" \
-    --current "$LAB/v107.6" --work "$LAB/rehearsals"
+    --current "$LAB/v107.7" --work "$LAB/rehearsals"
 ```
 
 The rehearsal builds independent profiles, room snapshots and cached shells. It writes a results file below the requested work directory. Use only test data in this directory. Room snapshots and browser profiles can contain test identity material. The game’s password-protected backup does not include the relay’s storage.

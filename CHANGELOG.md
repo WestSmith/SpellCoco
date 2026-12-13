@@ -2,18 +2,21 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
-SPELLCOCO v107.7 — Coco on the ledge · Local review
+SPELLCOCO v107.7 — Coco on the ledge
 
 - Coco peeks over the logo with one paw hanging further down. His resting pose follows his white bib, pale orange stripes and white-tipped tail. He has different expressions at setup, during the game and at the finish.
 - When play changes sides, Coco gets up and walks across the ledge. Reduced motion moves him directly to his new spot. You can keep spelling while he walks. Score messages wait for him to settle and a focused message stays open.
 - Coco keeps his full size as he stands. His paws stay planted between steps and he slows before turning to curl up. He takes more steps on wider ledges. If the display struggles to keep up, the stars and gem glow hold still until he settles.
 - He looks ahead as he walks, then glances back before settling in. The far eye and whiskers pass behind his muzzle as he turns. The markings on his back, tail and foreleg come from his resting portrait.
 - Coco lowers his head under the scores when text is large. Resizing from a short window to an ultrawide display keeps the board and ledge in place on the next turn.
-- The private preview can play a recording on a tap or loop it while you hold Coco. Audio files stay outside the source tree.
+- Tap Coco for a short purr or hold him to listen to the full loop. The game includes one cleaned 6.8-second recording. It loads separately so you can start playing even if it’s unavailable.
 - Settings, room information and sound share one row. The room button opens the roster and rejoin details. The board keeps its size and the frame follows its rounded corners.
 - While you watch, you can see the word and its local dictionary result. If both players allow pointing and the room supports it, choose Point to a tile to share a temporary paw print. An ordinary tap explains whose turn it is. Neither action uses treats or plays a letter.
 - Every word on the scorecard uses letter tiles, including long words. The total sits with the player’s name. The result shows the final scores and any bonus from saved treats before a rematch.
-- This build is for local review. The v102 scoring rules, word lists, difficulty settings and draw order are unchanged.
+- The room tells you when your move is still saving before you switch browsers. A second finger cannot take over a word you’re tracing.
+- With enlarged text, the practice board stays put while the hint changes. Short windows bring the dictionary result into view and leave the next turn playable while Coco speaks.
+- History separates the all-time record from each pair’s games. The replay controls and Coco’s Pick adapt to the space on a small phone.
+- Updated offline caching keeps each installed version’s scripts and styles together. The v102 scoring rules, word lists, difficulty settings and draw order are unchanged.
 
 SPELLCOCO v107.6 — Watch a word take shape
 
