@@ -1,6 +1,5 @@
 /* Optional controls stay away from the spelling path and Submit. */
 .pair-link {letter-spacing:0;font-size:1rem;color:var(--purple-hi);font-weight:700}
-#pair-game {order:9;background:transparent;padding:8px 12px;border:1px solid #8377be;min-height:44px}
 #pair-recap {margin:-8px 0 10px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;justify-content:center;font-size:1rem}
 #pair-after {color:var(--ink-soft);margin:4px 0 8px}
 #pair-warning:empty,#pair-state:empty {display:none}
@@ -132,7 +131,8 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
 #modal-history .history-play b {color:var(--honey)}
 #modal-history .history-round:not(:has(.history-replay)) .history-play {grid-column:1 / -1}
 #modal-history .history-play .definable {
-    min-height:40px;padding:0;text-align:left;text-decoration:none;
+    min-height:40px;padding:0;text-align:left;text-decoration:underline;
+    text-decoration-color:#b993e8;text-decoration-thickness:1px;text-underline-offset:.18em;
 }
 #modal-history .definable {max-width:100%;overflow-wrap:anywhere}
 #modal-history .history-play .definable::before,

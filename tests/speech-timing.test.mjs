@@ -20,6 +20,36 @@ function speech(speed=1) {
     return {...c,timer,fire};
 }
 
+test('the actual celebration and a split first refill keep their information in the short bubble',()=>{
+    const c=speech();
+    c.run(`asyncFx({type:'fx',event:'score:1',toast:'MOVIEOLA → +37 pts',celebrate:'Long word! +20 bonus included'});
+        asyncFx({type:'fx',event:'score:1',toast:'🏆 That was the best word on the board!'});
+        asyncFx({type:'fx',event:'score:1',toast:'🔄 With a swap: 63 pts was possible'})`);
+    c.fire('flush',0);
+    const raw=plain(c.run('COCO_SAY.current.lines'));
+    assert.equal(raw.length,4);
+    assert.match(raw[1],/^✨ Long word!/);
+    assert.deepEqual(plain(c.run('scoreLines(COCO_SAY.current.lines)')),[
+        '<b>MOVIEOLA +37 pts</b> · includes +20 bonus',
+        'Best on the board! · With a swap <b>63 pts</b>'
+    ]);
+    assert.equal(c.els.get('coco-bubble').classList.contains('score-lines'),true);
+    c.fire('hide',7400);
+    const refill=plain(c.run(`scoreLines(['🔄 With a swap: 72 pts was possible',TICON+' Treats shifted!'])`));
+    assert.equal(refill.length,1);
+    assert.match(refill[0],/72 pts.*Treats shifted!/);
+});
+test('personal messages and mixed older messages keep all of Coco’s words',()=>{
+    const c=speech();
+    assert.equal(c.run(`scoreLines(['PURR → +10 pts','A fine purr!'])`),null);
+    assert.equal(c.run(`scoreLines(['PURR → +10 pts','Best possible: 15 pts','Best possible: 18 pts'])`),null);
+    assert.equal(c.run(`scoreLines(['PURR → +10 pts',null])`),null);
+    c.run(`cocoSpeak("PURR → +10 pts")`);
+    c.fire('flush',0);
+    assert.equal(c.els.get('coco-bubble').classList.contains('score-lines'),false);
+    assert.match(c.els.get('coco-bubble').innerHTML,/PURR → \+10 pts/);
+    c.fire('hide',8000);
+});
 for(const speed of [1,1.75,3])test('a four-line score and the following joke each get full reading time at '+speed+'×',()=>{
     const c=speech(speed);
     c.run(`asyncFx({type:'fx',event:'score:1',toast:'EXAMPLE → +97 pts',celebrate:'Long word!'});

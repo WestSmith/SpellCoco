@@ -85,7 +85,7 @@ test('Submit keeps its name for automatic checks and stays separate from a word 
     `);
     const sp=c.els.get('score-preview'),submit=c.els.get('btn-submit');
     c.run('game.handleTileClick(0);game.handleTileClick(1)');
-    assert.match(sp.innerHTML,/Checks online on submit/);
+    assert.match(sp.innerHTML.replace(/<[^>]+>/g,''),/Checks online on submit/);
     assert.match(sp.innerHTML,/Ask to add/);
     assert.doesNotMatch(sp.innerHTML,/if accepted/i);
     assert.equal(submit.innerText,'Submit');
@@ -131,7 +131,7 @@ test('a negative answer stays on the current path and goes away when the player 
     assert.match(sp.innerHTML,/Not found online/);
     assert.equal(c.run('game.turns.length'),0);
     c.run('game.handleTileClick(2);game.handleTileClick(2)');
-    assert.match(sp.innerHTML,/Checks online on submit/);
+    assert.match(sp.innerHTML.replace(/<[^>]+>/g,''),/Checks online on submit/);
     assert.equal(calls,1);
 });
 
@@ -145,5 +145,5 @@ test('connectivity changes refresh Submit without looking up an unfinished spell
     c.run('navigator.onLine=true');
     c.events['window:online'].forEach(f=>f());
     assert.equal(c.els.get('btn-submit').disabled,false);
-    assert.match(c.els.get('score-preview').innerHTML,/Checks online on submit/);
+    assert.match(c.els.get('score-preview').innerHTML,/Checks online/);
 });

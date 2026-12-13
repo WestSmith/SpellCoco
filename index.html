@@ -244,13 +244,6 @@
                 background:linear-gradient(180deg,var(--pink),var(--purple),var(--blue));
                 border-radius:3px;
             }
-            /* Bottom cluster — rarely-consulted rows Keith asked to move down:
-               letter values, long-word bonus, then the room code last. v62:
-               they follow the content now (no margin-top:auto void — Shawn). */
-            #letter-ref{order:97;margin-top:14px}
-            #lw-ref{order:98}
-            #ingame-room{order:99}
-            #push-row{order:99}   /* v62: 🔔 pill rides just under the room code */
             /* Board column stacks: grid on top, dictionary right below it —
                "the dictionary is something I use constantly." */
             .grid-panel{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -1588,7 +1581,7 @@
             background:rgba(255,61,146,0.12);border:1px solid var(--pink);color:var(--pink-hi);
             cursor:pointer;font-family:inherit;vertical-align:middle;
         }
-        /* v54: in-game room code (always visible online) + rejoin prompt on partner drop */
+        /* Sound unlock and rejoin prompt on partner drop. */
         .ingame-room{
             display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;
             margin:2px auto 7px;padding:5px 14px;max-width:100%;box-sizing:border-box;
@@ -1596,11 +1589,6 @@
             border:2px solid var(--bg-border);background:var(--bg-input);
         }
         .ingame-room:hover{border-color:var(--pink);}
-        .ingame-room.copied{border-color:#3dbf6e;}
-        .ingame-room .ir-label{font-weight:800;color:#ffc37d;font-size:0.9rem;white-space:nowrap;}
-        .ingame-room .ir-code{font-weight:800;letter-spacing:0.1em;color:#fff;white-space:nowrap;max-width:100%;overflow:hidden;}
-        .ingame-room .ir-hint{font-size:0.72rem;color:var(--ink-soft);white-space:nowrap;}
-        .ingame-room.copied .ir-hint{color:#8be3a4;}
         .ingame-rejoin{
             display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;
             margin:0 auto 8px;padding:6px 14px;max-width:100%;box-sizing:border-box;border-radius:14px;
@@ -1739,19 +1727,10 @@
             </div>
         </header>
         <button type="button" id="unlock-audio" class="ingame-room hidden" onclick="initAudio()">Enable game sound</button>
-        <!-- v54: room code stays visible during online play so a dropped partner can rejoin -->
-        <div id="ingame-room" class="ingame-room hidden" onclick="copyInGameCode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();copyInGameCode()}" title="Tap to copy the room code" role="button" tabindex="0" aria-label="Room code — tap to copy">
-            <span class="ir-label">Room</span>
-            <span id="ingame-room-code" class="ir-code">····</span>
-            <span class="ir-hint" id="ingame-room-hint">tap to copy</span>
-        </div>
         <div id="ingame-rejoin" class="ingame-rejoin hidden">
             <span class="ir-msg" id="ingame-rejoin-msg">Opponent went offline</span>
             <button class="ir-btn" onclick="copyRejoinLink(this)">Send rejoin link</button>
         </div>
-        <!-- v62: per-device turn alerts (Web Push; iPhone needs Add to Home Screen) -->
-        <button class="pair-link hidden" id="pair-game" onclick="Partners.open()">Pair history &amp; sharing</button>
-        <div id="push-row" class="ingame-room hidden" onclick="togglePush()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePush()}" role="button" tabindex="0" aria-label="Toggle turn notifications"></div>
         <div class="round-indicator-row">
             <div id="round-indicator">✦ ROUND 1 / 5 ✦</div>
             <div class="round-pips" id="round-pips"></div>
@@ -1766,6 +1745,7 @@
         </div>
         <div class="action-zone">
             <div class="word-area" id="word-area">
+                <div id="watch-name"></div>
                 <div id="word-display" class="empty" aria-hidden="true">Tap letters to spell</div>
                 <div id="score-preview"></div>
             </div>
@@ -1795,9 +1775,9 @@
                 <span class="coco-paw-slot" id="coco-paw-slot"></span>
                 <div class="coco-info">
                     <div class="coco-title" id="coco-attack-title">Coco Attack!</div>
-                    <div class="coco-desc" id="coco-attack-desc">Force opponent's timer: 35s</div>
+                    <div class="coco-desc" id="coco-attack-desc">Start a 35s timer</div>
                 </div>
-                <button class="btn-coco" id="btn-coco" onclick="game.cocoAttack()">Go! <span class="cost">4<span class="ticon"></span></span></button>
+                <button class="btn-coco" id="btn-coco" aria-describedby="coco-attack-desc" onclick="game.cocoAttack()">Start timer <span class="cost">4<span class="ticon"></span></span></button>
             </div>
             <!-- Replay follows the abilities in both reading and tab order. -->
             <button type="button" class="btn-replay hidden" id="btn-replay" onclick="openReplay()">Replay last turn</button>
@@ -1814,16 +1794,30 @@
             </div>
         </details>
 
-        <details class="lw-ref hidden" id="lw-ref">
-            <summary>Long word bonus</summary>
-            <div class="lw-ref-tiers" id="lw-ref-tiers"></div>
-        </details>
-
-        <!-- v60: letter value chart (Keith) — collapsed, bottom of the panel -->
-        <details class="lw-ref" id="letter-ref">
-            <summary>Letter values</summary>
-            <div class="letter-val-grid" id="letter-val-grid"></div>
-        </details>
+        <div id="game-tools" role="group" aria-label="Game reference and room">
+            <button type="button" class="pair-link hidden" id="pair-game" onclick="Partners.open()">Pair history &amp; sharing</button>
+            <div class="references">
+                <details class="lw-ref" id="letter-ref">
+                    <summary>Letter values</summary>
+                    <div class="letter-val-grid" id="letter-val-grid"></div>
+                </details>
+                <details class="lw-ref hidden" id="lw-ref">
+                    <summary>Long word bonus</summary>
+                    <div class="lw-ref-tiers" id="lw-ref-tiers"></div>
+                </details>
+            </div>
+            <div class="room-tools">
+                <button type="button" id="ingame-room" class="hidden" onclick="copyInGameCode()" title="Copy room code" aria-labelledby="ingame-room-label ingame-room-code ingame-room-hint">
+                    <span class="ir-label" id="ingame-room-label">Room</span>
+                    <span id="ingame-room-code" class="ir-code">····</span>
+                    <span class="ir-hint" id="ingame-room-hint" role="status">Copy</span>
+                </button>
+                <button type="button" id="push-row" class="hidden" onclick="togglePush()" aria-label="Turn alerts" aria-pressed="false" title="Turn alerts on this device">
+                    <span class="ir-label">Turn alerts</span>
+                    <span id="alert-state" aria-hidden="true">Off</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <div class="grid-panel">
@@ -3952,23 +3946,15 @@ function fitRoomCode(){
     let guard=0;
     while(span.scrollWidth>avail&&size>12&&guard<48){size--;span.style.fontSize=size+'px';guard++;}
 }
-if(!window.__rcFitBound){window.__rcFitBound=true;window.addEventListener('resize',()=>{fitRoomCode();const s=document.getElementById('ingame-room-code'),b=document.getElementById('ingame-room');if(s&&b&&!b.classList.contains('hidden'))fitCodeText(s,b);});}
-// v54: in-game room-code bar — visible the whole online game so a dropped partner can rejoin.
-function fitCodeText(span,box){
-    if(!span||!box)return;
-    const txt=(span.textContent||'').trim();
-    if(!txt||/^[·.]+$/.test(txt))return;
-    const avail=box.clientWidth-28;if(avail<=0)return;
-    let size=22;span.style.fontSize=size+'px';
-    let g=0;while(span.scrollWidth>avail&&size>11&&g<40){size--;span.style.fontSize=size+'px';g++;}
-}
+if(!window.__rcFitBound){window.__rcFitBound=true;window.addEventListener('resize',fitRoomCode);}
+// Let a long room code wrap as a unit before breaking it at very large type.
 function showInGameRoom(){
     const bar=document.getElementById('ingame-room');if(!bar)return;
     if(!(NET.async&&NET.code)){bar.classList.add('hidden');const pr=document.getElementById('push-row');if(pr)pr.classList.add('hidden');return;}
     const c=document.getElementById('ingame-room-code');if(c)c.textContent=NET.code;
+    // Its visible label, code and Copy / Copied status form the button name.
     bar.classList.remove('hidden');
-    const pr=document.getElementById('push-row');if(pr){pr.classList.remove('hidden');updatePushUI();}   // v62: 🔔 toggle rides with the room bar
-    requestAnimationFrame(()=>fitCodeText(document.getElementById('ingame-room-code'),bar));
+    const pr=document.getElementById('push-row');if(pr){pr.classList.remove('hidden');updatePushUI();}
 }
 // ===================== v62: turn push notifications (Web Push) =====================
 // A 🔔 toggle per DEVICE. iPhone: Apple only allows Web Push for apps saved to
@@ -4025,18 +4011,19 @@ async function registerPushWithRoom(){
 function updatePushUI(){
     const el=document.getElementById('push-row');if(!el)return;
     const on=pushPref();
-    el.innerHTML='<span class="ir-label">🔔 Turn alerts</span> <span class="ir-code" style="font-size:0.92rem;">'+(on?'ON':'OFF')+'</span> <span class="ir-hint">tap to turn '+(on?'off':'on')+'</span>';
-    el.setAttribute('aria-label','Turn notifications are '+(on?'on':'off')+' — tap to toggle');
+    document.getElementById('alert-state').textContent=on?'On':'Off';
+    el.setAttribute('aria-pressed',String(on));
 }
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 function hideInGameRoom(){
     const b=document.getElementById('ingame-room');if(b)b.classList.add('hidden');
+    document.getElementById('push-row').classList.add('hidden');
     const r=document.getElementById('ingame-rejoin');if(r)r.classList.add('hidden');
 }
 function copyInGameCode(){
     const code=(typeof NET!=='undefined'&&NET.code)||'';if(!code)return;
     const bar=document.getElementById('ingame-room'),hint=document.getElementById('ingame-room-hint');
-    const done=()=>{if(bar)bar.classList.add('copied');if(hint)hint.textContent='✓ Copied!';setTimeout(()=>{if(bar)bar.classList.remove('copied');if(hint)hint.textContent='tap to copy';},2000);};
+    const done=()=>{if(bar)bar.classList.add('copied');if(hint)hint.textContent='Copied';setTimeout(()=>{if(bar)bar.classList.remove('copied');if(hint)hint.textContent='Copy';},2000);};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(()=>window.prompt('Room code:',code));
     else window.prompt('Room code:',code);
 }
@@ -5044,11 +5031,35 @@ function _cocoPump(){
     }
     _cocoRender(COCO_SAY.q.shift());
 }
+// A two-line score fits on the ledge beside Coco. Accept only the exact
+// score messages we already exchange with older versions. Keep a mixed
+// queue, a joke or any unfamiliar wording intact.
+function scoreLines(lines){
+    if(!lines.length||!lines.every(line=>typeof line==='string'))return null;
+    const score=lines[0].match(/^([A-Z]{2,25}) → \+(\d+) pts$/);
+    let bonus='',best='',swap='',shift='';
+    for(const line of lines.slice(score?1:0)){
+        const extra=line.match(/^(?:✨ )?Long word! \+(\d+) bonus included$/);
+        const board=line.match(/^(?:⭐ )?Best possible: (\d+) pts$/);
+        const change=line.match(/^🔄 With a swap: (\d+) pts was possible$/);
+        if(!bonus&&extra&&score)bonus=` · includes +${extra[1]} bonus`;
+        else if(!best&&board)best=`Board best <b>${board[1]} pts</b>`;
+        else if(!best&&line==='🏆 That was the best word on the board!')best='Best on the board!';
+        else if(!swap&&change)swap=`With a swap <b>${change[1]} pts</b>`;
+        else if(!shift&&line===TICON+' Treats shifted!')shift=line;
+        else return null;
+    }
+    // The first refill can arrive in a second part of the same score.
+    const title=score?`<b>${score[1]} +${score[2]} pts</b>${bonus}`:'';
+    return [title,[best,swap,shift].filter(Boolean).join(' · ')].filter(Boolean);
+}
 function _cocoRender(bub){
     const b=document.getElementById('coco-bubble'),lounge=document.getElementById('coco-lounge');
     if(!b||!lounge||!bub)return;
     // Keep word boundaries when the block spans are read as a single button.
-    b.innerHTML=bub.lines.map(l=>`<span class="cb-line">${l}</span>`).join(' ');
+    const result=bub.solo?null:scoreLines(bub.lines);
+    b.classList.toggle('score-lines',!!result);
+    b.innerHTML=(result||bub.lines).map(l=>`<span class="cb-line">${l}</span>`).join(' ');
     const onLeft=lounge.classList.contains('side-left');
     b.classList.toggle('from-left',onLeft);
     b.classList.toggle('from-right',!onLeft);
@@ -6375,7 +6386,7 @@ class Game{
         btn.classList.toggle('hidden',!who||this.replayBlocked());
         if(!who)return;
         const online=NET.mode!=='local',mine=online&&lt.by===NET.myIndex;
-        const label=mine?'▶ Replay your turn':`▶ Replay ${who.name}'s turn`;
+        const label=mine?'Replay your turn':`Replay ${who.name}'s turn`;
         if(btn.textContent!==label)btn.textContent=label;
         const theirs=online?!mine:!!who.isCoco;
         btn.classList.toggle('fresh',theirs&&this._replaySeen!==replayKey(lt));
@@ -6477,6 +6488,8 @@ class Game{
         }
         const solo=!!(CONFIG.solo&&CONFIG.solo.active);
         const pList=document.getElementById('player-list');pList.innerHTML='';
+        // Both seats use the same template, including very long guest names.
+        pList.classList.toggle('wide-values',this.players.some(p=>p.name.length>7||p.score>9999||p.isCoco));
         // v62: cards render in PLAY ORDER — whoever opens the round sits LEFT
         // (P1), the second player RIGHT (P2), no matter who hosted (Shawn +
         // Keith got confused when the host randomization put P1 on the right).
@@ -6494,9 +6507,20 @@ class Game{
             let dot='';
             if(NET.mode!=='local'&&!solo){
                 const[st,lab]=netDotState(i===NET.myIndex);
-                dot=`<span class="pdot ${st}" data-pi="${i}" role="img" title="${lab}" aria-label="${p.name} — ${lab}"></span>`;
+                dot=`<span class="pdot ${st}" data-pi="${i}" role="img" title="${lab}" aria-label="${escHtml(p.name)} — ${lab}"></span>`;
             }
-            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${p.name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div><span class="turn-tag">${i===this.turnIndex?'<span aria-hidden="true">▸</span><span class="turn-detail"> Turn</span>':''}</span><div class="player-totals"><div class="player-score${p.score>=1000?' four-digits':''}">${p.score}<span class="sr-only"> points</span></div><div class="player-gems"><span class="ticon" aria-hidden="true"></span> ${p.gems}<span class="treat-limit"><span aria-hidden="true">/</span><span class="sr-only"> of </span>${CONFIG.maxGems}</span><span class="sr-only"> treats</span></div></div><div class="player-lastword">${p.lastWord||''}</div><span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
+            const playing=this.myTurn&&(NET.mode!=='local'||solo)?'Your turn':'Playing';
+            const turn=i===this.turnIndex?`<span aria-hidden="true">▸</span><span class="turn-detail"> <span class="short-turn">Turn</span><span class="full-turn">${playing}</span></span>`:'';
+            // The connection dot already speaks the name followed by status.
+            const name=dot?`<span aria-hidden="true">${escHtml(p.name)}</span>`:escHtml(p.name);
+            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div>
+                <span class="turn-tag">${turn}</span>
+                <div class="player-totals">
+                    <div class="player-score${p.score>=1000?' four-digits':''}">${p.score}<span class="sr-only"> points</span></div>
+                    <div class="player-gems"><span class="ticon" aria-hidden="true"></span> ${p.gems}<span class="treat-limit"><span aria-hidden="true">/</span><span class="sr-only"> of </span>${CONFIG.maxGems}</span><span class="sr-only"> treats</span></div>
+                </div>
+                <div class="player-lastword">${escHtml(p.lastWord||'')}</div>
+                <span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
             d.setAttribute('role','button');d.tabIndex=0;
             d.onclick=()=>this.showPlayerHistory(i);
             d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.showPlayerHistory(i)}};
@@ -6526,7 +6550,12 @@ class Game{
         if(this.cloudRequest&&this.selection.join(',')!==this.cloudRequest.selection)this.cancelCloudCheck();
         const canCheck=this.myTurn&&!calc.isValid&&cloudAssistOn()&&/^[A-Z]{2,15}$/.test(calc.word);
         if(!canCheck||this.cloudMiss!==calc.word)this.cloudMiss='';
-        const watching=!this.myTurn&&!solo&&!this.over&&!!calc.word;
+        const waiting=!this.myTurn&&!solo&&!this.over;
+        const watching=waiting&&!!calc.word;
+        document.getElementById('app').classList.toggle('watching',waiting);
+        const speaker=document.getElementById('watch-name');
+        const caption=watching&&calc.word.length>=2?this.currentPlayer.name+' is spelling':'';
+        if(speaker.textContent!==caption)speaker.textContent=caption;
         // Let readers review the letters and the verdict together on demand.
         // This is deliberately outside the live region used for turn changes.
         wd.setAttribute('aria-hidden',String(!watching));
@@ -6547,13 +6576,17 @@ class Game{
             }else{
                 const ask=NET.mode!=='local'&&NET.open();
                 const add=ask?'Ask to add':'＋ Add word';
-                const status=this.cloudMiss?'✗ Not found online':canCheck?'Checks online on submit':
+                const status=this.cloudMiss?'✗ Not found online':canCheck?'Checks online<span class="submit-detail"> on submit</span>':
                     dictFileLoaded?'✗ Not found here':dictLoading?'Loading word list…':'Limited word list';
                 sp.innerHTML=calc.word.length===1?'':`${status}<span class="try-value"> · ${calc.score} pts</span>`+
                     (calc.word.length<=15?` <button type="button" class="add-word-btn" onclick="addWordFromGame()">${add}</button>`:'');
                 sp.style.color=canCheck&&!this.cloudMiss?'var(--honey)':dictFileLoaded?'var(--word-miss)':'var(--ink-soft)';
             }
-        }else{wd.innerText=this.pendingSwap?'Tap a tile to swap':(solo&&!this.myTurn?'🐾 Coco is hunting for a word…':'Tap letters to spell');wd.className='empty';sp.innerText='';srAnnounceTurn(this)}
+        }else{
+            wd.innerText=waiting?this.currentPlayer.name+'’s turn':this.pendingSwap?'Tap a tile to swap':
+                solo&&!this.myTurn?'🐾 Coco is hunting for a word…':'Tap letters to spell';
+            wd.className='empty';sp.innerText='';srAnnounceTurn(this)
+        }
         if(calc.word.length>9)wd.classList.add(calc.word.length>15?'very-long':'long');
         if(calc.word.length>15)wd.scrollLeft=wd.scrollWidth;
         const myTurn=this.myTurn;
@@ -6587,10 +6620,16 @@ class Game{
         showPrice('btn-hint','Hint',CONFIG.costs.hint||2);
         showPrice('btn-time','+'+CONFIG.bonusTime+'s',CONFIG.costs.time,'Add '+CONFIG.bonusTime+' seconds');
         showPrice('btn-zoomies','Zoom!',CONFIG.costs.zoomies||4,'Coco Zoomies');
-        document.getElementById('coco-attack-title').innerText=`${np.name}'s Coco Attack!`;
-        document.getElementById('coco-attack-desc').innerText=`Force opponent's timer: ${CONFIG.cocoAttackTime}s`;
-        if(keyboardAction&&(active.disabled||active.classList.contains('hidden'))&&!this.over
-            &&!document.querySelector('.modal:not(.hidden)'))this.focusTile(this._gridFocus||0,true);
+        document.getElementById('coco-attack-title').innerText=waiting?'Coco Attack!':`${np.name}'s Coco Attack!`;
+        document.getElementById('coco-attack-desc').innerText=this.cocoTimerActive?
+            `${p.name}’s timer is running`:`Limit ${p.name} to ${CONFIG.cocoAttackTime}s`;
+        if(keyboardAction&&!this.over&&!document.querySelector('.modal:not(.hidden)')){
+            if(active.classList.contains('add-word-btn')){
+                const next=sp.querySelector('.add-word-btn');
+                if(next&&active.textContent===next.textContent)next.focus({preventScroll:true});
+                else this.focusTile(this._gridFocus||0,true);
+            }else if(active.disabled||active.classList.contains('hidden'))this.focusTile(this._gridFocus||0,true);
+        }
         // v40: Coco lounges on the active player's side of the action zone.
         // v47: his side only changes on a turn change, and turn changes always
         // fire showRoundOverlay (fully faded at ~1.6s) — so defer the amble
@@ -6612,7 +6651,7 @@ class Game{
                 this._loungeTimer=setTimeout(()=>lounge.classList.toggle('side-left',wantLeft),1600);
             }
         }
-        showPrice('btn-coco','Go!',CONFIG.cocoAttackCost,'Coco Attack');
+        showPrice('btn-coco','Start timer',CONFIG.cocoAttackCost,'Coco Attack');
         document.getElementById('coco-zone').classList.toggle('coco-timer-active',this.cocoTimerActive);
         // v40.2: online, each device only shows the move that's YOURS to make —
         // active player gets Zoomies, opponent gets Coco Attack. Local shows both.
@@ -6868,7 +6907,7 @@ function placeDictChecker(){
     const active=document.activeElement,editing=active&&d.contains(active);
     const range=editing&&active.selectionStart!=null
         ?[active.selectionStart,active.selectionEnd,active.selectionDirection]:null;
-    const before=wide?null:document.getElementById('lw-ref');
+    const before=wide?null:document.getElementById('game-tools');
     if(parent.moveBefore&&d.isConnected)parent.moveBefore(d,before);
     else parent.insertBefore(d,before);
     if(editing&&!d.closest('[inert]')){
@@ -7212,7 +7251,7 @@ function replaySchedule(){
 function replayTurnButton(by,round,name){
     if(!game||game.turnIndexFor(by,round)<0)return '';
     const off=!!(game&&game.replayBlocked())?' disabled title="Replays wait until your Coco Attack clock stops"':'';   // same rule as the quick Replay button
-    return ` <button type="button" class="history-replay"${off} onclick="event.preventDefault();event.stopPropagation();openReplayFor(${by},${round})" aria-label="Replay ${escHtml(name)}'s round ${round} turn">▶ Replay</button>`;
+    return ` <button type="button" class="history-replay"${off} onclick="event.preventDefault();event.stopPropagation();openReplayFor(${by},${round})" aria-label="Replay ${escHtml(name)}'s round ${round} turn">Replay</button>`;
 }
 function openReplayFor(by,round){const i=game?game.turnIndexFor(by,round):-1;if(i>=0)openReplay(game.turns[i])}
 function openReplay(turn){

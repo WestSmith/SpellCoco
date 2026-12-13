@@ -138,6 +138,10 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
 #btn-swap {--icon:var(--swap)}
 #btn-hint {--icon:var(--bulb)}
 #btn-time {--icon:var(--clock)}
+:is(#btn-replay,.history-replay)::before {
+    content:"";display:inline-block;vertical-align:-.14em;width:1em;height:1em;
+    mask:var(--play) center/contain no-repeat;margin-right:.38em;background:currentColor
+}
 :is(.start-row .btn-start,#resume-banner .btn-submit,#btn-rematch,#home-back,#btn-replay-final,#pick-save,
     #copy-link-btn,#open-favourites,#lobby-unlock-audio,#unlock-audio,.ir-btn)::before {margin-right:.42em}
 :is(button,summary,a,input,select,[role=button]):focus-visible {outline:3px solid var(--honey);outline-offset:3px}
@@ -158,12 +162,12 @@ button:is(.btn-start,.btn-submit,.btn-clear,.btn-ability,.btn-cancel-swap,.btn-r
     width:42px;height:44px;display:grid;place-items:center;line-height:1;--icon-size:22px;
     border-radius:12px;color:#ede7ff;border:1px solid #897fc2;background:#241e55
 }
-#app header .btn-icon:hover {color:var(--honey);background:#362e74}
-#app header #btn-mute[aria-pressed=true] {color:var(--selected-text);border-color:#cc709e;background:#441e47}
+#app header #btn-mute[aria-pressed=true] {color:#ffabd2}
+#app header :is(.btn-icon,#btn-mute):hover {color:var(--honey);background:#362e74}
 /* Connection shares the toolbar's scale. Its shape also signals a drop
    when colour is unavailable. Keep it a status, without button behaviour. */
 #app header .net-pill {
-    flex:none;background:#12343e;border-color:#5ec796;color:#93f5bf;
+    flex:none;color:#93f5bf;
     --signal:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><ellipse cx='12' cy='12' rx='4.1' ry='9.5'/><path d='M3 12h18'/></svg>")
 }
 #app header .net-pill.bad {

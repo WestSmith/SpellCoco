@@ -33,7 +33,7 @@ test('a finished turn is sealed with its start board, each step, and the board i
   assert.deepEqual(plain(c.run('game.serialize().lastTurn')), lt);
   const btn = c.els.get('btn-replay');
   assert.equal(btn.classList.contains('hidden'), false);
-  assert.equal(btn.textContent, "▶ Replay Keith's turn");
+  assert.equal(btn.textContent, "Replay Keith's turn");
   assert.equal(btn.classList.contains('fresh'), false);                       // pass-and-play: both were at the board
 });
 
@@ -92,7 +92,7 @@ test("online: the opponent's turn arrives with the state and the button glows un
   st.lastTurn = { by: 0, round: 1, start: E25, end: E25, steps: [{ k: 'word', ids: [0, 1], word: 'EE', score: 2, gems: 0, b: E25 }] };
   c.load(st, online + 'NET.myName="Shawn";NET.seat=1;NET.myIndex=1;');
   const btn = c.els.get('btn-replay');
-  assert.equal(btn.textContent, "▶ Replay Keith's turn"); assert.equal(btn.classList.contains('fresh'), true);
+  assert.equal(btn.textContent, "Replay Keith's turn"); assert.equal(btn.classList.contains('fresh'), true);
   c.run('openReplay()');
   assert.equal(btn.classList.contains('fresh'), false);
   c.run('closeReplay()');
@@ -102,7 +102,7 @@ test("online: the opponent's turn arrives with the state and the button glows un
   assert.equal(btn.classList.contains('fresh'), true);
   c.ctx.next = { ...plain(c.run('game.serialize()')), lastTurn: { ...st.lastTurn, by: 1, round: 2 } };
   c.run('game.applyState(next)');
-  assert.equal(btn.textContent, '▶ Replay your turn'); assert.equal(btn.classList.contains('fresh'), false);
+  assert.equal(btn.textContent, 'Replay your turn'); assert.equal(btn.classList.contains('fresh'), false);
 });
 
 test('a same-turn push (Coco Attack landing) keeps the log of the turn in progress', () => {

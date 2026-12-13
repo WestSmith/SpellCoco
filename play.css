@@ -153,7 +153,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
     .player-bar {gap:8px}
     .player-card {padding-block:7px 6px;row-gap:1px}
     .action-zone {
-        padding:7px 11px 11px;gap:8px;--zone-pad:9px;
+        padding:7px 11px 11px;--turn-gap:8px;gap:var(--turn-gap);--zone-pad:9px;
         /* One word line at 2.2rem and a 1.05rem score. Respect a
            reader's larger line spacing before their first selection. */
         --spelling-height:max(clamp(62px,3.95rem,100px),min(3.25lh,4.55rem,128px))
@@ -183,7 +183,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
     .side-panel .logo small {display:none}
     .round-indicator-row {padding-block:0}
     .player-card {padding-block:6px 4px}
-    .action-zone {gap:7px}
+    .action-zone {--turn-gap:7px}
 }
 @media (min-width:840px) and (max-height:675px) {
     .grid-frame {padding:min(1.5vw,12px)}
@@ -207,7 +207,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
 }
 @media not all and (min-width:840px) {
     #app {gap:6px;container:duel / inline-size}
-    .side-panel> :is(#ingame-room,#ingame-rejoin,#unlock-audio,#push-row) {order:9}
+    .side-panel> :is(#ingame-rejoin,#unlock-audio) {order:9}
     .round-indicator-row {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:0;padding:2px 0;flex-direction:row}
     #round-indicator {font-size:min(8.6cqw,clamp(1rem,5vw,1.1rem));letter-spacing:.1em}
     .round-pips {margin:0;gap:5px}
@@ -339,6 +339,19 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
 :is(#grid,#paw-grid) .tile-gem {width:min(28.7cqw,clamp(16px,3.9vmin,24px));height:auto;aspect-ratio:24/22;top:1.25%;right:1.25%}
 @container board (max-width:380px) {
     .grid .tile:has(.tile-gem) .bonus-times {display:none}
+}
+/* Keep white type legible on tiny multiplier labels, including replays.
+   Larger badges keep the original colours except in high contrast. */
+@container board (max-width:620px) {
+    .grid .tile {--mult-DL:#315bcb;--mult-TL:#883caf;--mult-2W:#bb155e}
+}
+body.strong-ink .tile {--mult-DL:#204692;--mult-TL:#60238c;--mult-2W:#9d1149}
+@media (prefers-contrast:more) {
+    body .grid .tile {
+        --mult-DL:#204692;--mult-TL:#60238c;--mult-2W:#9d1149;
+        --tile-sel-face:#af0054;--tile-sel-face-alt:#970342;
+        --tile-path-face:#2345a0;--tile-path-face-alt:#163183
+    }
 }
 @supports(height:1cap){
     /* At ordinary sizes a tile is square. Four lines at the corner

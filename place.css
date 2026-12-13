@@ -109,8 +109,6 @@
 #app[data-snug] #zoomies-desc {display:none}
 #app[data-snug] .ability-bar .btn-ability::before {display:none}
 #app[data-snug] .player-card {padding-block:5px 3px}
-#app[data-snug] #pair-game,#app[data-snug] :is(#letter-ref,#lw-ref)>summary {padding-block:4px}
-#app[data-snug] #letter-ref {margin-top:3px}
 /* A short laptop with enlarged text may have only one clear row below
    the three abilities. Share it only when the player has both moves. */
 @media (min-width:840px) and (max-height:675px) {
@@ -191,6 +189,12 @@
     min-height:44px;padding:6px 12px
 }
 .coco-bubble.speech-by.from-right {right:var(--ledge);left:auto}
+.coco-bubble.score-lines .cb-line {font-weight:400}
+.coco-bubble.score-lines .cb-line+.cb-line {margin-top:1px;padding-top:0;border:0}
+.coco-bubble.score-lines.speech-by {padding:4px 9px;line-height:1.23;border-radius:14px}
+@media (min-width:840px) and (max-height:675px) {
+    .coco-bubble.score-lines.speech-by {padding-block:3px;line-height:1.12}
+}
 .coco-bubble.speech-rest {
     top:calc(100% + 55px);min-width:0;max-width:calc(100% - 16px);
     min-height:44px;padding:5px 12px
@@ -314,4 +318,388 @@
     .dict-checker[data-layout=inline][data-space=tight] #dict-check-result:has(.lookup-bonus) .definable::before {
         content:"";width:28px;height:28px;background:currentColor;mask:var(--book) center/contain no-repeat
     }
+}
+
+/* In a duel the same rail holds either the player's two controls or
+   their partner's word. Keep the abilities and Coco in the same order. */
+#app {
+    --desk-muted:#c3bae6;
+    --desk-corner:16px;
+    --desk-inset:14px
+}
+#app .player-card {
+    border-radius:var(--desk-corner);border-color:#867ab8;
+    background:linear-gradient(120deg,#211b50,#191444);
+    box-shadow:0 3px 0 #090724;
+}
+#app .player-card.active {
+    border-color:#cc95fc;
+    background:linear-gradient(118deg,#3b205d,#221952 75%);
+    box-shadow:0 3px 0 #592d7e,0 0 20px #be70ff22
+}
+#app .player-card:hover {border-color:var(--honey)}
+#app .player-score {text-shadow:none}
+#app .player-gems {background:#170f36;border-color:#9263bf;color:#e2b5ff}
+#app .player-lastword {
+    font:700 .9rem/1.2 var(--reading);color:var(--desk-muted);letter-spacing:.05em;min-height:1lh
+}
+/* Reserve a real line while waiting for the first word. Fractional font
+   metrics can make a bare min-height differ from a filled row. */
+#app .player-lastword:empty::after {content:"\00a0"}
+#app .turn-tag {color:#f5c8ff}
+#app .turn-tag .full-turn {display:none}
+@container (max-width:25em) {
+    #app #score-preview .submit-detail {
+        position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap
+    }
+}
+/* Names, words, scores and balances share two baselines on wider cards. */
+@media (min-width:840px) and (min-height:676px) {
+    @container scores (min-width:34em) {
+        #app .player-card {
+            grid-template-columns:minmax(0,max-content) 1fr auto;align-content:center;
+            gap:5px 10px;padding-inline:var(--desk-inset)
+        }
+        #app .player-name {grid-area:1/1;min-width:0;font:600 1.35rem/1.2 var(--rounded)}
+        #app .turn-tag {grid-area:1/2;text-align:left;white-space:nowrap}
+        #app .player-card .turn-tag:not(:empty) {
+            justify-self:start;background:#be8fff20;border-radius:18px;
+            font:550 .92rem/1.2 var(--rounded);color:#edcaff;padding:3px .6em
+        }
+        #app .turn-tag>span[aria-hidden=true] {display:none}
+        #app .player-totals {grid-area:1/3/3;flex-direction:column;align-items:end;gap:6px}
+        #app .player-lastword {grid-area:2/1/3/3;font-size:1rem;min-width:0}
+        #app .player-lastword:not(:empty)::before {
+            content:"";display:inline-block;vertical-align:-.2em;width:1.1em;height:1.1em;
+            mask:var(--history) center/contain no-repeat;background:currentColor;margin-right:.42em
+        }
+        #app .player-score {font-size:2.3rem}
+        #app .player-gems {font-size:1.06rem;padding:2px 7px}
+        #app .player-card.active::before {height:4px}
+    }
+    @container scores (min-width:38em) {
+        #app .turn-tag .short-turn {display:none}
+        #app .turn-tag .full-turn {display:inline}
+    }
+}
+#app .player-name {min-width:0}
+#app :is(.player-name,.player-lastword) {overflow-wrap:anywhere;white-space:normal}
+#app .player-score {max-width:100%;overflow-wrap:anywhere}
+@container scores (min-width:34em) {
+    #app #player-list.wide-values .player-card {grid-template-columns:minmax(0,1fr) auto;align-content:start}
+    #app #player-list.wide-values .player-totals {grid-area:2/1/3/3;flex-direction:row;align-items:center}
+    #app #player-list.wide-values .player-lastword {grid-area:3/1/4/3}
+    #app #player-list.wide-values .turn-tag .short-turn {display:inline}
+    #app #player-list.wide-values .turn-tag .full-turn {display:none}
+}
+@container duel (max-width:12em) {
+    /* Keep the two balances alongside one another when the browser has
+       doubled the type. At this width four spaced digits still fit.
+       Exceptionally long names and five-digit scores need the whole row. */
+    #app #player-list:has(.four-digits) .player-score {font-size:min(1.65rem,13.75cqw)}
+    #app #player-list.wide-values {flex-direction:column}
+}
+#app #btn-replay {overflow-wrap:anywhere}
+@media not all and (min-width:840px) {
+    @container duel (max-width:18.5em) {
+        #app .round-indicator-row {position:static}
+    }
+    @container (max-width:16em) {
+        #app .action-zone .ability-bar {grid-template-columns:minmax(0,1fr)}
+        #app .action-zone .ability-bar button.btn-ability:not([hidden]) {display:flex;flex-flow:row wrap;white-space:normal;overflow-wrap:anywhere}
+        #app .action-zone .coco-row {flex-wrap:wrap}
+        #app .action-zone .coco-row .btn-coco {flex:1 0 100%;max-width:none}
+        #app .action-zone .btn-replay {padding-inline:4px}
+        #app.watching .ability-bar .btn-ability::after {display:none}
+    }
+}
+#app .action-zone {
+    background:linear-gradient(160deg,#241c55 0%,#16133e 73%);
+    border-radius:var(--desk-corner);box-shadow:0 3px 0 #090724;
+}
+#app .action-zone #word-display.valid {
+    -webkit-text-fill-color:currentColor;color:var(--coco-eyes-hi);
+    animation:none;background:none;filter:none
+}
+#app #word-display.empty {font:500 1.18rem/1.2 var(--rounded);letter-spacing:.01em}
+#watch-name {
+    display:flex;align-items:center;justify-content:center;gap:.85em;
+    font:500 1rem/1.18 var(--rounded);color:#d5ccf4;
+    max-width:100%;overflow-wrap:anywhere
+}
+#watch-name::before,#watch-name::after {
+    content:"";width:min(6em,12cqw);height:1px;
+    background:linear-gradient(90deg,transparent,#c095ed)
+}
+#watch-name::after {transform:scaleX(-1)}
+#watch-name:empty,#app.watching .action-buttons {display:none}
+#app.watching #word-area {
+    min-height:calc(var(--spelling-height) + 52px);justify-content:center;gap:.4rem
+}
+#app.watching #word-display.empty {
+    font:600 1.5rem/1.2 var(--rounded);color:var(--ink-soft);letter-spacing:0
+}
+#app.watching .ability-bar {
+    background:#100d3099;border-radius:var(--control-radius)
+}
+#app.watching .ability-bar .btn-ability:disabled {
+    background:transparent;box-shadow:none;border-color:transparent;color:var(--desk-muted);
+    position:relative;cursor:default
+}
+#app.watching .ability-bar:not(:has(#btn-time:not([hidden]))) .btn-ability:not(:first-child)::after {
+    content:"";position:absolute;left:-5px;height:47%;width:1px;background:var(--rule)
+}
+#app.watching .action-zone .coco-hairline {visibility:hidden}
+#app .action-zone .btn-replay {
+    border:1px solid var(--control-edge);box-shadow:none;
+    color:var(--ink-soft);background:#231e51;font-weight:550
+}
+#app .action-zone .btn-replay.fresh {color:#fff0bb}
+#app .action-zone #btn-coco {width:auto;min-width:min(9.25rem,46%)}
+#app.watching .coco-row .btn-coco:enabled {
+    background:linear-gradient(135deg,#ffdb9d,#ffb571);color:#381c2b;
+    border:2px solid #ffe1a9;box-shadow:0 3px 0 #a95a36
+}
+#app.watching .coco-row .btn-coco:enabled:active {box-shadow:none}
+#app .action-zone .btn-replay:hover {background:#382f76;border-color:#c0b1ff}
+#app .action-zone .coco-desc {color:var(--desk-muted)}
+
+/* Quiet, aligned reference rows. Open disclosures grow with the user's
+   text size. The copy and notification controls follow them in tab order. */
+#game-tools {
+    order:9;container:information / inline-size;min-width:0;flex:none;margin:5px 0 0;
+    border:1px solid #7166a9;border-radius:var(--desk-corner);
+    background:#17133ce8;color:var(--ink-soft);
+    --copy:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='8' width='13' height='13' rx='2.5'/><path d='M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5'/></svg>");
+    --bell:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9a6 6 0 0 1 12 0c0 3.5 1 5.4 2 6.5a1 1 0 0 1-.7 1.6H4.7a1 1 0 0 1-.7-1.6C5 14.4 6 12.5 6 9ZM10 20a2.5 2.5 0 0 0 4 0M12 2v1'/></svg>")
+}
+#app #game-tools :is(#pair-game,summary,.room-tools button) {
+    display:flex;align-items:center;justify-content:flex-start;gap:.62em;
+    margin:0;padding:8px var(--desk-inset);min-width:0;min-height:46px;
+    font:500 1.025rem/1.23 var(--rounded);text-align:left;overflow-wrap:anywhere;
+    background:transparent;color:var(--ink-soft);border:0;border-radius:13px;
+    box-shadow:none;letter-spacing:0;transform:none;filter:none
+}
+#app #game-tools #pair-game {width:100%}
+#app #game-tools .lw-ref {border:0;box-shadow:none;background:transparent;margin:0;min-width:0;order:initial}
+#app #game-tools :is(#pair-game,summary,.room-tools button):is(:hover,:focus-visible) {
+    background:#332962;color:#fff;outline-offset:-4px
+}
+#app #game-tools details[open] summary {color:var(--honey)}
+#game-tools .references {display:grid;grid-template-columns:minmax(0,1fr)}
+#game-tools #pair-game:not(.hidden)+.references,
+#game-tools .room-tools,#app #game-tools #letter-ref+#lw-ref {
+    border-top:1px solid var(--rule)
+}
+#game-tools :is(.room-tools button)::before {
+    content:"";width:1.25em;height:1.25em;flex:none;
+    mask:var(--copy) center/contain no-repeat;background:#c7b8ff
+}
+#game-tools #push-row::before {mask-image:var(--bell)}
+#game-tools .room-tools {display:grid;grid-template-columns:minmax(0,1fr)}
+#game-tools .room-tools:not(:has(button:not(.hidden))) {display:none}
+#game-tools .room-tools button {flex-wrap:wrap}
+#game-tools #ingame-room-code {
+    max-width:100%;overflow-wrap:anywhere;font:700 1.09em/1.25 var(--reading);
+    color:var(--ink);letter-spacing:.04em;
+}
+#game-tools :is(#alert-state,.ir-hint) {margin-left:auto;color:var(--desk-muted)}
+#game-tools .ir-hint {color:#b9ccff}
+#game-tools #alert-state {display:flex;align-items:center;gap:.55em;font-weight:600}
+#game-tools #alert-state::after {
+    content:"";width:1.8em;height:1.04em;border:1px solid currentColor;border-radius:2em;
+    background:radial-gradient(circle at 29% center,currentColor .29em,transparent .32em)
+}
+#game-tools [aria-pressed=true] #alert-state::after {
+    background:radial-gradient(circle at 71% center,currentColor .29em,transparent .32em)
+}
+#game-tools :is(.copied .ir-hint,[aria-pressed=true] #alert-state) {color:var(--coco-eyes-hi)}
+#game-tools :is([aria-pressed=true],.copied)::before {background:var(--coco-eyes-hi)}
+#game-tools .copied::before {mask-image:var(--check)}
+#game-tools .letter-val-grid {grid-template-columns:repeat(auto-fill,minmax(min(3.45em,100%),1fr))}
+#game-tools .lw-ref-chip {white-space:normal;overflow-wrap:anywhere}
+@container information (min-width:28em) {
+    /* Collapse the unused track if a rule or alert control is absent. */
+    #game-tools .references,#game-tools .room-tools {grid-template-columns:repeat(auto-fit,minmax(50%,1fr))}
+    #app #game-tools #letter-ref+#lw-ref,#app #game-tools #ingame-room:not(.hidden)+#push-row {
+        border-top:0;border-left:1px solid var(--rule);border-radius:0
+    }
+    #game-tools .ir-hint {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    #game-tools #ingame-room-code {font-size:1em;margin-left:auto}
+    #game-tools .copied #ingame-room-code {color:var(--coco-eyes-hi)}
+}
+@container information (max-width:27.99em) {
+    #app #game-tools #ingame-room:not(.hidden)+#push-row {border-top:1px solid var(--rule);border-radius:0 0 13px 13px}
+}
+@container information (max-width:21em) {
+    #game-tools #ingame-room-code {order:2;text-align:left;width:100%}
+}
+@container information (min-width:28em) and (max-width:34em) {
+    #game-tools #ingame-room .ir-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media (min-width:840px) {
+    #app .side-panel header {padding-inline:0}
+}
+/* Give spare space to the live word, keeping the footer and last ability on
+   a common baseline across turns. Use natural height when print grows. */
+@media (min-width:840px) and (min-height:676px) {
+    #app[data-closer=usual]:not([data-snug]) .side-panel:has(#ingame-room:not(.hidden)) {
+        min-height:min(calc(100dvh - 42px),var(--board-size) + 69px)
+    }
+    #app[data-closer=usual]:not([data-snug]) .side-panel:has(#ingame-room:not(.hidden)) .action-zone {flex-grow:1}
+    #app[data-closer=usual]:not([data-snug]) .action-zone #word-area {
+        --word-height:max(78px,var(--spelling-height));
+        flex-grow:1;min-height:var(--word-height);justify-content:center;gap:5px
+    }
+    /* When the word goes from one letter to a match to an online check,
+       its baseline stays put. Leave room for the optional Add button. */
+    #app[data-closer=usual]:not([data-snug],.watching) #word-display:not(.empty)+#score-preview {
+        display:block;min-height:max(32px,1lh + 10px);align-content:center
+    }
+    #app[data-closer=usual]:not([data-snug]).watching .action-zone #word-area {
+        min-height:calc(var(--word-height) + var(--turn-row,44px) + var(--turn-gap))
+    }
+    #app:not([data-snug]) .side-panel .player-bar {gap:12px}
+    #app:not([data-snug]) .action-zone {padding-inline:var(--desk-inset)}
+    @container sidebar (min-width:28em) {
+        #app:not([data-snug]) .action-zone .btn-ability {gap:.46em}
+        #app:not([data-snug]) .action-zone :is(.btn-ability,.btn-coco) .cost {gap:.2em}
+        #app:not([data-snug]) .action-zone .btn-coco {min-width:6em}
+    }
+    @container sidebar (min-width:30em) {
+        #app[data-closer=usual]:not([data-snug]) .action-zone {
+            --third:calc((100% - 16px)/3);
+            background:
+                radial-gradient(ellipse 65% 45% at 15% 0%,#8c318737,transparent 90%),
+                radial-gradient(ellipse 65% 50% at 90% 5%,#4258b238,transparent 90%),
+                linear-gradient(180deg,#1e194d,#19163f 69%,#15133e)
+        }
+        #app[data-closer=usual]:not([data-snug]) .action-buttons {
+            grid-template-columns:var(--third) minmax(0,1fr);gap:8px
+        }
+        #app[data-closer=usual]:not([data-snug]) .coco-row .btn-coco {flex:0 0 var(--third);gap:.52em}
+    }
+}
+@media (min-width:840px) and (min-height:821px) {
+    #app[data-closer=usual]:not([data-snug]) .side-panel {gap:10px}
+    #app[data-closer=usual]:not([data-snug]) .player-card {padding-block:13px 10px;row-gap:3px}
+    #app[data-closer=usual]:not([data-snug]) .action-zone {
+        padding:12px var(--desk-inset) 15px;--turn-gap:12px;--turn-row:48px;--zone-pad:14px;
+    }
+    #app[data-closer=usual]:not([data-snug]) .coco-row {margin-block:2px}
+    #app[data-closer=usual]:not([data-snug]) .action-zone :is(.action-buttons button,.btn-ability,.btn-replay,.btn-coco) {min-height:var(--turn-row)}
+    #app[data-closer=usual]:not([data-snug]) #game-tools :is(#pair-game,summary,.room-tools button) {min-height:54px}
+    @container sidebar (min-width:33em) {
+        #app:not([data-snug]) #word-display:not(.empty,.long,.very-long) {font-size:2.55rem}
+    }
+}
+@media (min-width:840px) and (min-height:676px) and (forced-colors:none) and (prefers-contrast:no-preference) {
+    @container sidebar (min-width:34em) {
+        /* Coco’s two constellations brighten together on a recognised word.
+           Give the text its full width before sizing either margin. */
+        body:not(.strong-ink) #app[data-closer=usual]:not([data-snug]) #word-area:has(#word-display:not(.long,.very-long,.empty)):not(:has(.add-word-btn,.inline-note)) {
+            --cat:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 82' fill='none'><g stroke='%23f7c6fc' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'><path d='M25 35 23 9 43 24 55 22 68 24 88 9 86 35 90 46 79 61 56 69 33 61 21 46Z M10 39 33 46 M6 52 33 51 M102 39 80 46 M106 52 80 51'/></g><g fill='%23f7c6fc'><circle cx='43' cy='24' r='2.2'/><circle cx='68' cy='24' r='2.2'/><circle cx='21' cy='46' r='2.2'/><circle cx='33' cy='61' r='2.2'/><circle cx='56' cy='69' r='2.2'/><circle cx='79' cy='61' r='2.2'/><circle cx='90' cy='46' r='2.2'/><circle cx='55' cy='22' r='1.4'/><circle cx='10' cy='39' r='1.55'/><circle cx='6' cy='52' r='1.55'/><circle cx='102' cy='39' r='1.55'/><circle cx='106' cy='52' r='1.55'/><path d='M23 3 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M88 3 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M9 63 q1 3 4 4q-3 1-4 4q-1-3-4-4q3-1 4-4'/><path d='M102 19 q1 3 4 4q-3 1-4 4q-1-3-4-4q3-1 4-4'/></g><g stroke='%23fae0ff' stroke-width='1.6' stroke-linecap='round'><path d='M36 39q6 5 12 0M64 39q6 5 12 0 M56 49v4q-2 5-6 3 M56 53q2 5 6 3'/></g><path d='M52 48h8l-4 4z' fill='%23fae0ff'/></svg>");
+            --paw:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 82' fill='none'><g stroke='%23c3ddff' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'><path d='M9 61 23 35 44 19 67 19 85 36 77 62 58 59 45 66 30 61 23 35M30 61 48 36 58 34 77 62 M30 61 45 66 M77 62 100 69 108 51'/></g><g fill='%23c3ddff'><circle cx='9' cy='61' r='1.4'/><circle cx='23' cy='35' r='2.2'/><circle cx='44' cy='19' r='2.2'/><circle cx='67' cy='19' r='2.2'/><circle cx='85' cy='36' r='2.2'/><circle cx='77' cy='62' r='2.2'/><circle cx='58' cy='59' r='2.2'/><circle cx='45' cy='66' r='2.2'/><circle cx='30' cy='61' r='2.2'/><circle cx='48' cy='36' r='2.2'/><circle cx='58' cy='34' r='2.2'/><circle cx='100' cy='69' r='1.8'/><circle cx='108' cy='51' r='1.1'/><path d='M44 13 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M67 13 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M23 29 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M85 30 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M97 7 q1 3 4 4q-3 1-4 4q-1-3-4-4q3-1 4-4'/></g><g stroke='%23cce5ff' stroke-width='1.2'><ellipse cx='23' cy='35' rx='7' ry='9' transform='rotate(-25 23 35)'/><ellipse cx='44' cy='19' rx='7' ry='10' transform='rotate(-8 44 19)'/><ellipse cx='67' cy='19' rx='7' ry='10' transform='rotate(8 67 19)'/><ellipse cx='85' cy='36' rx='7' ry='9' transform='rotate(25 85 36)'/></g></svg>");
+            display:grid;
+            grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(0,1fr);
+            grid-template-rows:repeat(3,auto);
+            align-content:center;justify-items:center;column-gap:0;
+            & > :is(#watch-name,#word-display,#score-preview) {grid-column:2;min-width:0}
+            & > #watch-name {grid-row:1}
+            & > #word-display {grid-row:2}
+            & > #score-preview {grid-row:3}
+            /* There is no caption above your own word. Eliminate its
+               row and gap so Submit stays put on a dictionary match. */
+            &:has(> #watch-name:empty) {
+                grid-template-rows:repeat(2,auto);
+                & > #word-display {grid-row:1}
+                & > #score-preview {grid-row:2}
+            }
+            &::before,&::after {
+                content:"";grid-row:1/-1;
+                width:clamp(0px,100% - 1.4em,6.2em);align-self:stretch;
+                pointer-events:none;opacity:var(--map-strength,.35);
+                background:var(--eyes,none) center / contain no-repeat,
+                           var(--cat) center / contain no-repeat;
+            }
+            &::before {grid-column:1;justify-self:start}
+            &::after {
+                grid-column:3;justify-self:end;
+                background:var(--heart,none) center / contain no-repeat,
+                           var(--paw) center / contain no-repeat;
+            }
+            &:has(#word-display:is(.valid,.listed)) {
+                --eyes:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 82'><path d='M42 34q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6 M70 34q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6' fill='%23ffe18d'/></svg>");
+                --heart:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 82'><path d='M55 55C37 45 50 39 55 45C60 39 73 45 55 55Z' fill='%23ffe18d'/></svg>");
+                --map-strength:.6;
+            }
+        }
+    }
+}
+@media (max-height:675px),not all and (min-width:840px) {
+    #app.watching #word-area {min-height:var(--spelling-height)}
+    #app.watching #watch-name,#app.watching .coco-hairline {display:none}
+}
+@media (min-width:840px) and (max-height:465px) {
+    #app[data-snug].watching #coco-attack-desc {display:none}
+    #app[data-snug].watching .coco-row {margin:0}
+}
+/* A reading style may give every element the same large font, including
+   the usually smaller corner text. Keep that type and separate the lines.
+   The normal board, even at browser zoom, retains its square geometry. */
+@container board (max-width:14em) {
+    #grid .tile .tile-multiplier {top:0;left:0;padding-inline:0;max-width:100%;letter-spacing:0}
+    #grid .tile .bonus-times {display:none}
+    #grid .tile .tile-value {bottom:0;right:0;padding-inline:0}
+    #grid .tile>span:first-child {right:0;top:0}
+    @media (width < 840px) {
+        #grid .tile {min-height:3.25em}
+        #grid .tile:has(.tile-multiplier) .tile-gem {top:auto;bottom:2px;left:2px}
+    }
+    @media (min-width:840px) {
+        #grid .tile:has(.tile-multiplier)>span:first-child {top:.21em;right:.16em}
+    }
+}
+/* Match the contrast preference even when the theme is applied before
+   the first board is dealt. Status also has a shape in monochrome. */
+#app .pdot.bad {border:2px solid #ff8796;background:transparent}
+#app .pdot.warn {border-radius:1px;transform:rotate(45deg)}
+body.strong-ink #app {--desk-muted:#eeeaff}
+body.strong-ink #app :is(.player-card:not(.active),.player-gems,#game-tools,.btn-icon) {border-color:var(--control-edge)}
+body.strong-ink #app .player-card.active {border-color:var(--honey)}
+body.strong-ink #app #word-area {--word-miss:#ffb5c3}
+@media (prefers-contrast:more) {
+    #app {--desk-muted:#eeeaff;--ink-soft:#fff;--ink-dim:#e0d8ff}
+    #app :is(.player-card:not(.active),.player-gems,#game-tools,.btn-icon) {border-color:var(--control-edge)}
+    #app :is(.logo,#round-indicator) {background:none;color:#fff;-webkit-text-fill-color:currentColor}
+}
+@media (forced-colors:active) {
+    #app #game-tools :is(#pair-game,summary,.room-tools button) {border:1px solid ButtonText}
+    #app .player-card.active {outline:3px solid Highlight;outline-offset:-4px}
+    #app :is(.logo,#round-indicator,#word-display) {background:none;color:CanvasText;-webkit-text-fill-color:currentColor}
+    #app .logo small {-webkit-text-fill-color:CanvasText}
+    #app .pdot.ok {background:CanvasText;forced-color-adjust:none}
+    #app .pdot.warn {border:2px solid CanvasText}
+    #app .round-pip {forced-color-adjust:none;background:CanvasText}
+    #app .round-pip.current {background:Highlight}
+    #app .round-pip.future {opacity:.32}
+    #app #alert-state::after {display:none}
+    #app :is(button,summary)::before,#app summary::after,#app #pair-game::after,
+    #app .player-lastword:not(:empty)::before,#app #game-tools .room-tools button::before {
+        background-color:ButtonText!important;forced-color-adjust:none
+    }
+    #app .btn-ability:disabled::before {background-color:GrayText!important}
+    #app .player-card:focus-visible,#app :is(button,summary,input):focus-visible {outline:3px dashed Highlight;outline-offset:-4px}
+    #app #grid .tile {
+        forced-color-adjust:none;background:ButtonFace;color:ButtonText;
+        box-shadow:inset 0 0 0 2px ButtonText;text-shadow:none;outline:0
+    }
+    #app #grid .tile[aria-pressed=true] {background:Highlight;color:HighlightText}
+    #app #grid .tile.selected {outline:2px solid HighlightText;outline-offset:-5px}
+    #app #grid .tile[aria-pressed=true] .tile-gem {--crystal:HighlightText;--edge:Highlight}
+    #app #grid .tile .tile-value {background:transparent;color:inherit}
+    #app #grid .tile .tile-multiplier {background:CanvasText;color:Canvas;box-shadow:none;text-shadow:none}
+    #app #grid .tile:focus-visible,#app #grid .returned:focus {outline:3px dashed Highlight;outline-offset:2px}
+    #app #grid .tile[data-path]::after {background:HighlightText;color:Highlight}
+    #app .coco-bubble::after {display:none}
 }

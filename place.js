@@ -11,6 +11,8 @@ const Place = (() => {
         const side=find('.side-panel'),panel=find('.grid-panel'),header=find('header');
         const scores=find('.player-bar-wrap'),list=find('#player-list'),lounge=find('#coco-lounge');
         const actions=find('.action-zone'),controls=find('.action-buttons'),submit=find('#btn-submit');
+        // The watching seat has a live word in place of Clear and Submit.
+        const playAnchor=()=>submit.getClientRects().length?submit:word;
         const abilities=find('.ability-bar');
         const timer=find('#timer-display'),bubble=find('#coco-bubble'),ability=find('#btn-hint');
         const checker=find('.dict-checker'),input=find('#dict-check-input'),boardFrame=find('.grid-frame');
@@ -128,7 +130,7 @@ const Place = (() => {
                 const box=side.getBoundingClientRect();
                 // In an exceptionally short window, show as much of the
                 // spelling as possible without scrolling past its first line.
-                const deficit=submit.getBoundingClientRect().bottom+5-box.bottom;
+                const deficit=playAnchor().getBoundingClientRect().bottom+5-box.bottom;
                 if(deficit>0)side.scrollTop=Math.min(deficit,find('#word-area').getBoundingClientRect().top-box.top);
             }
             game.focusTile(id,true);
@@ -137,13 +139,13 @@ const Place = (() => {
             if(mode==='stack'){
                 // After looking something up below the board, a nearest
                 // scroll can leave just the last row of letters visible.
-                const board=grid.closest('.grid-frame'),bottom=submit.getBoundingClientRect().bottom+6;
+                const board=grid.closest('.grid-frame'),bottom=playAnchor().getBoundingClientRect().bottom+6;
                 if(bottom-board.getBoundingClientRect().top<=innerHeight){
                     // Leave Coco just above the board when there is room.
                     const top=Math.max(bottom-innerHeight,lounge.getBoundingClientRect().top-4);
                     window.scrollBy({top,behavior:'instant'});
                 }
-                else if(bottom-target.getBoundingClientRect().top+6<=innerHeight)scroll(submit,'end');
+                else if(bottom-target.getBoundingClientRect().top+6<=innerHeight)scroll(playAnchor(),'end');
                 else scroll(target,'center');
             }
             target.classList.add('returned');
@@ -182,9 +184,11 @@ const Place = (() => {
             const focus=active!==bubble&&main.contains(active)?rect(active):null;
             const visible=r=>r&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
             const board=rect(grid);
+            const totals=[...list.querySelectorAll('.player-totals,.player-name,.turn-tag')].map(rect);
+            const wordBox=rect(word),score=bubble.classList.contains('score-lines');
             const targets=[focus,rect(controls),rect(timer),rect(input),
-                board.top>=0&&board.bottom<=innerHeight?board:null,rect(word),rect(spelling),board,rect(launch),rect(replay),
-                rect(abilities),rect(find('#btn-zoomies')),rect(find('#btn-coco'))];
+                board.top>=0&&board.bottom<=innerHeight?board:null,wordBox,rect(spelling),board,rect(launch),rect(replay),
+                rect(abilities),rect(find('#btn-zoomies')),rect(find('#btn-coco')),...totals];
             const face=rect(lounge);
             function clear(avoid=targets){
                 const b=rect(bubble);
@@ -197,8 +201,8 @@ const Place = (() => {
             if(mode!=='word'){
                 if(!stack&&mode==='usual'){
                     const stage=rect(list),current=rect(list.querySelector('.active')||list);
-                    const bottom=Math.min(face.bottom-6,rect(actions).top-3,rect(word).top-6);
-                    const beside=(ledge,avoid)=>{
+                    const base=Math.min(face.bottom-6,rect(actions).top-3,wordBox.top-6);
+                    const beside=(ledge,avoid,bottom=base)=>{
                         if(stage.width-ledge<145||Math.abs(bottom-face.bottom)>=20)return false;
                         bubble.style.setProperty('--ledge',ledge+'px');
                         bubble.style.setProperty('--tip',Math.min(65,ledge-face.width-6)+'px');
@@ -208,20 +212,26 @@ const Place = (() => {
                         bubble.classList.remove('speech-by');
                         return false;
                     };
-                    // A quip gets the space beside Coco first. With large
-                    // print, let him borrow the empty prompt before covering
-                    // a balance. The first letter gets that space back.
-                    if(COCO_SAY.current?.solo){
-                        const totals=[...list.querySelectorAll('.player-totals')].map(rect);
-                        if(beside(Math.ceil(face.width+20),targets.concat(totals)))return;
-                        if(spelling.classList.contains('empty')&&game.myTurn&&!game.pendingSwap&&
-                            !find('#btn-undo-swap').offsetWidth&&!word.querySelector('.inline-note')){
-                            bubble.classList.add('speech-rest');
-                            if(clear([focus,rect(controls),rect(timer),rect(input),board,rect(abilities),...totals]))return;
-                            bubble.classList.remove('speech-rest');
-                        }
+                    // Neither the score nor Coco's quip should cover a balance.
+                    // The empty prompt can lend him space until the first tap.
+                    const outer=Math.ceil(Math.max(face.width+20,current.width+4));
+                    const inner=Math.ceil(face.width+20);
+                    if(score&&beside(outer,targets))return;
+                    if(beside(inner,targets))return;
+                    // At large type a second line can miss the ledge by just
+                    // a few pixels. Borrow empty padding above the text only.
+                    if(score&&!word.querySelector('.inline-note')&&!find('#btn-undo-swap').offsetWidth){
+                        const top=Math.min(...[...word.children].map(rect).filter(visible).map(r=>r.top));
+                        const lower=Math.min(face.bottom+9,wordBox.top+12,top-6);
+                        if(lower>base&&beside(inner,targets.filter(r=>r!==wordBox),lower))return;
                     }
-                    if(beside(Math.ceil(Math.max(face.width+20,current.width+4)),targets))return;
+                    if(spelling.classList.contains('empty')&&game.myTurn&&!game.pendingSwap&&
+                        !find('#btn-undo-swap').offsetWidth&&!word.querySelector('.inline-note')){
+                        bubble.classList.add('speech-rest');
+                        if(clear([focus,rect(controls),rect(timer),rect(input),board,rect(abilities),...totals]))return;
+                        bubble.classList.remove('speech-rest');
+                    }
+                    if(!score&&beside(outer,targets))return;
                 }
                 if(clear())return;
                 if(matchMedia('(min-width:840px)').matches){
@@ -233,7 +243,7 @@ const Place = (() => {
             // At extreme zoom, find a readable strip in the controls
             // column. Give focus and the action buttons first choice, then
             // the letters and clock. Keep the text full size and scrollable.
-            const width=Math.min(440,right-left);
+            const width=Math.min(score&&!stack?680:440,right-left);
             bubble.classList.add('edge-speech','speech-slot');
             bubble.style.setProperty('--say-left',Math.ceil(left+(right-left-width)/2)+'px');
             bubble.style.setProperty('--say-width',Math.floor(width)+'px');
@@ -267,7 +277,7 @@ const Place = (() => {
             placeSpeech();
         }).observe(bubble,{childList:true});
         new MutationObserver(()=>{
-            if(!bubble.classList.contains('hidden')&&COCO_SAY.current?.solo)placeSpeech();
+            if(!bubble.classList.contains('hidden'))placeSpeech();
         }).observe(spelling,{attributes:true,attributeFilter:['class']});
         for(const el of [window,side,panel])el.addEventListener('scroll',checkSpeech,{passive:true});
 
@@ -335,7 +345,7 @@ const Place = (() => {
             const active=document.activeElement,focused=main.contains(active);
             const top=side.scrollTop,boardTop=panel.scrollTop;
             const caret=active===input?[input.selectionStart,input.selectionEnd,input.selectionDirection]:null;
-            const fits=()=>submit.getBoundingClientRect().bottom+side.scrollTop<=
+            const fits=()=>playAnchor().getBoundingClientRect().bottom+side.scrollTop<=
                 Math.min(innerHeight,side.getBoundingClientRect().bottom)+.75;
             noticeTurn();
             const stack=getComputedStyle(side).display==='contents';

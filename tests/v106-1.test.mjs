@@ -10,9 +10,9 @@ test('ability buttons pair visible crystal amounts with the same spoken prices',
         assert.ok(el.innerHTML.includes('class="cost">'+price+'<span class="ticon"'));
     };
     read('shuffle','Shuffle',1);read('swap','Swap',3);read('hint','Hint',2);
-    read('time','+15s',1,', Add 15 seconds');read('zoomies','Zoom!',4,', Coco Zoomies');read('coco','Go!',4,', Coco Attack');
+    read('time','+15s',1,', Add 15 seconds');read('zoomies','Zoom!',4,', Coco Zoomies');read('coco','Start timer',4,', Coco Attack');
     c.run('CONFIG.costs.hint=1;CONFIG.costs.zoomies=10;CONFIG.cocoAttackCost=7;game.updateUI()');
-    read('hint','Hint',1);read('zoomies','Zoom!',10,', Coco Zoomies');read('coco','Go!',7,', Coco Attack');
+    read('hint','Hint',1);read('zoomies','Zoom!',10,', Coco Zoomies');read('coco','Start timer',7,', Coco Attack');
 });
 
 test('redrawing the controls leaves the turn, points, board, settings and random stream alone',()=>{
