@@ -342,7 +342,16 @@
     container:story-row / inline-size;
     flex-wrap:wrap;
 }
-#pick-round {text-wrap:balance}
+#pick-round {text-wrap:balance;display:flex;align-items:center;gap:.55em}
+#pick-round::before {content:'';width:1em;height:1em;background:currentColor;mask:var(--night-spark) center/contain no-repeat}
+/* Continue the board's upper edge under the full length of his body
+   when a short viewport has inset the replay board. */
+@media (max-width:705px) {
+    #pick-pet::before {
+        content:"";position:absolute;z-index:-1;left:-10%;right:-4%;top:78%;height:2px;
+        background:linear-gradient(90deg,transparent,#ec599f 30%,#bf80f0 85%,transparent)
+    }
+}
 .story-head > div:first-child {flex:1 1 42%}
 @container story-row (max-width:14em) {
     .story-head > div:first-child,.pick-tabs button {flex:1 1 100%}

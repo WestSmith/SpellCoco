@@ -22,6 +22,40 @@
 .pick-tail {grid-area:notice}
 .pick-tail:has(#pick-paw.hidden):has(#pick-notice:empty) {display:none}
 .pick-tail #pick-notice:not(:empty) {margin-block:7px}
+.pick-tools {display:contents}
+.paw-short {display:none}
+/* On a short phone keep Stories with Compare and Save instead of
+   leaving it just below the scroll edge. The same real buttons retain
+   focus, long names and keyboard order as the text size changes. */
+@media (max-width:705px) and (max-height:760px), (max-height:520px) and (orientation:landscape) {
+    .pick-tools {
+        grid-area:options;display:flex;flex-wrap:wrap;align-items:stretch;
+        gap:8px;min-width:0;container:pick-tools / inline-size
+    }
+    #modal-pick .pick-tools .pick-options,.pick-tools .pick-tail {display:contents}
+    .pick-tools #pick-notice {order:1;flex:1 0 100%;margin:0}
+    #modal-pick .pick-tools button {
+        display:block;flex:1 1 auto;min-height:44px;padding:5px 7px;
+        font-size:1rem;line-height:1.16;min-width:0
+    }
+    #modal-pick .pick-tools #pick-compare.absent {display:none}
+    #modal-pick .pick-tools #pick-paw {
+        width:auto;border-radius:var(--control-radius);letter-spacing:0;
+        color:var(--control-text);background:var(--control);
+        border:1.5px solid var(--control-edge);box-shadow:0 var(--depth) 0 var(--control-lip)
+    }
+    #modal-pick .pick-tools #pick-paw.offered {border-color:var(--honey);color:var(--honey)}
+    #modal-pick .pick-tools #pick-paw:hover {filter:brightness(1.1)}
+    #modal-pick .pick-tools #pick-paw:active {transform:translateY(2px);box-shadow:none}
+    .pick-tools .paw-short {display:inline}
+    .pick-tools :is(.paw-long,#pick-paw-label),.pick-tools:has(#pick-paw:not(.hidden)) #pick-detail {
+        position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+        margin:-1px;padding:0;border:0
+    }
+    @container pick-tools (max-width:17rem) {
+        #modal-pick .pick-tools button {flex:1 0 100%}
+    }
+}
 
 /* All the playable pieces use the game's own buttons, type, illustration,
    crystals and letter faces. There is no autoplay or transition timer here. */

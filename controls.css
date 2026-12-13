@@ -388,7 +388,7 @@ header .logo small {letter-spacing:.1em;line-height:1.15;text-wrap:balance;margi
     font:550 1rem/1.12 var(--rounded);text-decoration:none;color:var(--control-text);min-height:44px
 }
 #modal-pick .pick-links {gap:6px}
-#modal-pick #pick-share {font-family:var(--rounded);font-weight:550}
+#modal-pick #pick-share {font:550 1rem/1.12 var(--rounded)}
 #modal-pick #pick-close {padding:6px 9px}
 #modal-pick .pick-controls button,#modal-pick .pick-options button {font-size:1rem}
 #modal-pick .pick-controls button:disabled {opacity:1}

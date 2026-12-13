@@ -42,12 +42,16 @@ run(async b=>{
     console.log('Disposable archive',result);
     const rows=p.locator('.album-row');
     assert.equal(await rows.count(),25);
-    assert((await rows.first().locator('button').boundingBox())===null,'Scores should start collapsed');
+    // A closed details can still return layout boxes for descendants.
+    // Check both the disclosure and whether the actions are reachable.
+    assert.equal(await p.locator('.album-games').evaluate(e=>e.open),false);
+    assert.equal(await p.getByRole('button',{name:/Revisit QUIZZER · Ari/}).count(),0);
     assert.equal(await p.locator('.album-pick .watch-symbol').count(),1);
     assert.equal(await p.locator('.close-score').textContent(),'104 – 104 · No points between you');
     await p.click('.close-score + button');await p.waitForSelector('#modal-pick');
     await p.keyboard.press('Escape');
     await p.click('.album-games summary');
+    assert.equal(await p.getByRole('button',{name:/Revisit QUIZZER · Ari/}).count(),25);
     assert((await rows.first().locator('button').boundingBox()).height>=44);
     assert.match(await rows.first().locator('button').getAttribute('aria-label'),/QUIZZER.+Ari [0-9]+ to Bea [0-9]+/);
     const more=p.getByRole('button',{name:'Show more games'});

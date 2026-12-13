@@ -35,6 +35,17 @@ async function geometry(p,label){
     });
     console.log(label,info);
     assert(info.overflow<=1);
+    if([320,375,390,667].includes(p.viewportSize().width)){
+        const layout=await p.evaluate(()=>{
+            const sheet=document.querySelector('#story-sheet').getBoundingClientRect();
+            return ['#pick-share','#pick-close','#pick-save','#pick-compare','#pick-paw'].filter(s=>{
+                const node=document.querySelector(s),r=node.getBoundingClientRect();
+                return r.height<44||r.bottom>sheet.bottom+1||r.top<sheet.top-1||
+                    !node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+            });
+        });
+        assert.deepEqual(layout,[],label+' controls should all be on screen');
+    }
     return info;
 }
 async function check(p){

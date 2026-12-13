@@ -2105,7 +2105,7 @@
     <div class="story-head">
         <div><div class="eyebrow" id="pick-round"></div><h2 id="pick-heading">Coco’s pick</h2></div>
         <div class="pick-links">
-            <button type="button" id="pick-share" class="quiet-link" onclick="Stories.share()">Challenge</button>
+            <button type="button" id="pick-share" class="plain" onclick="Stories.share()">Challenge</button>
             <button data-close id="pick-close" class="quiet-link" onclick="Stories.close()">Close</button>
         </div>
     </div>
@@ -2132,16 +2132,18 @@
         <span id="pick-progress"></span>
         <button id="pick-next" aria-label="Next letter or stage" onclick="Stories.step(1)"></button>
     </div>
-    <div class="pick-options">
-        <button type="button" id="pick-compare" onclick="Stories.compare()">Compare board best</button>
+    <div class="pick-tools">
+      <div class="pick-options">
+        <button type="button" id="pick-compare" onclick="Stories.compare()"><span id="pick-action">Compare</span><span id="pick-detail"> board best</span></button>
         <button type="button" id="pick-save" onclick="Stories.save()">Save</button>
-    </div>
-    <div class="pick-tail">
+      </div>
+      <div class="pick-tail">
         <p id="pick-notice" role="status"></p>
-        <button type="button" class="paw-link hidden" id="pick-paw" onclick="Stories.under()" aria-haspopup="dialog">
-            <span><span class="paw-stamp" aria-hidden="true"></span>Under Coco’s paw</span>
+        <button type="button" class="paw-link hidden" id="pick-paw" onclick="Stories.under()" aria-haspopup="dialog" title="Under Coco’s paw">
+            <span><span class="paw-stamp" aria-hidden="true"></span><span class="paw-short">Stories </span><span class="paw-long">Under Coco’s paw</span></span>
             <small id="pick-paw-label">Six stories to play</small>
         </button>
+      </div>
     </div>
     <p id="pick-status" class="sr-only" role="status" aria-atomic="true"></p>
   </div>

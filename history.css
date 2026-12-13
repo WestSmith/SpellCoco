@@ -120,7 +120,7 @@
 .book-footer a {display:inline-flex;align-items:center;color:var(--purple-hi);min-height:44px;font-weight:700;text-underline-offset:.2em}
 .pick-links {display:flex;flex-wrap:wrap;align-items:center;justify-content:end;gap:0 4px}
 .pick-links button {white-space:nowrap}
-#pick-share {color:var(--gold-hi);min-height:42px;padding:8px 4px;letter-spacing:0}
+#pick-share {min-height:44px;padding:6px 9px;letter-spacing:0}
 #modal-pick .story-head h2 {font-size:clamp(1.45rem,2.4vw,1.92rem)}
 @media(max-width:705px) {
     #modal-partners,#modal-album {padding:8px}
@@ -134,7 +134,7 @@
 @media(max-width:365px),(max-height:580px) {
     #modal-pick .story-head h2 {font-size:1.23rem}
     #modal-pick .story-head {gap:3px}
-    #pick-share,#pick-close {padding:5px 4px;font-size:.9rem;min-height:38px}
+    #pick-share,#pick-close {padding:5px 4px;font-size:.9rem;min-height:44px}
     #pick-round {font-size:.65rem;letter-spacing:.05em}
 }
 @media(min-width:706px) and (max-width:830px) {

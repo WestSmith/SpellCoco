@@ -123,7 +123,7 @@ const Stories = (() => {
         const sheet=el('story-sheet');
         sheet.classList.toggle('is-single',!story.first);
         put('pick-heading',story.first?'Coco’s pick':'Round replay');
-        put('pick-round','SpellCoco ✦ Round '+story.reply.round);
+        put('pick-round','Round '+story.reply.round);
         put('pick-first',story.first?.name||'');
         put('pick-reply',story.reply.name);
         put('pick-notice','');
@@ -249,7 +249,10 @@ const Stories = (() => {
         el('pick-compare').disabled=!canCompare;
         if(active?.disabled&&active.closest('#modal-pick'))el('pick-play').focus({preventScroll:true});
         el('pick-compare').classList.toggle('absent',!story.reply.best);
-        put('pick-compare',alt?'Back to '+story.reply.word:'Compare board best');
+        if(el('pick-action')){
+            put('pick-action',alt?'Back':'Compare');
+            put('pick-detail',alt?' to '+story.reply.word:' board best');
+        }else put('pick-compare',alt?'Back to '+story.reply.word:'Compare board best');
         el('pick-compare').setAttribute('aria-pressed',String(alt));
         if(!playing||finished||refill){
             const id=path.at(-1);
