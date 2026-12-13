@@ -2,6 +2,10 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.7 — Design study for local review
+
+- Try the study on its own local address. No production release.
+
 SPELLCOCO v107.6 — Watch a word take shape
 
 - Scores, treats and last words line up across the two players. The divider meets the star at the centre of Coco’s ledge. When you watch a turn, the word fills the space that Clear and Submit usually take.
