@@ -340,6 +340,14 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     background-size:100%;animation:none;letter-spacing:.002em
 }
 #app header .net-pill:not(.bad) {border-color:transparent;background:transparent;--icon-size:24px}
+/* The connection light is read-only. Give it the same spacing as the
+   other symbols, with a divider where the pressable controls end. */
+@container sidebar (min-width:25em) {
+    #app header .net-pill:not(.bad) {position:relative;margin-left:6px}
+    #app header .net-pill:not(.bad)::after {
+        content:"";position:absolute;left:-4px;top:20%;height:60%;width:1px;background:var(--rule)
+    }
+}
 #app header .btn-icon,#app .dict-checker-btn,#app .action-zone .btn-replay,
 #app .grid-panel .dict-checker[open]:is([data-layout=inline],[data-layout=short])>summary {
     background:var(--key-face);box-shadow:var(--key-shadow);border:0;border-radius:var(--control-radius)
@@ -629,7 +637,10 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     }
     #app[data-closer=usual]:not([data-snug]) .side-panel:has(#ingame-room:not(.hidden)) .action-zone {flex-grow:1}
     #app[data-closer=usual]:not([data-snug]) .action-zone #word-area {
-        --word-height:max(78px,var(--spelling-height));
+        /* Even with no room footer to fill the column, reserve the actual
+           word line, score line, Add button and gap from the first frame. */
+        --result-height:max(32px,1.265rem + 10px);
+        --word-height:max(78px,var(--spelling-height),1.1 * var(--word-size,2.2rem) + var(--result-height) + 6px);
         flex-grow:1;min-height:var(--word-height);justify-content:center;gap:5px
     }
     /* When the word goes from one letter to a match to an online check,
@@ -685,7 +696,8 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
         }
     }
     @container sidebar (min-width:34em) {
-        #app:not([data-snug]) #word-display:not(.empty,.long,.very-long) {font-size:2.8rem;letter-spacing:.055em}
+        #app:not([data-snug]) #word-area {--word-size:2.8rem}
+        #app:not([data-snug]) #word-display:not(.empty,.long,.very-long) {font-size:var(--word-size);letter-spacing:.055em}
         #app:not([data-snug]) #game-tools :is(.turn-links button,summary) {font-size:1.075rem}
     }
 }

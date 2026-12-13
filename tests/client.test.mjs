@@ -385,7 +385,7 @@ test('defineWord shows the English sense as escaped text, skipping topical headi
   assert.match(html, /<em[^>]*>noun<\/em> — A mammal &lt;Felidae&gt;\./);
   assert.doesNotMatch(html, /Terms relating|sub-sense/);
   assert.match(html, /en\.wiktionary\.org\/wiki\/cat#English/);
-  assert.equal(c.els.get('define-word').innerText, '📖 CAT');
+  assert.equal(c.els.get('define-word').innerText, 'CAT');
 });
 
 test('defineWord reports an outage without caching it, and "no definition" for unknown words', async () => {

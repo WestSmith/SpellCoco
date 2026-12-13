@@ -81,17 +81,149 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     .pick-links {flex-direction:column}
 }
 
-/* Scorecard. In a tall window keep Close still and scroll the rounds.
-   Short windows and very large print can scroll the whole sheet instead. */
-#modal-history {padding:clamp(8px,3vw,20px);container:history-window / size}
-#modal-history .modal-content {
-    --side:7rem;--gutter:1.4rem;
-    width:41rem;max-width:100%;max-height:100%;padding:clamp(14px,4vw,1.9rem);
+/* The scorecard, Replay and dictionary are one path. Use the same
+   close key, heading, margins and top light at every depth. */
+.modal.turn-sheet {padding:clamp(8px,3vw,20px)}
+.modal.turn-sheet .modal-content {
+    width:30rem;max-width:100%;max-height:100%;padding:clamp(14px,4vw,1.5rem);
     text-align:left;font:400 1rem/1.4 var(--reading);font-variant-numeric:tabular-nums;
-    overflow-wrap:anywhere;color:var(--ink-soft);container:scorecard / inline-size;
+    overflow-wrap:anywhere;color:var(--ink-soft);container:sheet / inline-size;
     background:radial-gradient(ellipse 87% 47% at 6% 0%,#a02e8149,transparent 87%) padding-box,
         radial-gradient(ellipse 96% 42% at 84% 0%,#4e66e038,transparent 84%) padding-box,
         linear-gradient(145deg,#211945,#161336 60%,#100f2c) padding-box,var(--rail) border-box;
+}
+.turn-sheet .sheet-head {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center}
+.turn-sheet .sheet-head h3 {font:600 1.6rem/1.2 var(--rounded);color:white;margin:0;text-wrap:balance}
+.turn-sheet .sheet-close.plain {
+    display:grid;place-items:center;justify-self:end;aspect-ratio:1;
+    width:clamp(44px,2em,60px);font-size:1rem;padding:0
+}
+.turn-sheet .sheet-close::before {
+    content:"";display:block;width:clamp(20px,1.25em,32px);aspect-ratio:1;background:currentColor;
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'><path d='m5 5 14 14M5 19 19 5'/></svg>") center / contain no-repeat
+}
+.modal.turn-sheet :is(.history-replay,.sheet-close,.btn-clear):enabled {
+    background:var(--key-face);box-shadow:var(--key-shadow);border:0;color:white
+}
+.modal.turn-sheet :is(.history-replay,.sheet-close,.btn-clear):enabled:active {box-shadow:none}
+#modal-define #define-word {
+    display:flex;gap:.5em;align-items:center;color:#fff4db;
+    font:700 1.75rem/1.2 var(--reading);letter-spacing:.04em
+}
+#define-word::before {
+    content:"";flex:none;width:1em;height:1em;background:#d4b4ff;mask:var(--book) center / contain no-repeat
+}
+#define-body {font-size:1.08rem;line-height:1.45;color:#f4efff;margin:1em 0 0;padding-top:1em;border-top:1px solid var(--rule)}
+#define-body>div+div {margin-top:.78em}
+#define-body em {font:560 1em/1.3 var(--rounded);color:#e0b2ff}
+#define-body .definition-source a {
+    display:inline-block;max-width:100%;min-height:44px;padding-block:.5em;color:#bbcfff;font-weight:700;
+    text-underline-offset:.2em;text-decoration-thickness:1px
+}
+#define-body .definition-source a::after {
+    display:inline-block;content:"";width:.75em;height:.75em;background:currentColor;margin-left:.45em;
+    mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 19 19 5M6 5h13v13'/></svg>") center / contain no-repeat
+}
+#define-body .definition-source a:hover {color:var(--honey)}
+#modal-replay .replay-content {width:clamp(20rem,100dvh - 15rem,27rem)}
+#modal-replay .replay-position {
+    display:flex;gap:.45em .7em;align-items:center;flex-wrap:wrap;margin:.86rem 0 1rem;
+    color:#e0b2ff;font:570 1.06rem/1.2 var(--rounded)
+}
+#replay-sub {display:flex;align-items:center;gap:.45em;flex:1 0 auto;max-width:100%}
+#replay-sub::before {
+    content:"";flex:none;width:1.08em;height:1.08em;background:#f6bdff;mask:var(--night-spark) center / contain no-repeat
+}
+#replay-sub::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,#d6b4ff80,#a897e640)}
+#replay-progress {font:500 1rem/1.2 var(--reading);color:var(--ink-soft)}
+.turn-sheet .replay-caption {
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:2.65em;
+    margin:1.05em 0 .7em;text-align:center;
+    color:white;font:700 1.07rem/1.3 var(--reading);text-wrap:balance
+}
+#replay-space {visibility:hidden;display:grid;grid-template-columns:minmax(0,1fr);user-select:none;pointer-events:none}
+#replay-space span {display:block}
+#replay-space,#replay-space span,#replay-caption {grid-area:1/1}
+#modal-replay .replay-controls {
+    display:grid;gap:10px;grid-template-columns:minmax(44px,1fr) minmax(0,2.3fr) minmax(44px,1fr)
+}
+#modal-replay .replay-controls button {min-width:0;max-width:none;width:100%;padding:7px 4px;overflow-wrap:anywhere}
+/* An unavailable previous or next key has the same height as an active
+   one, including when those two keys have a row to themselves. */
+#modal-replay .replay-controls .btn-clear:disabled {border:0;box-shadow:inset 0 0 0 1px #736c9b}
+@container sheet (max-width:18em) {
+    .turn-sheet .sheet-head h3,#modal-define #define-word {font-size:1.24rem}
+    .turn-sheet .sheet-head {gap:12px}
+}
+@container sheet (max-width:10em) {
+    #modal-replay .replay-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #modal-replay #replay-play {grid-column:1/-1;grid-row:2}
+    #modal-define #define-word::before {display:none}
+}
+@media(forced-colors:active) {
+    .turn-sheet .sheet-close::before,#define-word::before,#replay-sub::before {
+        forced-color-adjust:none;background:CanvasText
+    }
+    .modal.turn-sheet :is(.history-replay,.sheet-close,.btn-clear):enabled {border:1px solid ButtonText}
+    #modal-replay .replay-controls .btn-clear:disabled {border:1px solid GrayText}
+}
+
+/* Keep the cost on the action that spends it. A choice of replacement
+   letters uses the open cells at the end of the alphabet for Cancel. */
+.turn-sheet.confirm-treats h3 {
+    display:flex;align-items:center;gap:.48em;font:600 1.6rem/1.2 var(--rounded);color:white
+}
+#modal-shuffle-confirm h3::before {
+    content:"";flex:none;width:1.1em;height:1.1em;mask:var(--shuffle) center / contain no-repeat;background:#d4b4ff
+}
+#confirm-paw {display:flex;flex:none;width:1.6em}
+#confirm-paw svg {width:100%}
+.turn-sheet.confirm-treats p {
+    margin:1rem 0 1.4rem;font:400 1.08rem/1.4 var(--reading);color:#eee9ff;text-wrap:pretty
+}
+.confirm-buttons {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px}
+.turn-sheet .confirm-buttons button {
+    width:100%;max-width:none;min-height:48px;padding:7px;font:580 1.12rem/1.2 var(--rounded);
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.15em .48em;overflow-wrap:anywhere
+}
+.confirm-buttons .cost,#modal-swap .swap-price {
+    display:inline-flex;align-items:center;gap:.18em;font:700 1.04em/1.2 var(--reading)
+}
+@media (forced-colors:none) {
+    .confirm-buttons .ticon {background:#2d103f}
+    .confirm-buttons .ticon::before {background:#742989}
+}
+#modal-swap .swap-price {color:#e2b8ff;font-size:1.24rem}
+#modal-swap #swap-heading {text-wrap:pretty}
+#modal-swap #swap-original {color:#fff0cc}
+#modal-swap .swap-grid {
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 8px;margin:1.08rem 0 .28rem
+}
+#swap-options {display:contents}
+#modal-swap .btn-clear {width:100%;max-width:none;padding:4px;grid-column:span 4}
+#modal-swap .swap-tile:focus-visible {outline-offset:2px;outline-color:var(--honey)}
+@container sheet (max-width:304px) or (max-width:16.5em) {
+    #modal-swap .swap-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+    #modal-swap .btn-clear {grid-column:span 2}
+}
+@container sheet (max-width:200px) or (max-width:7.75em) {
+    #modal-swap .swap-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container sheet (max-width:17.9em) {
+    .turn-sheet.confirm-treats h3 {font-size:1.35rem}
+    .turn-sheet .confirm-buttons {grid-template-columns:minmax(0,1fr)}
+    .turn-sheet .confirm-buttons button {font-size:1.04rem}
+}
+@media(forced-colors:active) {
+    #modal-swap .swap-tile {border:1px solid ButtonText}
+    #modal-swap .swap-tile:focus-visible {outline-color:Highlight}
+}
+
+/* In a tall window keep Close still and scroll the rounds. Short
+   windows and very large print can scroll the whole sheet instead. */
+#modal-history {container:history-window / size}
+#modal-history .modal-content {
+    --side:7rem;--gutter:1.4rem;width:41rem;padding:clamp(14px,4vw,1.9rem);container-name:scorecard
 }
 #modal-history :is(.history-heading,.history-round) {
     display:grid;grid-template-columns:minmax(0,1fr) var(--side);align-items:center;gap:.48rem var(--gutter)
@@ -104,15 +236,6 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     color:#ffd092;font:700 1.08em/1.1 var(--reading);font-variant-numeric:tabular-nums
 }
 #history-player-name small {font-size:.65em}
-#modal-history .history-heading .plain {
-    display:grid;place-items:center;justify-self:end;aspect-ratio:1;
-    width:clamp(44px,2em,60px);font-size:1rem;padding:0
-}
-#modal-history .history-heading svg {width:clamp(20px,1.25em,32px)}
-#modal-history :is(.history-replay,.history-heading .plain):enabled {
-    background:var(--key-face);box-shadow:var(--key-shadow);border:0;color:white
-}
-#modal-history :is(.history-replay,.history-heading .plain):enabled:active {box-shadow:none}
 #modal-history #history-body {margin:6px -8px -8px;padding:0 8px 8px;scroll-padding:8px}
 @container history-window (min-height:20em) and (min-width:12em) {
     #modal-history .modal-content {display:flex;flex-direction:column}
@@ -257,6 +380,5 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     #modal-history .history-play .definable::after,#modal-history .history-round-title::before,
     #modal-history .history-comparisons>span::before {forced-color-adjust:none;background:CanvasText}
     #modal-history .history-play .definable {border:1px solid ButtonText}
-    #modal-history :is(.history-replay,.history-heading .plain):enabled {border:1px solid ButtonText}
     #modal-history .history-play .definable:focus-visible {outline-color:Highlight}
 }

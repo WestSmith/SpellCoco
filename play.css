@@ -342,7 +342,7 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
    values independent and yield to the large-text rules on crowded faces. */
 @media (max-width:600px), (max-height:500px) and (pointer:coarse) {
     @container face (width > 1.43em) {
-        :is(#grid,#paw-grid) .tile>span:first-child {
+        :is(#grid,#paw-grid,#replay-grid) .tile>span:first-child {
             font-size:clamp(1em,61cqw,1.14em);
             -webkit-text-stroke:.015em currentColor;
             top:-.027em
@@ -355,14 +355,31 @@ header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .volume-slider {d
     font-size:var(--step-type,clamp(.68rem,2.6vmin,.91rem));
     line-height:1.02;min-width:1.08em;left:0;bottom:-.5px;padding:0 .08em;letter-spacing:0
 }
-:is(#grid,#paw-grid) {
+/* Replays also inherit reading extensions. Leave room between a big
+   bonus sign and the letter. A replay can scroll with its dialog. */
+@container board (max-width:15.5em) {
+    #replay-grid .tile {min-height:3.35em}
+    #replay-grid .tile .tile-multiplier {top:0;left:0;padding-inline:0}
+    #replay-grid .tile .tile-value {right:0;bottom:0;padding-inline:0}
+    #replay-grid .tile .bonus-times {display:none}
+    #replay-grid .tile:has(.tile-multiplier) .tile-gem {top:auto;bottom:2px;left:2px}
+}
+@container face (max-width:1.75em) {
+    #replay-grid .tile:has(.tile-multiplier)>span:first-child {top:.09em}
+}
+:is(#grid,#paw-grid,#replay-grid) {
     font-size:11px;--letter-inset:6.4%;--point-type:min(.62em,33.5cqw);
     --badge-type:min(22.4cqw,clamp(.72rem,2.6vmin,.95rem));
     --step-type:min(22.4cqw,clamp(.68rem,2.6vmin,.91rem))
 }
-:is(#grid,#paw-grid) .tile {font-size:min(12.5cqw,clamp(1.9rem,max(7.3vmin,9.8cqw),3.2rem))}
-:is(#grid,#paw-grid) .tile-multiplier {padding-inline:.2em}
-:is(#grid,#paw-grid) .tile-gem {width:min(28.7cqw,clamp(16px,3.9vmin,24px));height:auto;aspect-ratio:24/22;top:1.25%;right:1.25%}
+:is(#grid,#paw-grid,#replay-grid) .tile {font-size:min(12.5cqw,clamp(1.9rem,max(7.3vmin,9.8cqw),3.2rem))}
+:is(#grid,#paw-grid,#replay-grid) .tile-multiplier {padding-inline:.2em}
+:is(#grid,#paw-grid,#replay-grid) .tile-gem {width:min(28.7cqw,clamp(16px,3.9vmin,24px));height:auto;aspect-ratio:24/22;top:1.25%;right:1.25%}
+/* The small replay board doesn't grow with the desktop viewport.
+   Tie its type and gems to the board itself at all window sizes. */
+#modal-replay #replay-grid .tile {font-size:10.25cqw}
+#modal-replay #replay-grid .tile-gem {width:24cqw}
+#modal-replay #replay-grid {--badge-type:20cqw}
 @container board (max-width:380px) {
     .grid .tile:has(.tile-gem) .bonus-times {display:none}
 }

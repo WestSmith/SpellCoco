@@ -74,10 +74,26 @@ async function check(b,w,h,style=''){
     if(process.env.AXE)await audit(p);
     await key('Tab');assert(await active('.history-replay'));
     await key('Enter');assert.equal(await p.textContent('#replay-sub'),'Round 1');
+    const replay=p.locator('#modal-replay .modal-content');
+    const geometry=()=>replay.evaluate(e=>{
+        const top=s=>e.querySelector(s).getBoundingClientRect().top;
+        return [e.scrollWidth-e.clientWidth,e.scrollHeight,top('#replay-grid'),top('#replay-play')];
+    });
+    const first=await geometry();
+    assert(first[0]<=2,'Horizontal replay scroll');
+    assert(await active('#replay-play'));
+    assert.equal(await replay.getByRole('button',{name:'Close replay'}).count(),1);
+    await shot(p,'round-view-'+name);
+    if(process.env.AXE&&w===1453)await audit(p);
     await key('ArrowRight');assert.match(await p.textContent('#replay-caption'),/^P…/);
+    const next=await geometry();
+    assert(next.every((v,i)=>Math.abs(v-first[i])<=1),'Replay moved at '+name+' '+JSON.stringify([first,next]));
     await key('Escape');assert(await active('.history-replay'));
     await key('Tab');assert(await active('.definable'));
     await key('Enter');assert.equal(await p.textContent('#define-body'),'Local definition');
+    assert.equal(await p.locator('#modal-define').getByRole('button',{name:'Close definition'}).count(),1);
+    assert.equal(await p.locator('#define-word').innerText(),'PIETY');
+    if(process.env.AXE&&w===1453)await audit(p);
     await key('Escape');assert(await active('.definable'));
     await key('Escape');assert(await active('.player-card[data-seat="1"]'));
 

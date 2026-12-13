@@ -713,19 +713,9 @@
         .history-replay:disabled{opacity:0.4;cursor:not-allowed}
         .recap-group{display:flow-root;margin-top:10px}.recap-group .history-replay{float:right;margin:2px 0 5px 6px;min-height:36px}.recap-group .recap-round{margin-top:0}.recap-group .recap-word-row{clear:both}
         #modal-replay{z-index:150}
-        .replay-content{width:420px}
-        .replay-heading{margin:0}
-        .replay-sub{font-size:0.92rem;color:var(--ink-soft);margin:2px 0 12px}
-        .replay-grid{width:min(100%,330px);margin:0 auto;--gutter:clamp(4px,1.2vw,7px)}
-        .replay-grid .tile{font-size:min(11cqw,clamp(1.25rem,6vw,2rem));cursor:default;pointer-events:none}
-        .replay-grid {--badge-type:min(22.1cqw,clamp(0.62rem,2.2vw,0.8rem))}
-        .replay-grid .tile-gem{width:min(29.2cqw,18px);height:auto;aspect-ratio:24/22;top:1.3%;right:1.3%}
+        .replay-grid{width:100%;--gutter:clamp(5px,1.4vw,8px)}
+        .replay-grid .tile{cursor:default;pointer-events:none}
         .replay-grid .tile.replay-mark{outline:3px solid var(--gold-hi);outline-offset:2px;animation:pop 0.35s cubic-bezier(0.175,0.885,0.32,1.275)}
-        .replay-caption{min-height:2.8em;margin-top:14px;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.4}
-        .replay-progress{font-size:0.85rem;color:var(--ink-soft);margin:2px 0 10px}
-        .replay-controls{display:flex;gap:10px;justify-content:center}
-        .replay-controls .btn-clear{max-width:70px}
-        .replay-close{max-width:none;width:100%;margin-top:12px}
         @media (prefers-reduced-motion: reduce){.btn-replay.fresh{animation:none}}
 
         /* Reserve one steady space for the live word, actions and Coco. */
@@ -984,30 +974,24 @@
         }
         @keyframes spin{to{transform:rotate(360deg)}}
 
-        .swap-grid{
-            display:grid;
-            grid-template-columns:repeat(6,1fr);
-            gap:7px;margin-top:14px;
-        }
         .swap-tile{
             background:linear-gradient(180deg,var(--tile-face),var(--tile-face-alt));
             color:var(--tile-ink);
-            padding:11px;
+            min-width:0;min-height:44px;padding:.4em 2px;
             border-radius:8px;
             cursor:pointer;
             font-weight:700;
             font-family:'Fredoka','Atkinson Hyperlegible',sans-serif;
             font-size:1.35rem;
             box-shadow:0 4px 0 var(--tile-shadow);
-            transition:all 0.12s;
+            transition:transform 0.12s,box-shadow 0.12s;
             border:none;
             text-shadow:0 1px 0 rgba(255,255,255,0.45);
         }
         .swap-tile:hover{
             transform:translateY(-2px);
             box-shadow:0 6px 0 var(--tile-shadow),0 0 14px var(--pink-glow);
-            background:linear-gradient(180deg,var(--pink-hi),var(--pink));
-            color:var(--ink);
+            background:var(--rose);color:var(--rose-ink);
         }
         .swap-tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tile-shadow)}
 
@@ -2086,12 +2070,16 @@
     </div>
 </div>
 
-<div id="modal-swap" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="swap-heading" onkeydown="handleSwapKey(event)">
+<div id="modal-swap" class="modal hidden turn-sheet" role="dialog" aria-modal="true" aria-labelledby="swap-heading" aria-describedby="swap-total" onkeydown="handleSwapKey(event)">
     <div class="modal-content">
-        <h3 id="swap-heading">Choose a letter</h3>
-        <p style="font-size:0.95rem;color:var(--ink-soft);margin-bottom:8px;">Replace the selected tile</p>
-        <div class="swap-grid" id="swap-options"></div>
-        <button class="btn-clear" style="margin-top:16px;max-width:none;width:100%;" onclick="closeSwapModal()">Cancel</button>
+        <div class="sheet-head">
+            <h3 id="swap-heading">Swap <span id="swap-original"></span> for…</h3>
+            <span class="swap-price" id="swap-total"><span class="sr-only">Costs </span><span id="swap-price"></span><span class="ticon" aria-hidden="true"></span><span id="swap-unit" class="sr-only"></span></span>
+        </div>
+        <div class="swap-grid">
+            <div id="swap-options"></div>
+            <button type="button" class="btn-clear" onclick="closeSwapModal()">Cancel</button>
+        </div>
     </div>
 </div>
 
@@ -2337,24 +2325,24 @@
     </div>
 </div>
 
-<div id="modal-shuffle-confirm" class="modal hidden">
-    <div class="modal-content" style="width:400px;">
-        <h3 style="margin-bottom:14px;">Shuffle the board?</h3>
-        <p style="font-size:0.95rem;margin-bottom:18px;">This will shuffle all tiles and reassign multipliers. Costs <strong style="color:var(--purple-hi);">1<span class="ticon"></span></strong>.</p>
-        <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="btn-clear" style="max-width:none;flex:1;" onclick="closeShuffleConfirm()">Cancel</button>
-            <button class="btn-submit" style="max-width:none;flex:1;" onclick="confirmShuffle()">Shuffle</button>
+<div id="modal-shuffle-confirm" class="modal hidden turn-sheet confirm-treats" aria-describedby="shuffle-effect">
+    <div class="modal-content">
+        <h3>Shuffle the board?</h3>
+        <p id="shuffle-effect">Keep the same letters. Move the tiles, multipliers and treats to new spots.</p>
+        <div class="confirm-buttons">
+            <button type="button" class="btn-clear" onclick="closeShuffleConfirm()">Cancel</button>
+            <button type="button" id="shuffle-confirm-key" class="btn-submit" onclick="confirmShuffle()">Shuffle</button>
         </div>
     </div>
 </div>
 
-<div id="modal-zoomies-confirm" class="modal hidden">
-    <div class="modal-content" style="width:400px;">
-        <h3 style="margin-bottom:14px;">Coco Zoomies?</h3>
-        <p style="font-size:0.95rem;margin-bottom:18px;">Coco tears across the board — <strong>every letter is rerolled</strong>, multiplier types survive in new spots, and treats are re-scattered. Costs <strong style="color:var(--coco);"><span id="zoomies-confirm-cost">4</span><span class="ticon"></span></strong>.</p>
-        <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="btn-clear" style="max-width:none;flex:1;" onclick="closeZoomiesConfirm()">Cancel</button>
-            <button class="btn-submit" style="max-width:none;flex:1;" onclick="confirmZoomies()">Zoomies!</button>
+<div id="modal-zoomies-confirm" class="modal hidden turn-sheet confirm-treats" aria-describedby="zoomies-effect">
+    <div class="modal-content">
+        <h3><span id="confirm-paw" aria-hidden="true"></span>Zoomies?</h3>
+        <p id="zoomies-effect">Coco tears across the board and <strong>rerolls every letter</strong>. The multiplier types survive in new spots. Treats scatter again.</p>
+        <div class="confirm-buttons">
+            <button type="button" class="btn-clear" onclick="closeZoomiesConfirm()">Cancel</button>
+            <button type="button" id="zoomies-confirm-key" class="btn-submit" onclick="confirmZoomies()">Zoomies!</button>
         </div>
     </div>
 </div>
@@ -2370,40 +2358,47 @@
     </div>
 </div>
 
-<div id="modal-define" class="modal hidden" style="z-index:210;">
-    <div class="modal-content" style="width:400px;">
-        <h3 id="define-word" style="margin-bottom:12px;"></h3>
-        <div id="define-body" aria-live="polite" style="font-size:0.95rem;text-align:left;line-height:1.5;"></div>
-        <button class="btn-clear" style="max-width:none;width:100%;margin-top:16px;" onclick="DEF_PENDING=null;document.getElementById('modal-define').classList.add('hidden')">Close</button>
+<div id="modal-define" class="modal hidden turn-sheet" style="z-index:210;">
+    <div class="modal-content">
+        <div class="sheet-head">
+            <h3 id="define-word"></h3>
+            <button type="button" class="plain sheet-close" aria-label="Close definition" title="Close" onclick="DEF_PENDING=null;document.getElementById('modal-define').classList.add('hidden')"></button>
+        </div>
+        <div id="define-body" aria-live="polite"></div>
     </div>
 </div>
 
-<div id="modal-history" class="modal hidden">
+<div id="modal-history" class="modal hidden turn-sheet">
     <div class="modal-content">
         <div class="history-heading">
             <h3 id="history-player-name"></h3>
-            <button type="button" class="plain" aria-label="Close word history" title="Close" onclick="closeHistoryModal()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m5 5 14 14M5 19 19 5"/></svg>
-            </button>
+            <button type="button" class="plain sheet-close" aria-label="Close word history" title="Close" onclick="closeHistoryModal()"></button>
         </div>
         <div id="history-body"></div>
     </div>
 </div>
 
 <!-- v74: turn replay — a read-only copy of the board, stepped through the last turn -->
-<div id="modal-replay" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="replay-heading" onkeydown="handleReplayKey(event)">
+<div id="modal-replay" class="modal hidden turn-sheet" role="dialog" aria-modal="true" aria-labelledby="replay-heading" onkeydown="handleReplayKey(event)">
     <div class="modal-content replay-content">
-        <h3 id="replay-heading" class="replay-heading">Replay</h3>
-        <div class="replay-sub" id="replay-sub"></div>
+        <div class="sheet-head">
+            <h3 id="replay-heading">Replay</h3>
+            <button type="button" class="plain sheet-close replay-close" data-close aria-label="Close replay" title="Close" onclick="closeReplay()"></button>
+        </div>
+        <div class="replay-position">
+            <div id="replay-sub"></div>
+            <div id="replay-progress" aria-hidden="true"></div>
+        </div>
         <div class="grid replay-grid" id="replay-grid" aria-hidden="true"></div>
-        <div class="replay-caption" id="replay-caption" role="status" aria-live="polite" aria-atomic="true"></div>
-        <div class="replay-progress" id="replay-progress" aria-hidden="true"></div>
+        <div class="replay-caption">
+            <div id="replay-space" aria-hidden="true" inert></div>
+            <div id="replay-caption" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
         <div class="replay-controls">
             <button type="button" class="btn-clear" id="replay-prev" onclick="replayStep(-1)" aria-label="Previous step"></button>
-            <button type="button" class="btn-submit" id="replay-play" onclick="replayToggle()">Pause</button>
+            <button type="button" class="btn-submit" id="replay-play" data-initial-focus onclick="replayToggle()">Pause</button>
             <button type="button" class="btn-clear" id="replay-next" onclick="replayStep(1)" aria-label="Next step"></button>
         </div>
-        <button type="button" class="btn-clear replay-close" data-close onclick="closeReplay()">Close</button>
     </div>
 </div>
 
@@ -5091,6 +5086,8 @@ const COCO_ZOOM=`<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" rol
 </svg>`;
 const _zoomSlot=document.getElementById('coco-zoom-slot');
 if(_zoomSlot)_zoomSlot.innerHTML=COCO_ZOOM;
+const _zoomConfirm=document.getElementById('confirm-paw');
+if(_zoomConfirm)_zoomConfirm.innerHTML=COCO_ZOOM;
 
 
 // Sound
@@ -6133,8 +6130,10 @@ class Game{
         if(p.gems<cost){this.note('Not enough treats!');SFX.invalid();return}
         if(NET.mode==='join'&&type==='time'){if(this.cocoTimerActive)NET.send({type:'act',kind:'time'});return}
         if(type==='hint'){if(NET.mode==='join'){NET.send({type:'act',kind:'hint'});return}this.doHint();return}
-        if(type==='zoomies'){document.getElementById('zoomies-confirm-cost').innerText=CONFIG.costs.zoomies;document.getElementById('modal-zoomies-confirm').classList.remove('hidden');return}
-        if(type==='shuffle'){document.getElementById('modal-shuffle-confirm').classList.remove('hidden');return}
+        if(type==='zoomies'||type==='shuffle'){
+            showPrice(type+'-confirm-key',type==='zoomies'?'Zoomies!':'Shuffle',cost);
+            document.getElementById('modal-'+type+'-confirm').classList.remove('hidden');return
+        }
         else if(type==='swap'){this.pendingSwap=true;this.note('Tap a tile to swap (or cancel)')}
         else if(type==='time'){if(!this.cocoTimerActive)return;p.gems-=cost;this.logAbility(p,'time',cost);this.logStep({k:'time'});this.timeLeft+=CONFIG.bonusTime;this.updateTimerDisplay();this.note('+15 seconds!')}
         this.updateUI();
@@ -6216,7 +6215,19 @@ class Game{
         this.replenishGems();
         this.logStep({k:'zoomies',b:boardCode(this.tiles)});   // v74
     }
-    openSwapModal(tileId){this.swapTargetId=tileId;this._swapModalAt=Date.now();const g=document.getElementById('swap-options');g.innerHTML='';for(let ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const d=document.createElement('button');d.type='button';d.className='swap-tile';d.innerText=ch;d.onclick=()=>this.performSwap(ch);g.appendChild(d)}document.getElementById('modal-swap').classList.remove('hidden');const first=g.querySelector('button');if(first)first.focus()}
+    openSwapModal(tileId){
+        this.swapTargetId=tileId;this._swapModalAt=Date.now();
+        document.getElementById('swap-original').textContent=this.tiles[tileId].char;
+        document.getElementById('swap-price').textContent=String(CONFIG.costs.swap);
+        document.getElementById('swap-unit').textContent=CONFIG.costs.swap===1?' treat':' treats';
+        const g=document.getElementById('swap-options');g.innerHTML='';
+        for(let ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
+            const d=document.createElement('button');d.type='button';d.className='swap-tile';
+            d.innerText=ch;d.onclick=()=>this.performSwap(ch);g.appendChild(d)
+        }
+        document.getElementById('modal-swap').classList.remove('hidden');
+        const first=g.querySelector('button');if(first)first.focus()
+    }
     performSwap(ch){
         if(Date.now()-(this._swapModalAt||0)<350)return;   // v62: ghost-tap guard — the touch that OPENED the picker can't also pick
         if(NET.mode==='join'){document.getElementById('modal-swap').classList.add('hidden');this.pendingSwap=false;NET.send({type:'act',kind:'swap',tileId:this.swapTargetId,ch:ch});return}
@@ -6702,7 +6713,7 @@ function fxEta(){return Math.max(FX.overlayUntil-Date.now(),0)+FX.queue.length*2
 const DEF_CACHE={};
 function escHtml(t){return String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
 function showDefineModal(w,html){
-    document.getElementById('define-word').innerText='📖 '+w;
+    document.getElementById('define-word').innerText=w;
     document.getElementById('define-body').innerHTML=html;
     document.getElementById('modal-define').classList.remove('hidden');
 }
@@ -6769,8 +6780,8 @@ function defineWord(w){
     showDefineModal(w,'<span style="color:var(--ink-dim)">Looking it up…</span>');
     lookupWord(w)
         .then(({defs,src})=>{
-            const out=defs.slice(0,3).map(d=>`<div style="margin-bottom:9px"><em style="color:var(--purple-hi)">${escHtml(d.pos.toLowerCase())}</em> — ${escHtml(d.text)}</div>`);
-            if(out.length&&src==='wiktionary')out.push(`<div style="font-size:0.78rem;color:var(--ink-dim)">from <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(w.toLowerCase())}#English" target="_blank" rel="noopener" style="color:var(--blue-hi)">Wiktionary</a></div>`);
+            const out=defs.slice(0,3).map(d=>`<div>${d.pos?`<em>${escHtml(d.pos.toLowerCase())}</em> — `:''}${escHtml(d.text)}</div>`);
+            if(out.length&&src==='wiktionary')out.push(`<div class="definition-source"><a href="https://en.wiktionary.org/wiki/${encodeURIComponent(w.toLowerCase())}#English" target="_blank" rel="noopener">View on Wiktionary<span class="sr-only"> (opens in a new tab)</span></a></div>`);
             const html=out.length?out.join(''):'No definition found — might be one of yours! 🐾';
             DEF_CACHE[w]=html;if(DEF_PENDING===w)showDefineModal(w,html);   // v68: a slower earlier lookup must not overwrite the word tapped last
         })
@@ -7201,6 +7212,14 @@ function openReplay(turn){
     if(game.replayBlocked()){game.note('⏱ Replays wait until your Coco Attack clock stops');return}   // a button drawn before the attack landed
     const who=game.players[lt.by];
     REPLAY.frames=replayFrames(lt,game.players);REPLAY.i=0;REPLAY.playing=!Comfort.reduced()&&REPLAY.frames.length>1;
+    // Reserve the tallest caption in the reader's own font. Keep the
+    // tiles and controls still through every step, also after a resize.
+    const space=document.getElementById('replay-space');
+    space.innerHTML='';
+    for(const line of new Set(REPLAY.frames.map(f=>f.cap))){
+        const sample=document.createElement('span');
+        sample.textContent=line;space.appendChild(sample);
+    }
     REPLAY.from=document.activeElement;
     if(replayKey(lt)===replayKey(game.lastTurn)){game._replaySeen=replayKey(lt);game.updateReplayButton()}
     document.getElementById('replay-heading').textContent=`Replay — ${who?who.name:'Player'}'s turn`;
