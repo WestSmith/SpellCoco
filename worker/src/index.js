@@ -31,7 +31,7 @@
 //   sends {type:'livesel', ids, r, t} (tile ids, round, turn) instead of pushing
 //   the whole game after every letter — the room used to store (and bump the
 //   revision for) each one. livesel is relayed to the opponent for display and
-//   never stored. The welcome advertises caps:['livesel','sealed']; clients only switch
+//   never stored. The welcome advertises 'livesel' in caps; clients only switch
 //   to it when they see that, so an old deployment keeps getting full states.
 //
 // v106: cached clients still send stats, customs and addword. Discard them.
@@ -40,7 +40,7 @@
 //
 // Wire protocol (v62 envelope + v71 rev/base): every game message is {type:'__a', op}.
 //   client → server: hello, peek, ping, move, newgame, gameover, coco, push, pushoff
-//   side channel (seated, filtered): side, fx, wordreq/wordok/wordno, undo*, livesel, bond
+//   side channel (seated, filtered): side, fx, wordreq/wordok/wordno, undo*, livesel, bond, pointing, point
 //   server → client: welcome, roster, pong, moveok, reject, state, newgame,
 //                    gameover, peer, pushok, rosterchange (watching a rejoin screen only)
 
@@ -50,7 +50,8 @@ const LIVE_MS = 45e3;              // a seat with no traffic for this long count
 const MAX_STATE_BYTES = 512 * 1024;
 const IDLE_WIPE_MS = 90 * 864e5;   // rooms untouched this long are deleted
 const OPEN = 1;
-const CAPS = ["livesel", "sealed"];          // v73: features this deployment understands (sent in welcome)
+const CAPS = ["livesel", "sealed", "point"]; // features this deployment understands (sent in welcome)
+const POINT_INTERVAL_MS = 1000;
 
 export default {
   async fetch(request, env) {
@@ -209,6 +210,7 @@ export class Room {
   constructor(state, env) {
     this.state = state;
     this.env = env;
+    this.pointAfter = [0, 0]; // Per seat, in memory only. No tile or preference survives delivery.
     // Heartbeats are answered by the runtime while we sleep. Exact-string match
     // on what the client's JSON.stringify produces.
     this.state.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
@@ -250,8 +252,8 @@ export class Room {
     const seatedSockets = this.sockets().filter(s => s.readyState === OPEN && seated(this.info(s)));
     if (seatedSockets.length !== 2 || !seatedSockets.includes(ws)) return null;
     const peer = seatedSockets.find(s => s !== ws);
-    const a = this.info(ws), b = this.info(peer), cutoff = Date.now() - LIVE_MS;
-    if (!seated(a) || !seated(b) || a.seat === b.seat || this.lastSeen(ws, a) <= cutoff || this.lastSeen(peer, b) <= cutoff) return null;
+    const a = this.info(ws), b = this.info(peer), now = Date.now();
+    if (!this.liveSeat(ws, a, now) || !this.liveSeat(peer, b, now) || a.seat === b.seat) return null;
     return { ws, peer, a, b };
   }
   clearGrants(leaving) {
@@ -289,6 +291,36 @@ export class Room {
     }
     const packet = bondPacket(m, mine & theirs);
     if (packet) this.send(peer, packet);
+  }
+  async onPoint(ws, m) {
+    const pair = this.pair(ws);
+    if (!pair) return;
+    const { a, b, peer } = pair;
+    if (m.type === "pointing") {
+      // Each player announces their own availability. The recipient decides
+      // locally whether to display a point, even if a setting just changed.
+      if (Object.keys(m).length === 2 && typeof m.enabled === "boolean")
+        this.send(peer, { type: "pointing", enabled: m.enabled });
+      return;
+    }
+    const { id, gid, r, t, rev } = m;
+    if (Object.keys(m).length !== 6 || !integer(id, 24) || gid == null || !validGameId(gid)
+        || !integer(r, 99) || r < 1 || t !== b.seat || !integer(rev, Number.MAX_SAFE_INTEGER)) return;
+    // Limit attempts before reading the board, including overlapping requests.
+    const now = Date.now();
+    if (now < this.pointAfter[a.seat]) return;
+    this.pointAfter[a.seat] = now + POINT_INTERVAL_MS;
+    try {
+      const game = await this.state.storage.get("game");
+      if (game?.over !== false || game.id !== gid || game.round !== r || game.turnIndex !== t
+          || !Array.isArray(game.tiles) || game.tiles.length !== 25) return;
+      // Check the revision last so a move during the board read wins.
+      if (await this.rev() !== rev) return;
+    } catch { return; } // A missing preview should never trigger a move rejection.
+    // Neither a replacement socket nor a re-hello inherits a gesture in flight.
+    const live = this.pair(ws);
+    if (live?.peer !== peer || live.b.seat !== t || live.a.epoch !== a.epoch || live.b.epoch !== b.epoch) return;
+    this.send(peer, { type: "point", id, gid, r, t, rev });
   }
   onSide(ws, m) {
     const pair = this.pair(ws);
@@ -355,6 +387,9 @@ export class Room {
     if (!m || typeof m !== "object") return;
     let inf = this.info(ws);
     if (ws.readyState !== OPEN || inf?.retired) return;
+    // Check liveness before updating last-seen. Gestures cannot revive a
+    // stale seat, alter partner grants or write anything to an attachment.
+    if (m.type === "pointing" || m.type === "point") return this.onPoint(ws, m);
     if (seated(inf) && this.lastSeen(ws, inf) <= Date.now() - LIVE_MS) {
       this.clearGrants();
       inf = this.info(ws);
