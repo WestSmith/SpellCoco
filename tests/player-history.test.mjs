@@ -28,7 +28,7 @@ test('word history keeps the score, treats and turn details, and only reveals pl
     assert.deepEqual([...live.matchAll(/defineWord\('([A-Z]+)'\)/g)].map(m=>m[1]),['PIETY','SAWING']);
     assert.equal(read(live),'2 words 6 treats earned 3 treats spent '+
         'Round 1 PIETY +12 4 treats earned Board best 42 pts With a swap 66 pts '+
-        'Round 2 SAWING +52 ×3 word +10 length bonus 2 treats earned 3 treats spent on 1 swap Board best 68 pts With a swap 111 pts');
+        'Round 2 SAWING +52 ×3 word +10 length bonus 2 treats earned 3 treats spent on 1 swap Board best 68 pts With another swap 111 pts');
     c.run('game.over=true');
     const ended=show(c);
     assert.match(ended,/defineWord\('WASHING'\)/);
@@ -47,7 +47,7 @@ test('empty history, a spend before the first word, and a personal board best st
     const text=read(show(c));
     assert.match(text,/1 word 1 treat earned/);
     assert.match(text,/CATS \+13 ×2 letter ×3 letter 1 treat earned/);
-    assert.match(text,/Best possible/);
+    assert.match(text,/Best on this board/);
     assert.doesNotMatch(text,/No word|Board best 13/);
 });
 
@@ -58,6 +58,21 @@ test('a long played word remains readable without presenting a dead definition l
     const html=show(c);
     assert.match(read(html),/COUNTERPRODUCTIVE \+1234/);
     assert.doesNotMatch(html,/defineWord|openReplayFor/);
+    assert.match(html,/data-length="17"/);
+});
+
+test('WANIER and CALCIFUGE are both tiled with a single lookup, with another swap distinguished from board best',()=>{
+    const c=client(),s=state(0,2);
+    s.players[1].wordsPlayed=[
+        {round:1,word:'WANIER',score:22,gemCount:3,bestScore:28,swapScore:50},
+        {round:2,word:'CALCIFUGE',score:81,gemCount:2,wordMult:2,bestScore:81,swapScore:98}
+    ];
+    s.players[1].abilityLog={2:{swaps:1,gemsSpent:3}};
+    c.load(s);c.run('game.showPlayerHistory(1)');
+    const html=c.els.get('history-body').innerHTML;
+    assert.deepEqual([...html.matchAll(/aria-label="Define ([A-Z]+)"/g)].map(m=>m[1]),['WANIER','CALCIFUGE']);
+    assert.deepEqual([...html.matchAll(/data-length="(\d+)"/g)].map(m=>m[1]),['6','9']);
+    assert.match(read(html),/Best on this board With another swap 98 pts/);
 });
 
 test('a scorecard prints player and word text literally and creates just one control for a tiled word', () => {

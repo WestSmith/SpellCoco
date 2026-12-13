@@ -221,18 +221,30 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
    windows and very large print can scroll the whole sheet instead. */
 #modal-history {container:history-window / size}
 #modal-history .modal-content {
-    --side:7rem;--gutter:1.4rem;width:41rem;padding:clamp(14px,4vw,1.9rem);container-name:scorecard
+    --side:7rem;--gutter:1.4rem;--portrait:2.75rem;--start:calc(var(--portrait) + 1rem);
+    width:41rem;padding:clamp(14px,4vw,1.9rem);container-name:scorecard
 }
-#modal-history :is(.history-heading,.history-round) {
+#modal-history .history-round {
     display:grid;grid-template-columns:minmax(0,1fr) var(--side);align-items:center;gap:.48rem var(--gutter)
 }
+#modal-history .history-heading {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1em
+}
+.history-identity {display:flex;align-items:center;gap:1rem;min-width:0}
+#history-face {display:grid;place-items:center;width:var(--portrait);flex:none;line-height:0}
+#history-face:empty::before {
+    content:"";width:1.85rem;height:1.85rem;background:#d9b4ff;mask:var(--history) center / contain no-repeat
+}
+#history-face .coco-portrait {width:100%}
 #history-player-name {
-    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .5em;justify-content:space-between;
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:.15em .45em;min-width:0;
     font:600 1.95rem/1.16 var(--rounded);color:white;margin:0
 }
 #history-player-name>span:last-child {
-    color:#ffd092;font:700 1.08em/1.1 var(--reading);font-variant-numeric:tabular-nums
+    color:#ffd092;font:700 1em/1.1 var(--reading);font-variant-numeric:tabular-nums
 }
+#history-player-name>span {max-width:100%}
+#history-player-name>span:last-child {padding-left:.45em;border-left:1px solid #c0a9df80}
 #history-player-name small {font-size:.65em}
 #modal-history #history-body {margin:6px -8px -8px;padding:0 8px 8px;scroll-padding:8px}
 @container history-window (min-height:20em) and (min-width:12em) {
@@ -247,6 +259,9 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     align-items:center;gap:.25em 1.3em;color:#d0c4ec;font-size:1.05rem;padding-bottom:1.5em
 }
 #modal-history .history-stats b {color:white;font:700 1.16em/1.3 var(--reading)}
+@container scorecard (min-width:30.01em) {
+    #modal-history .history-stats {padding-left:var(--start)}
+}
 #modal-history .ticon {margin-left:.15em}
 #modal-history .history-stats .ticon {font-size:1.1em}
 #modal-history .history-empty {color:#e4d8ff;margin:1.2em 0 .3em}
@@ -257,8 +272,8 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
 
 /* A star for each round, sharing the ledge's four-point silhouette. */
 #modal-history .history-round {
-    position:relative;margin:0;padding:0 0 1.8rem 2rem;
-    --spark-size:1.35rem
+    position:relative;margin:0;padding:0 0 1.8rem var(--start);
+    --spark-size:1.35rem;--star-left:calc((var(--portrait) - var(--spark-size))/2)
 }
 #modal-history .history-round:last-child {padding-bottom:.1rem}
 #modal-history .history-round-title {
@@ -269,15 +284,15 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     content:"";height:1px;flex:1;background:linear-gradient(90deg,#d6b4ff80,#a897e640)
 }
 #modal-history .history-round-title::before {
-    content:"";position:absolute;left:0;width:var(--spark-size);height:var(--spark-size);
+    content:"";position:absolute;left:var(--star-left);width:var(--spark-size);height:var(--spark-size);
     background:#f6bdff;mask:var(--night-spark) center / contain no-repeat
 }
 #modal-history .history-round::before {
-    content:"";position:absolute;left:0;top:0;width:var(--spark-size);height:var(--spark-size);
+    content:"";position:absolute;left:var(--star-left);top:0;width:var(--spark-size);height:var(--spark-size);
     background:radial-gradient(circle,#f676e96e,transparent 70%);transform:scale(1.85);pointer-events:none
 }
 #modal-history .history-round::after {
-    content:"";position:absolute;left:calc(var(--spark-size)/2 - .5px);top:calc(var(--spark-size) + .25rem);
+    content:"";position:absolute;left:calc(var(--portrait)/2 - .5px);top:calc(var(--spark-size) + .25rem);
     bottom:.28rem;width:1px;background:linear-gradient(#e5b2ff92,#8882c074,#ceadff99)
 }
 #modal-history .history-round:last-child::after {background:linear-gradient(#e5b2ff92,#8882c074,transparent)}
@@ -290,7 +305,7 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     gap:0 .55em;color:var(--ink);font:700 1.57rem/1.3 var(--reading)
 }
 #modal-history .history-play b {color:#ffd092;font-size:1.09em;justify-self:end;font-variant-numeric:tabular-nums}
-#modal-history .history-term {display:flex;container:term / inline-size}
+#modal-history .history-term {display:flex;container:term / inline-size;min-width:0}
 #modal-history .definable {max-width:100%;overflow-wrap:anywhere}
 #modal-history .history-play .definable {
     display:inline-flex;align-items:center;gap:.46em;min-height:44px;text-align:left;padding:0;
@@ -307,25 +322,25 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
 #modal-history .definable:is(:hover,:focus-visible) {color:var(--honey);opacity:1}
 #modal-history .history-play .definable:is(:hover,:focus-visible)::after {background:var(--honey)}
 #modal-history .history-play .definable:focus-visible {outline-offset:3px}
-/* Measure what is left after points and Replay. Leave the word in normal
-   continuous type unless the entire set of tiles can sit on one line. */
-#modal-history .score-letters i {font:inherit}
-@container term (min-width:8.5em) {
-    #modal-history .history-play .score-letters i {
-        display:inline-grid;place-items:center;vertical-align:middle;width:1.22em;height:1.35em;
-        color:var(--tile-ink);background:linear-gradient(170deg,#fcf5e6,#ebdfc8);
-        font:670 .94em/1 var(--rounded);box-shadow:0 3px #603685;border-radius:.24em
-    }
-    #modal-history .history-play .score-letters i+i {margin-left:.17em}
-    #modal-history .history-play .definable:has(i) {text-decoration:none}
-    #modal-history .history-play .definable:hover i {filter:brightness(1.08)}
-    #modal-history .history-play .definable:active i {box-shadow:none;transform:translateY(3px)}
+/* Letters belong to one word button. Keep every word in the same hand,
+   and balance a second line when letters at the reading floor won't fit. */
+.score-letters {
+    display:block;min-width:0;max-width:100%;text-wrap:balance;
+    font-size:clamp(1.05rem,calc((100cqi - 1.35em) / var(--longest,8) * .74),.94em);
+    line-height:1.66;letter-spacing:0
 }
-@container term (max-width:12.8em) {
-    #modal-history .history-play .score-letters:is([data-length="7"],[data-length="8"]) i {all:unset;text-decoration:underline}
+.score-letters i {
+    display:inline-grid;place-items:center;vertical-align:middle;width:1.19em;height:1.34em;
+    color:var(--tile-ink);background:linear-gradient(170deg,#fcf5e6,#ebdfc8);
+    font:670 1em/1 var(--rounded);box-shadow:0 3px #603685;border-radius:.24em;
+    margin:0 .15em .11em 0
 }
-@container term (max-width:9.05em) {
-    #modal-history .history-play .score-letters[data-length="6"] i {all:unset;text-decoration:underline}
+#modal-history .history-play .definable:has(i) {text-decoration:none}
+#modal-history .history-play .definable:hover i {filter:brightness(1.08)}
+#modal-history .history-play .definable:active i {box-shadow:none;transform:translateY(2px)}
+.played-only {display:block;min-width:0;max-width:100%;align-self:center}
+@media (forced-colors:active) {
+    .score-letters i {box-shadow:none;border:1px solid CanvasText}
 }
 #modal-history :is(.history-effects,.history-comparisons) {grid-column:1/-1}
 #modal-history .history-comparisons {
@@ -340,6 +355,8 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     --symbol:var(--starred);color:var(--honey);font-weight:700
 }
 @container scorecard (max-width:30em) {
+    #history-face {display:none}
+    #history-player-name>span:last-child {border:0;padding:0}
     #modal-history :is(.history-heading,.history-round) {grid-template-columns:minmax(0,1fr) auto;column-gap:.65em}
     #history-player-name {font-size:1.36rem}
     #modal-history .history-heading {column-gap:1rem}

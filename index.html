@@ -2366,7 +2366,10 @@
 <div id="modal-history" class="modal hidden turn-sheet">
     <div class="modal-content">
         <div class="history-heading">
-            <h3 id="history-player-name"></h3>
+            <div class="history-identity">
+                <span id="history-face" aria-hidden="true"></span>
+                <h3 id="history-player-name"></h3>
+            </div>
             <button type="button" class="plain sheet-close" aria-label="Close word history" title="Close" onclick="closeHistoryModal()"></button>
         </div>
         <div id="history-body"></div>
@@ -4712,9 +4715,17 @@ const MOOD_MARKS={
         <g fill="#fffdf3"><circle cx="41" cy="59" r="2.6"/><circle cx="75" cy="59" r="2.6"/></g>
         <path d="M6 47h13m-16 12h12m92-15 8-7m-7 20 10-2" stroke="#ffc574" stroke-linecap="round" stroke-width="5"/>`
 };
+// Keep the eyes, freckles and tilt the player chose, including on resume.
+const COCO_FACES=Object.fromEntries(Object.entries(MOOD_MARKS).map(([key,art])=>
+    [key,COCO_MARK.replace('</svg>',art+'</svg>')]));
+function cocoFace(key){
+    const known=Object.hasOwn(COCO_FACES,key);
+    const title=known?COCO_MOODS[key].label+' mood':'Coco';
+    return `<span class="coco-portrait ${known?key:''}" role="img" aria-label="${title}" title="${title}">${known?COCO_FACES[key]:COCO_MARK}</span>`;
+}
 document.querySelectorAll('.mood-face').forEach(el=>{
-    const art=MOOD_MARKS[el.closest('button').id.slice(5)];
-    if(art)el.querySelector('svg').insertAdjacentHTML('beforeend',art);
+    const key=el.closest('button').id.slice(5);
+    if(Object.hasOwn(COCO_FACES,key))el.innerHTML=COCO_FACES[key];
 });
 const COCO_PAW=`<svg class="coco-paw-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco's paw">
 <ellipse cx="6.5" cy="7" rx="2.1" ry="2.7" fill="#f49b3e" stroke="#b05f0a" stroke-width="0.9"/>
@@ -6337,29 +6348,33 @@ class Game{
 
     showPlayerHistory(playerIndex){
         const p=this.players[playerIndex],body=document.getElementById('history-body');
+        document.getElementById('history-face').innerHTML=p.isCoco?cocoFace(p.mood):'';
         document.getElementById('history-player-name').innerHTML=`<span>${escHtml(p.name)}’s scorecard</span> <span>${p.score} <small>pts</small></span>`;
         const wordLink=(word,played=false)=>{
             // A board can hold 25 letters. The definition service accepts 2–15.
             const safe=cleanNetWord(word);
-            if(!safe)return `<span>${escHtml(word)}</span>`;
-            // One target and one spoken word. Only split letters after validation.
-            const face=played&&safe.length<=8
-                ?`<span class="score-letters" data-length="${safe.length}" aria-hidden="true">${[...safe].map(c=>`<i>${c}</i>`).join('')}</span>`
-                :safe;
+            const letters=safe||String(word).toUpperCase();
+            if(!/^[A-Z]{2,25}$/.test(letters))return `<span>${escHtml(word)}</span>`;
+            // One target, one spoken word. The container decides how many
+            // letters fit on a line. A 16–25 letter play has no online lookup.
+            const face=played
+                ?`<span class="score-letters" data-length="${letters.length}" aria-hidden="true">${[...letters].map(c=>`<i>${c}</i>`).join('')}</span>`
+                :letters;
+            if(!safe)return played?`<span role="img" aria-label="${letters}" class="played-only">${face}</span>`:face;
             return `<button type="button" aria-label="Define ${safe}" title="Define ${safe}" class="definable" onclick="defineWord('${safe}')">${face}</button>`;
         };
         const count=(n,label)=>`${n} ${label}${n===1?'':'s'}`;
         const gems=(n,label)=>`<span><b>${n}</b><span class="ticon" aria-hidden="true"></span><span class="sr-only"> ${n===1?'treat':'treats'}</span> ${label}</span>`;
         // A completed turn can be reviewed while the same board is still in play.
         // Only expose the point ceilings until the game has actually ended.
-        const comparisons=w=>{
+        const comparisons=(w,log)=>{
             const best=w.best?.score??w.bestScore,swap=w.swapBest?.score??w.swapScore;
             const values=[];
-            if(best)values.push(best<=w.score?'<span class="history-best">Best possible</span>':
+            if(best)values.push(best<=w.score?'<span class="history-best">Best on this board</span>':
                 `<span><span>Board best${this.over&&w.best?' '+wordLink(w.best.word):''}</span> <b>${best} pts</b></span>`);
             if(swap){
                 const label=this.over&&w.swapBest
-                    ?`Swap ${escHtml(w.swapBest.from)}→${escHtml(w.swapBest.to)} ${wordLink(w.swapBest.word)}`:'With a swap';
+                    ?`Swap ${escHtml(w.swapBest.from)}→${escHtml(w.swapBest.to)} ${wordLink(w.swapBest.word)}`:log.swaps?'With another swap':'With a swap';
                 values.push(`<span class="history-swap"><span>${label}</span> <b>${swap} pts</b></span>`);
             }
             return values.length?`<div class="history-comparisons">${values.join('')}</div>`:'';
@@ -6398,13 +6413,15 @@ class Game{
                 rounds+=`<div class="history-play"><div class="history-term">${wordLink(w.word,true)}</div> <b>+${w.score}</b></div>
                     ${extras.length?`<div class="history-effects">${extras.join('')}</div>`:''}
                     <div class="history-effects">${gems(w.gemCount||0,'earned')}${i?'':spending(log)}</div>
-                    ${comparisons(w)}`;
+                    ${comparisons(w,log)}`;
             });
             rounds+='</section>';
         }
         const earned=p.wordsPlayed.reduce((n,w)=>n+(w.gemCount||0),0);
         const spent=Object.values(p.abilityLog).reduce((n,l)=>n+(l.gemsSpent||0),0);
         const n=p.wordsPlayed.length;
+        const longest=p.wordsPlayed.reduce((a,w)=>Math.max(a,String(w.word).length),1);
+        body.style.setProperty('--longest',String(Math.min(longest,15)));
         body.innerHTML=rounds?`<div class="history-stats"><span><b>${n}</b> ${n===1?'word':'words'}</span>
             ${gems(earned,'earned')}${spent?gems(spent,'spent'):''}</div>${rounds}`:'<p class="history-empty">No words played yet.</p>';
         document.getElementById('modal-history').classList.remove('hidden');
@@ -6438,7 +6455,7 @@ class Game{
         const solo=!!(CONFIG.solo&&CONFIG.solo.active);
         const pList=document.getElementById('player-list');pList.innerHTML='';
         // Both seats use the same template, including very long guest names.
-        pList.classList.toggle('wide-values',this.players.some(p=>p.name.length>7||p.score>9999||p.isCoco));
+        pList.classList.toggle('wide-values',this.players.some(p=>p.name.length>7||p.score>9999));
         // v62: cards render in PLAY ORDER — whoever opens the round sits LEFT
         // (P1), the second player RIGHT (P2), no matter who hosted (Shawn +
         // Keith got confused when the host randomization put P1 on the right).
@@ -6448,7 +6465,6 @@ class Game{
             const d=document.createElement('div');
             d.dataset.seat=i;
             d.className=`player-card${i===this.turnIndex?' active':''}`;
-            const mood=p.isCoco&&p.mood&&COCO_MOODS[p.mood]?COCO_MOODS[p.mood]:null;
             // v65: no P1/P2 chip (left card IS first player), no "▸ history"
             // cue (the whole card is the button — and now announces itself).
             // Online games get a status dot instead: you = your socket,
@@ -6462,7 +6478,7 @@ class Game{
             const turn=i===this.turnIndex?`<span aria-hidden="true">▸</span><span class="turn-detail"> <span class="short-turn">Turn</span><span class="full-turn">${playing}</span></span>`:'';
             // The connection dot already speaks the name followed by status.
             const name=dot?`<span aria-hidden="true">${escHtml(p.name)}</span>`:escHtml(p.name);
-            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?'🐾 ':''}${name}${mood?` <span title="${mood.label} mood" aria-label="${mood.label} mood">${mood.emoji}</span>`:''}</div>
+            d.innerHTML=`<div class="player-name${p.isCoco?' is-coco':''}">${dot}${p.isCoco?cocoFace(p.mood):''}${name}</div>
                 <span class="turn-tag">${turn}</span>
                 <div class="player-totals">
                     <div class="player-score${p.score>=1000?' four-digits':''}">${p.score}<span class="sr-only"> points</span></div>

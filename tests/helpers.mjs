@@ -41,7 +41,7 @@ export function room(initial = state()) {
 
 function element(tag, doc) {
   const classes = new Set(), attrs = new Map();
-  const el = { tagName: String(tag || 'div').toUpperCase(), children: [], style: {}, dataset: {},
+  const el = { tagName: String(tag || 'div').toUpperCase(), children: [], style: { setProperty(name,value){this[name]=String(value);} }, dataset: {},
     checked: false, value: '', innerText: '', textContent: '', listeners: {},
     classList: { add(...x) { x.forEach(s => classes.add(s)); }, remove(...x) { x.forEach(s => classes.delete(s)); },
       removeEventListener(k, f) { this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f); },

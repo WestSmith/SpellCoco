@@ -35,6 +35,10 @@ async function layout(p,name,wide){
         const close=rect(get('.history-heading button'));
         if(close.width<44||close.height<44||rect(get('h3')).right+8>close.left)errors.push('Close size or gap');
         const total=rect(get('#history-player-name>span:last-child'));
+        const title=rect(get('#history-player-name>span:first-child'));
+        if(wide&&Math.abs(title.y-total.y)<10&&total.left-title.right>32)errors.push('Total detached from player');
+        if(total.right+8>close.left)errors.push('Total overlaps Close');
+        let previous=null;
         for(const round of modal.querySelectorAll('.history-round')){
             const title=round.querySelector('h4');
             if(rect(title).height>parseFloat(getComputedStyle(title).lineHeight)*1.5)errors.push('Broken round title');
@@ -42,9 +46,12 @@ async function layout(p,name,wide){
             if(!word)continue;
             if(rect(word).height<44||getComputedStyle(word,'::after').content==='none')errors.push('Definition target too small or missing book');
             const tiles=[...word.querySelectorAll('i')];
-            if(tiles.length&&getComputedStyle(tiles[0]).display==='inline-grid'&&Math.abs(mid(tiles[0])-mid(tiles.at(-1)))>1)errors.push('Tiles on two lines');
+            if(tiles.some(el=>getComputedStyle(el).display!=='inline-grid'))errors.push('Changed the word style');
+            if(tiles.some(el=>rect(el).right>rect(word).right+1||rect(el).left<rect(word).left-1))errors.push('Letter outside word');
+            if(tiles.length<=9&&wide&&tiles.length&&Math.abs(mid(tiles[0])-mid(tiles.at(-1)))>1)errors.push('Short tiles on two lines');
             if(!replay)continue;
-            if(wide&&Math.abs(total.right-rect(score).right)>1)errors.push('Points not under total');
+            if(wide&&previous!==null&&Math.abs(previous-rect(score).right)>1)errors.push('Unaligned round points');
+            previous=rect(score).right;
             if(wide&&Math.abs(close.right-rect(replay).right)>1)errors.push('Close not over Replay');
             if(wide&&Math.abs(mid(replay)-mid(word))>2)errors.push('Replay not centred with word');
             if(wide&&Math.abs(mid(replay)-mid(score))>4)errors.push('Score not centred with replay');
@@ -112,7 +119,7 @@ async function check(b,w,h,style=''){
         const control=dialog.getByRole('button',{name:'Define '+word,exact:true});
         assert.equal(await control.count(),1);
         assert.equal(await control.textContent(),word);
-        assert.equal(await control.locator('i').count(),word.length<=8?word.length:0);
+        assert.equal(await control.locator('i').count(),word.length);
     }
     await key('Shift+Tab');
     assert(await p.evaluate(()=>{const e=document.activeElement,b=e.getBoundingClientRect();

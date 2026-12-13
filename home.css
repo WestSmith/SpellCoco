@@ -250,9 +250,11 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #lobby .moods .choice-btn.active::before {top:6px;right:5px;--icon-size:16px}
 .moods .lw-preset-name {padding:0;width:100%}
 .moods .mood-face {width:58px;max-width:100%;display:block;margin:0 auto;line-height:0}
-#mood-sleepy .mark-eyes {display:none}
-#mood-sleepy svg {transform:rotate(-8deg)}
-#mood-zoomies svg {transform:rotate(8deg)}
+.coco-portrait {display:inline-block;width:1.45em;max-width:100%;vertical-align:middle;line-height:0}
+.coco-portrait svg {width:100%;height:auto}
+#mood-sleepy .mark-eyes,.coco-portrait.sleepy .mark-eyes {display:none}
+#mood-sleepy svg,.coco-portrait.sleepy svg {transform:rotate(-8deg)}
+#mood-zoomies svg,.coco-portrait.zoomies svg {transform:rotate(8deg)}
 .moods .lw-preset-desc {font-size:.94rem;text-wrap:balance}
 #lobby .online-panel {margin-top:14px;padding:0;background:none}
 #setup-panel.simple .online-panel {margin:0}
