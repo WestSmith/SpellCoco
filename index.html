@@ -1549,8 +1549,11 @@
                 <button class="btn-submit" id="btn-submit" aria-keyshortcuts="Control+Enter Meta+Enter" title="Submit (Ctrl or Command + Enter)" onclick="game.submitWord()">Submit</button>
             </div>
             <div id="point-tools" class="hidden">
-                <button type="button" id="point-button" class="plain hidden" onclick="Pointing.toggle(event)" aria-describedby="point-hint">Point to a tile</button>
-                <span id="point-hint"></span>
+                <span id="point-hint" class="hidden"></span>
+                <button type="button" id="point-button" class="plain hidden" onclick="Pointing.toggle(event)">
+                    <span id="point-label">Point to a tile</span>
+                    <span id="point-desc"></span>
+                </button>
             </div>
             <span id="point-live" class="sr-only" role="status" aria-atomic="true"></span>
             <div class="ability-bar">
@@ -1991,7 +1994,7 @@
         </div>
         <label id="room-pointers" class="hidden">
             <input type="checkbox" id="point-preference" checked onchange="Pointing.allow(this.checked)">
-            <span>Share tile pointers<small>Show each other a tile for a moment. This never plays a letter or costs treats.</small></span>
+            <span>Share tile pointers<small>For this visit, show each other a paw print on one tile. It won’t play a letter or cost treats.</small></span>
         </label>
         <div id="room-switch">
             <h4>Switching browsers?</h4>

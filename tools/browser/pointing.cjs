@@ -1,4 +1,4 @@
-// Local, authenticated room sockets, a real board, no production data.
+// Two occupied seats on the local relay, a real board, no production data.
 const {run,assert,shot,frames,audit}=require('./helpers.cjs');
 const duel=require('./duel.cjs');
 const tile=id=>'#grid .tile[data-id="'+id+'"]';

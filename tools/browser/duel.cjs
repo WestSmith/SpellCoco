@@ -1,7 +1,7 @@
 // Two fresh profiles on the same local relay and a repeatable opening path.
 const {screen,load}=require('./helpers.cjs');
-module.exports=async function duel(b){
-    const watch=await screen(b,1453,885),player=await screen(b,1453,885);
+module.exports=async function duel(b,width=1453,height=885){
+    const watch=await screen(b,width,height),player=await screen(b,width,height);
     const both=fn=>Promise.all([watch,player].map(fn));
     await both(async p=>{await load(p);await p.click('#open-setup')});
     await watch.click('#mode-host');

@@ -500,8 +500,11 @@ const Pointing=(()=>{
         show('point-tools',!!wait&&(can||!!hint));
         show('point-button',!!wait&&can);
         by('app').classList.toggle('pointing',armed);
-        text('point-button',armed?'Cancel':'Point to a tile');
-        text('point-hint',wait?(hint||(can?'Show '+g.currentPlayer.name+' a letter':'')):'');
+        const explaining=wait&&(armed||!can)&&!!hint;
+        text('point-label',armed?'Cancel':'Point to a tile');
+        text('point-desc',wait&&can&&!armed?(hint||'Show '+g.currentPlayer.name+' a paw print'):'');
+        show('point-hint',explaining);
+        text('point-hint',explaining?hint:'');
     }
     function left(){
         if(peer===null&&!armed&&!mark&&!hint)return;
@@ -523,7 +526,7 @@ const Pointing=(()=>{
         if(armed)return cancel();
         if(!watching(game)||!ready(game))return;
         clear();stamp=key(game);armed=true;
-        hint='Choose a tile to show '+game.currentPlayer.name;
+        hint='Choose a tile for '+game.currentPlayer.name;
         text('point-live',hint+'. Escape cancels.');
         sync();
         if(!e.detail)game.focusTile(game._gridFocus||0,true);

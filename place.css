@@ -586,14 +586,25 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
     color:var(--ink-soft);font:500 1rem/1.22 var(--rounded)
 }
 #app #point-button {
-    display:inline-flex;justify-content:center;align-items:center;gap:.5em;
-    padding:.5em .9em;min-height:44px;max-width:100%;width:auto;
+    display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.22em .54em;
+    padding:6px 10px;min-height:max(44px,var(--turn-row,44px));max-width:100%;width:100%;
     background:var(--key-face);color:var(--ink);border:none;
     border-radius:var(--control-radius);box-shadow:var(--key-shadow);
-    font:600 1em/1.2 var(--rounded);overflow-wrap:anywhere
+    font:600 1em/1.2 var(--rounded);overflow-wrap:anywhere;white-space:normal;
 }
+#app #point-label {font-size:1.065em}
+#app #point-desc {font-weight:450;color:var(--ink-soft)}
+#app #point-desc:empty {display:none}
+@container (min-width:27em) {
+    #point-desc::before {
+        content:"";display:inline-block;vertical-align:.21em;width:.2em;height:.2em;
+        border-radius:50%;background:currentColor;margin-right:.52em
+    }
+}
+@container (max-width:26.99em) {#point-desc {flex-basis:100%}}
+#app.pointing #point-button {width:auto;padding-inline:1em}
 #point-button::before {
-    content:"";flex:none;width:1.12em;height:1.12em;background:var(--honey);
+    content:"";flex:none;width:1.23em;height:1.23em;background:var(--honey);transform:rotate(12deg);
     mask:var(--print) center/contain no-repeat
 }
 #app.pointing #point-button::before {display:none}
@@ -614,7 +625,8 @@ body:has(#app:not([inert])) #starfield {opacity:.22}
    A light/dark double ring works on cream, pink and blue tiles. */
 #tile-point {
     position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-    box-shadow:inset 0 0 0 2px #421b47,inset 0 0 0 5px #ffcf68,inset 0 0 0 6px #421b47
+    --line:clamp(1px,1.5cqw,2px);
+    box-shadow:inset 0 0 0 var(--line) #421b47,inset 0 0 0 calc(2.5 * var(--line)) #ffcf68,inset 0 0 0 calc(3.2 * var(--line)) #421b47
 }
 #tile-point::before,#tile-point::after {
     content:"";position:absolute;right:-2%;top:50%;transform:translateY(-50%);
