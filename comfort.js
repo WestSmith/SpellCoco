@@ -238,9 +238,10 @@ function setupDialogs() {
         if (!list.length) { e.preventDefault(); top.focus(); return; }
         const active = document.activeElement;
         const i = list.indexOf(active);
-        // Saving a shortcut moves focus to its heading so a second Enter
-        // cannot immediately remove it. Resume navigation at that heading.
-        if(i<0 && active.id==='shortcut-title'){
+        // A shortcut confirmation or a rejoin update focuses a message so
+        // Enter cannot trigger an unintended action. Continue from there,
+        // skipping any occupied seats, instead of jumping back to Home.
+        if(i<0 && (active.id==='shortcut-title'||active.id==='join-status')){
             const after=list.findIndex(item=>active.compareDocumentPosition(item)&Node.DOCUMENT_POSITION_FOLLOWING);
             const slot=after<0?list.length:after;
             e.preventDefault();

@@ -9,6 +9,21 @@ const state=p=>p.evaluate(()=>({
 }));
 const seat=p=>p.evaluate(()=>[NET.myIndex,NET.myName,game.players[NET.myIndex].name]);
 const hello=()=>frames.filter(m=>m.op==='hello').length;
+const oldRelay=process.env.LEGACY_RELAY==='1';
+async function occupied(page,i,name){
+    const selector='#join-as-'+i;
+    if(oldRelay){
+        assert.equal(await page.innerText(selector),'Rejoin as '+name);
+        return;
+    }
+    const button=page.getByRole('button',{name:name+' Already connected',exact:true,disabled:true});
+    await button.waitFor();
+    assert.equal(await button.getAttribute('id'),'join-as-'+i);
+    assert(await page.isDisabled(selector));
+    const count=hello();
+    await page.evaluate(s=>document.querySelector(s).click(),selector);
+    assert.equal(hello(),count);
+}
 const status=(p,s)=>p.waitForFunction(text=>document.querySelector('#join-status').textContent.includes(text),s);
 async function inView(p,selectors){
     await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
@@ -66,25 +81,46 @@ async function room(browser){
     await next.waitForSelector('#join-as-1');
     await next.setViewportSize({width:871,height:379});await next.addStyleTag({content:reading});
     await inView(next,['join-as-0','join-as-1','join-change']);
-    assert.equal(await next.innerText('#join-as-1'),'Rejoin as Keith');
-    assert.equal(await next.innerText('#join-as-0'),'Rejoin as Shawn');
+    await occupied(next,1,'Keith');
+    await occupied(next,0,'Shawn');
     assert(!await next.isVisible('#join-guest-name'));
     assert.equal(hello(),played);
     await shot(next,'rejoin-choose');
     if(process.env.AXE)await audit(next);
-    await next.focus('#join-as-1');await next.keyboard.press('Enter');
-    await status(next,'still connected');
-    await inView(next,['join-as-1','join-change']);
-    assert.equal(await next.innerText('#join-as-1'),'Try again as Keith');
+    if(oldRelay){
+        await next.focus('#join-as-1');await next.keyboard.press('Enter');
+        await status(next,'still connected');
+        await inView(next,['join-as-1','join-change']);
+        assert.equal(await next.innerText('#join-as-1'),'Try again as Keith');
+    }else{
+        await status(next,'Both players are connected');
+        assert.equal(await next.evaluate(()=>document.activeElement.id),'join-status');
+        await next.keyboard.press('Tab');
+        assert.equal(await next.evaluate(()=>document.activeElement.id),'join-change');
+        assert.equal(hello(),played);
+    }
     assert.deepEqual(await next.evaluate(()=>[game?.id??null,NET.connected,NET.async,recallId(document.querySelector('#join-code').value)]),[null,false,false,null]);
     await shot(next,'rejoin-busy');
     if(process.env.AXE)await audit(next);
     assert.deepEqual(await state(old),saved);
     await old.close();
     await host.waitForFunction(()=>NET.oppPresent===false);
-    await next.evaluate(()=>window.dispatchEvent(new Event('online')));
-    assert.equal(hello(),played+1);
-    await next.click('#join-as-1');
+    if(!oldRelay){
+        await status(next,'Keith can rejoin');
+        assert.equal(await next.evaluate(()=>document.activeElement.id),'join-change');
+        await occupied(next,0,'Shawn');
+        assert.equal(await next.innerText('#join-as-1'),'Rejoin as Keith');
+        await inView(next,['join-as-0','join-as-1','join-change']);
+        await shot(next,'rejoin-keith');
+        if(process.env.AXE)await audit(next);
+        await next.focus('#join-status');await next.keyboard.press('Tab');
+        assert.equal(await next.evaluate(()=>document.activeElement.id),'join-as-1');
+        assert.equal(hello(),played);
+        await next.keyboard.press('Enter');
+    }else{
+        assert.equal(hello(),played+1);
+        await next.click('#join-as-1');
+    }
     await next.waitForFunction(()=>game&&NET.connected&&NET.rev>=1);
     assert.deepEqual(await seat(next),[1,'Keith','Keith']);
     assert.deepEqual(await state(next),saved);
@@ -100,10 +136,13 @@ async function room(browser){
     await other.fill('#join-code',code.toLowerCase());await other.click('#join-go');
     await other.waitForSelector('#join-as-0');
     await other.addStyleTag({content:'html{font-size:175%!important}body *{font-weight:800!important;letter-spacing:.035em!important;line-height:1.4!important}'});
-    await other.focus('#join-as-0');
+    await occupied(other,0,'Shawn');
     assert.deepEqual(await other.evaluate(()=>[...document.querySelectorAll('.launch-sheet,#online-join-panel, #online-join-panel button')].filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.className)),[]);
     await shot(other,'rejoin-large-text');
     await host.close();await next.waitForFunction(()=>NET.oppPresent===false);
+    await other.waitForSelector('#join-as-0:enabled');
+    await occupied(other,1,'Keith');
+    assert.equal(await other.innerText('#join-as-0'),'Rejoin as Shawn');
     await other.press('#join-as-0','Enter');await other.waitForFunction(()=>game&&NET.connected);
     assert.deepEqual(await seat(other),[0,'Shawn','Shawn']);assert.deepEqual(await state(other),saved);
     assert(!frames.some(m=>['stats','customs','bond'].includes(m.type)&&m.op!=='grant'));
@@ -137,6 +176,7 @@ async function changes(browser){
     await load(incoming,link);await status(incoming,'Shawn');
     await incoming.fill('#join-guest-name','Shawn');await incoming.press('#join-guest-name','Enter');
     await incoming.waitForSelector('#join-as-0');
+    await occupied(incoming,0,'Shawn');
     assert.equal(await incoming.innerText('#join-as-1'),'Join as a new player');
     assert.equal(hello(),attempts);
     await incoming.click('#join-as-1');await incoming.fill('#join-guest-name','keith');
@@ -145,7 +185,7 @@ async function changes(browser){
     // The roster seen by the first visitor is now out of date.
     await incoming.press('#join-guest-name','Enter');
     await incoming.waitForSelector('#join-as-1');
-    assert.equal(await incoming.innerText('#join-as-1'),'Rejoin as Keith');
+    await occupied(incoming,1,'Keith');
     assert.equal(await incoming.evaluate(()=>NET.async),false);
     await incoming.click('#join-change');
     assert.equal(await incoming.inputValue('#join-code'),'');
@@ -169,11 +209,11 @@ async function changes(browser){
     await load(host,secondLink);
     await host.waitForSelector('#join-as-0');
     assert.equal(await host.evaluate(()=>AutoHistory.preferred()),'Shawn');
-    assert.equal(await host.innerText('#join-as-0'),'Rejoin as Shawn');
+    await occupied(host,0,'Shawn');
     assert.equal(await host.innerText('#join-as-1'),'Join as a new player');
     assert.equal(hello(),mark);
     await shot(host,'rejoin-same-name');
-    await host.click('#join-as-0');await status(host,'still connected');
+    if(oldRelay){await host.click('#join-as-0');await status(host,'still connected')}
     await host.click('#join-as-1');
     assert.equal(await host.inputValue('#join-guest-name'),'');
     await host.fill('#join-guest-name',"O'Neil");await host.press('#join-guest-name','Enter');
@@ -183,7 +223,7 @@ async function changes(browser){
     await incoming.close();await host.waitForFunction(()=>NET.oppPresent===false);
     const fresh=await screen(browser);
     await load(fresh,secondLink);await fresh.waitForSelector('#join-as-0');
-    assert.equal(await fresh.innerText('#join-as-1'),"Rejoin as O'Neil");
+    await occupied(fresh,1,"O'Neil");
     await fresh.click('#join-as-0');await status(fresh,'Press Start game');
     assert.equal(await fresh.evaluate(()=>NET.seat),0);
     assert(await fresh.isEnabled('#modal-start .btn-start'));
@@ -219,4 +259,55 @@ async function legacy(browser){
     await Promise.all([host.close(),guest.close()]);
     console.log('Legacy invite suggested a guest name. A conflicting link kept the remembered seat without history.');
 }
-run(async browser=>{await room(browser);await changes(browser);await legacy(browser)});
+async function availability(browser){
+    const [host,old,chooser,rival]=await Promise.all([screen(browser),screen(browser),screen(browser),screen(browser)]);
+    await load(host);await host.click('#open-setup');await host.click('#mode-host');
+    await host.waitForFunction(()=>NET.connected&&NET.myName==='Shawn');
+    const link=await host.evaluate(()=>buildShareLink());
+    await load(old,link);await old.click('#join-Keith');await old.click('#join-go');
+    await wait([host,old],()=>NET.connected&&NET.oppName);
+    await host.click('#modal-start .btn-start');
+    await wait([host,old],()=>game&&NET.rev>=1&&!NET.pendingStart);
+    const saved=await state(host);
+    await old.close();await host.waitForFunction(()=>!NET.oppPresent);
+    await load(chooser,link);await status(chooser,'Keith can rejoin');
+    await occupied(chooser,0,'Shawn');
+    await shot(chooser,'available');
+    // No choice through a stale connection, no automatic seat on resume.
+    const mark=hello();
+    await chooser.focus('#join-as-1');
+    await chooser.evaluate(()=>window.dispatchEvent(new Event('offline')));
+    await status(chooser,'Offline');
+    assert.equal(await chooser.evaluate(()=>document.activeElement.id),'join-status');
+    assert(await chooser.isDisabled('#join-as-1'));
+    await chooser.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await status(chooser,'Keith can rejoin');
+    assert(await chooser.isEnabled('#join-as-1'));assert.equal(hello(),mark);
+    // An arriving player disables the very button the visitor was about
+    // to press. The visitor cannot acquire a different seat with Enter.
+    await chooser.focus('#join-as-1');
+    await load(rival,link);await rival.click('#join-as-1');
+    await rival.waitForFunction(()=>NET.connected&&game);
+    await status(chooser,'Both players are connected');
+    await occupied(chooser,1,'Keith');
+    assert.equal(await chooser.evaluate(()=>document.activeElement.id),'join-status');
+    await chooser.keyboard.press('Enter');assert.equal(hello(),mark+1);
+    assert.deepEqual(await state(rival),saved);
+    await rival.close();await status(chooser,'Keith can rejoin');
+    assert.equal(hello(),mark+1);
+    await host.close();await status(chooser,'Choose your name');
+    assert(await chooser.isEnabled('#join-as-0'));assert(await chooser.isEnabled('#join-as-1'));
+    assert.equal(await chooser.innerText('#join-as-0'),'Rejoin as Shawn');
+    assert.equal(await chooser.innerText('#join-as-1'),'Rejoin as Keith');
+    await shot(chooser,'both-available');
+    await chooser.click('#join-change');
+    await chooser.evaluate(()=>window.dispatchEvent(new Event('online')));
+    assert(await chooser.isVisible('#join-code'));assert(!await chooser.isVisible('#join-return'));
+    assert.equal(hello(),mark+1);
+    await chooser.close();
+    console.log('Arrivals, departures and network recovery updated the chooser. No automatic choice or lost focus.');
+}
+run(async browser=>{
+    await room(browser);await changes(browser);await legacy(browser);
+    if(!oldRelay)await availability(browser);
+});

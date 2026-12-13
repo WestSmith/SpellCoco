@@ -197,7 +197,18 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #lobby #join-status:focus {outline:none}
 #online-join-panel #join-return {display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:14px 0}
 #join-return button {padding:11px;overflow-wrap:anywhere;font-size:1.13rem}
+#online-join-panel #join-return button:disabled {
+    color:#dedeea;background:#2b2a43;border-color:#88889e;box-shadow:none;
+    cursor:default;opacity:1
+}
+#join-return button:disabled span {
+    display:block;color:#c9c9d8;font:500 .96rem/1.16 var(--reading);margin-top:2px
+}
+@media (forced-colors:active) {
+    #online-join-panel #join-return button:disabled,#join-return button:disabled span {color:GrayText;border-color:GrayText}
+}
 #online-join-panel #join-switch {text-align:left}
+#online-join-panel #join-switch:empty {display:none}
 #setup-panel.simple #online-join-panel.has-regular .setting-row {display:flex}
 #setup-panel #online-join-panel:not([data-step=return]) :is(#join-return,#join-switch,#join-change),
 #setup-panel #online-join-panel[data-step=return] :is(label[for=join-code],#join-code),
@@ -484,4 +495,5 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #lobby #setup-panel.simple #online-join-panel :is(.net-status,.setting-hint) {margin:6px 0;line-height:1.2}
     #setup-panel.simple #online-join-panel #join-go {margin-top:5px}
     #setup-panel.simple #online-join-panel #join-return {margin-block:5px}
+    #setup-panel.simple #online-join-panel[data-step=return] #join-change {padding-block:4px;margin-block:2px}
 }

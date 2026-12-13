@@ -2,6 +2,11 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.5 — Rejoin with your name
+
+- Connected players appear in grey with “Already connected”. Only available players can be selected.
+- Open the invitation in your new browser. Once your last move saves, close the old game tab. Your name becomes available here automatically. Choose it to return.
+
 SPELLCOCO v107.4 — Room to play
 
 - Wide windows give more space to the board and controls. Turn off “Use full width” in Settings for a centered game.

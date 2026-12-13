@@ -1706,15 +1706,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v107.4">
-    <link rel="stylesheet" href="home.css?v=v107.4">
-    <link rel="stylesheet" href="practice.css?v=v107.4">
-    <link rel="stylesheet" href="stories.css?v=v107.4">
-    <link rel="stylesheet" href="history.css?v=v107.4">
-    <link rel="stylesheet" href="challenge.css?v=v107.4">
-    <link rel="stylesheet" href="controls.css?v=v107.4">
-    <link rel="stylesheet" href="place.css?v=v107.4">
-    <link rel="stylesheet" href="paw.css?v=v107.4">
+    <link rel="stylesheet" href="play.css?v=v107.5">
+    <link rel="stylesheet" href="home.css?v=v107.5">
+    <link rel="stylesheet" href="practice.css?v=v107.5">
+    <link rel="stylesheet" href="stories.css?v=v107.5">
+    <link rel="stylesheet" href="history.css?v=v107.5">
+    <link rel="stylesheet" href="challenge.css?v=v107.5">
+    <link rel="stylesheet" href="controls.css?v=v107.5">
+    <link rel="stylesheet" href="place.css?v=v107.5">
+    <link rel="stylesheet" href="paw.css?v=v107.5">
 </head>
 <body>
 
@@ -1987,7 +1987,7 @@
                     <button type="button" class="plain" id="join-as-0"></button>
                     <button type="button" class="plain" id="join-as-1"></button>
                 </div>
-                <p class="setting-hint" id="join-switch">Switching browsers? Let your last move save, then close the old game tab.</p>
+                <p class="setting-hint" id="join-switch"></p>
                 <button type="button" class="quiet-link" id="join-change">Use a different code</button>
                 <div class="setting-row">
                     <span>Play as</span>
@@ -2524,17 +2524,17 @@
       <button class="btn-submit" id="settings-done" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v107.4"></script>
-<script src="comfort.js?v=v107.4"></script>
-<script src="home.js?v=v107.4"></script>
-<script src="practice.js?v=v107.4"></script>
-<script src="picks.js?v=v107.4"></script>
-<script src="stories.js?v=v107.4"></script>
-<script src="history.js?v=v107.4"></script>
-<script src="partners.js?v=v107.4"></script>
-<script src="challenge.js?v=v107.4"></script>
-<script src="place.js?v=v107.4"></script>
-<script src="paw.js?v=v107.4"></script>
+<script src="engine.js?v=v107.5"></script>
+<script src="comfort.js?v=v107.5"></script>
+<script src="home.js?v=v107.5"></script>
+<script src="practice.js?v=v107.5"></script>
+<script src="picks.js?v=v107.5"></script>
+<script src="stories.js?v=v107.5"></script>
+<script src="history.js?v=v107.5"></script>
+<script src="partners.js?v=v107.5"></script>
+<script src="challenge.js?v=v107.5"></script>
+<script src="place.js?v=v107.5"></script>
+<script src="paw.js?v=v107.5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -3886,17 +3886,43 @@ function reflectOpponentName(){
             `You’re playing as ${NET.myName}. Waiting for ${NET.oppName} to start…`;
     }
 }
-// Read-only roster peek: a throwaway socket that NEVER sends hello, so it claims no
-// seat. Falls back silently (null) on older servers that don't answer 'peek'.
-function asyncPeek(code,cb,status=false,timeout=1600){
-    let done=false,ws;
-    const finish=(r)=>{if(done)return;done=true;clearTimeout(to);try{if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close();}}catch(e){}cb(r);};
-    const to=setTimeout(()=>finish(null),timeout);
-    try{ws=new WebSocket(ASYNC_URL+'/r/'+code);}catch(e){finish(null);return;}
-    ws.onopen=()=>{try{ws.send(JSON.stringify({type:'__a',op:'peek',...(status?{status:true}:{})}))}catch(e){finish(null)}};
-    ws.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m&&m.type==='__a'&&m.op==='roster')finish(m);};
-    ws.onerror=()=>finish(null);
-    ws.onclose=()=>finish(null);
+// Read only. A peek never sends hello. Home needs one reply. Only a visible
+// chooser can keep this socket by returning true, and only on newer relays.
+function asyncPeek(code,cb,{status=false,watch=false,timeout=1600}={}){
+    let done=false,ws,timer,pending=false,again=false;
+    const packet=JSON.stringify({type:'__a',op:'peek',...(status?{status:true}:{}),...(watch?{watch:true}:{})});
+    function stop(){
+        done=true;clearTimeout(timer);
+        if(ws){
+            ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;
+            try{ws.close()}catch{}
+        }
+    }
+    function fail(){if(!done){stop();cb(null)}}
+    function read(){
+        if(done)return;
+        if(pending){again=true;return}
+        clearTimeout(timer);timer=setTimeout(fail,timeout);
+        pending=true;
+        try{ws.send(packet)}catch{fail()}
+    }
+    timer=setTimeout(fail,timeout);
+    try{ws=new WebSocket(ASYNC_URL+'/r/'+code)}catch{fail();return stop}
+    ws.onopen=read;
+    ws.onmessage=ev=>{
+        let m;try{m=JSON.parse(ev.data)}catch{return}
+        if(done||m?.type!=='__a')return;
+        if(watch&&m.op==='rosterchange'){read();return}
+        if(m.op!=='roster'||!pending)return;
+        clearTimeout(timer);pending=false;
+        if(again){again=false;read();return}
+        if(cb(m)!==true||!watch||!Array.isArray(m.connected)||done){stop();return}
+        // A lost connection may expire without a close event. Reuse the
+        // same socket for a periodic check, never a stream of new sockets.
+        timer=setTimeout(read,15000);
+    };
+    ws.onerror=ws.onclose=fail;
+    return stop;
 }
 // v53: the async room code is 14 chars — auto-fit it to ONE line so it never
 // clips or wraps (a wrapped code invites half-selection), and make the whole box
@@ -6761,7 +6787,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v107.4';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107.5';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){

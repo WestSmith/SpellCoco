@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {copy,room,socket} from './helpers.mjs';
+import {client,copy,room,socket} from './helpers.mjs';
 
 const send = (r,ws,m) => r.onMessage(ws, JSON.stringify({type:'__a', ...m}));
 const watch = {op:'peek',watch:true};
@@ -88,4 +88,51 @@ test('a single host and an empty room report only the seats that exist',async()=
     db.delete('seats');
     await send(r,reader,watch);
     assert.deepEqual(reader.messages.pop(),{type:'__a',op:'roster',names:[],full:false,connected:[]});
+});
+
+function readerClient(){
+    const c=client(),sockets=[];
+    c.ctx.WebSocket=class {
+        sent=[];closed=false;
+        constructor(){sockets.push(this)}
+        send(raw){this.sent.push(JSON.parse(raw))}
+        close(){this.closed=true}
+        receive(msg){this.onmessage?.({data:JSON.stringify(msg)})}
+    };
+    c.run("const replies=[]; const cancel=asyncPeek('TEST',m=>{replies.push(m);return true},{watch:true,timeout:6000})");
+    const ws=sockets[0];ws.onopen();
+    return {...c,sockets,ws};
+}
+const both={type:'__a',op:'roster',names:['Keith','Shawn'],full:true,connected:[true,true]};
+test('the chooser rechecks silent expiry on one socket and ignores superseded replies',()=>{
+    const c=readerClient();
+    c.ws.receive(signal);c.ws.receive(signal);
+    c.ws.receive(both);
+    assert.equal(c.run('replies.length'),0);
+    assert.equal(c.ws.sent.length,2);
+    c.ws.receive(both);
+    c.fireDelay(15000);
+    assert.equal(c.sockets.length,1);
+    assert.deepEqual(c.ws.sent,Array(3).fill({type:'__a',...watch}));
+    c.ws.receive({...both,connected:[false,true]});
+    assert.equal(c.run('replies[1].connected[0]'),false);
+    c.run('cancel()');
+    c.ws.receive(signal);c.fireDelay(15000);c.fireDelay(6000);
+    assert.equal(c.ws.closed,true);
+    assert.equal(c.ws.sent.length,3);
+    assert.equal(c.run('replies.length'),2);
+});
+
+test('an old relay gets a single lookup and a lost watcher reports failure only once',()=>{
+    const old=readerClient(),{connected,...legacy}=both;
+    old.ws.receive(legacy);old.fireDelay(15000);
+    assert.equal(old.ws.closed,true);
+    assert.equal(old.ws.sent.length,1);
+    assert.equal(old.run('replies.length'),1);
+    const c=readerClient();
+    c.ws.receive(both);c.fireDelay(15000);c.fireDelay(6000);
+    assert.equal(c.ws.closed,true);
+    c.ws.receive(both);c.fireDelay(6000);
+    assert.equal(c.run('replies.length'),2);
+    assert.equal(c.run('replies[1]'),null);
 });

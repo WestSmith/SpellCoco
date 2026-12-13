@@ -77,7 +77,7 @@ const Home = (() => {
                 if(row.turn===turn)return;
                 row.turn=turn;row.t=Date.now();
                 if(lsSet('spellcoco.games',list)&&!el('my-games').contains(document.activeElement))renderMyGames();
-            },true);
+            },{status:true});
         }
     }
     // Replacing a button’s text during an input blur can cancel the click that
@@ -276,8 +276,15 @@ const RoomJoin=(()=>{
     const el=id=>document.getElementById(id);
     const panel=()=>el('online-join-panel');
     const field=()=>el('join-code');
-    const say=text=>{el('join-status').textContent=text};
+    const say=text=>{if(el('join-status').textContent!==text)el('join-status').textContent=text};
     let revision=0, checked='', owner='', checking=false, requested=false;
+    let cancelPeek=null, retryTimer=null, retryDelay=3000, lastView='';
+    function stopPeek(){
+        ++revision;
+        cancelPeek?.();cancelPeek=null;
+        clearTimeout(retryTimer);retryTimer=null;
+        checking=false;
+    }
 
     function codeOf(value){
         let raw=value.trim();
@@ -300,19 +307,23 @@ const RoomJoin=(()=>{
         if(el('join-go').textContent!==label)el('join-go').textContent=label;
     }
     function step(next){
+        if(next!=='return')lastView='';
         panel().dataset.step=next;
         field().readOnly=next==='waiting'||next==='joined';
         updateLabel();
         if(Home.simple())el('lobby-heading').textContent=next==='return'?'Rejoin game':'Join a room';
     }
     function reset(editing=false){
-        ++revision;
-        checked=owner='';checking=requested=false;
+        stopPeek();
+        checked=owner='';requested=false;retryDelay=3000;
         if(UI_MODE!=='join')return;
         if(!editing)field().value='';
         panel().classList.remove('has-regular','retry');
         for(const name of ['Keith','Shawn'])el('join-'+name).classList.remove('hidden');
-        for(const i of [0,1])el('join-as-'+i).onclick=null;
+        for(const i of [0,1]){
+            const button=el('join-as-'+i);
+            button.onclick=null;button.disabled=false;
+        }
         el('join-change').onclick=null;
         say('');step(Home.simple()?'code':'name');
     }
@@ -333,11 +344,13 @@ const RoomJoin=(()=>{
     }
     function join(code){
         if(!Home.guestReady())return;
-        if(onlineMyName()===owner){choose(code,[owner]);return}
+        if(onlineMyName()===owner){inspect(code);return}
+        stopPeek();
         step('waiting');say('Joining as '+onlineMyName()+'…');
         asyncEnter(code);
     }
     function resume(code,name,profile){
+        stopPeek();
         // A roster name is enough to resume play, never to import a pair
         // or its private history. Use only this browser’s existing choice.
         ONLINE_SIDE.type=profile||'Guest';
@@ -347,26 +360,48 @@ const RoomJoin=(()=>{
         step('waiting');say('Rejoining as '+name+'…');
         asyncEnter(code,profile);
     }
-    function choose(code,names,busy=''){
+    function choose(code,names,connected,busy=''){
+        const view=JSON.stringify([names,connected,busy]);
+        if(view===lastView)return;
+        const first=panel().dataset.step!=='return';
+        const focused=document.activeElement;
+        lastView=view;
         const single=names.length===1;
+        const occupied=connected?.filter(Boolean).length||0;
         step('return');
         panel().classList.toggle('retry',!!busy);
-        say(busy?busy+' is still connected. Close the other game tab after your move saves. Already closed it? Try again in a minute.':
-            single?names[0]+' opened this room. Are you returning or joining as a new player?':'Choose your name.');
+        say(busy?busy+' is still connected. Close your old game tab after your move saves. Already closed it? Try again in a minute.':
+            single?(occupied?names[0]+' is connected.':names[0]+' opened this room. Are you returning or joining as a new player?'):
+            occupied===2?'Both players are connected.':
+            occupied===1?names[connected.indexOf(false)]+' can rejoin.':'Choose your name.');
+        el('join-switch').textContent=connected&&!occupied?'':occupied===2?
+            'Close your old tab after your move saves. Your name will become available here.':
+            'Still connected elsewhere? Close that tab after your move saves.';
         names.forEach((name,i)=>{
             const b=el('join-as-'+i);
-            b.className=busy?(busy===name?'primary':'hidden'):'plain';
+            b.disabled=connected?.[i]===true;
+            b.className=busy?(busy===name?'primary':'hidden'):occupied===1&&!b.disabled?'primary':'plain';
+            if(b.disabled){
+                b.onclick=null;
+                b.textContent=name+' ';
+                const note=document.createElement('span');
+                note.textContent='Already connected';
+                b.appendChild(note);
+                return;
+            }
             b.textContent=(busy===name?'Try again as ':'Rejoin as ')+name;
             b.onclick=()=>{
-                if(UI_MODE!=='join'||panel().dataset.step!=='return'||codeOf(field().value)!==code)return;
+                if(b.disabled||lastView!==view||UI_MODE!=='join'||panel().dataset.step!=='return'||codeOf(field().value)!==code)return;
                 ONLINE_TAPPED=true;
                 resume(code,name,AutoHistory.resume(code,name));
             };
         });
         if(single){
             const other=el('join-as-1');
-            other.className='plain';other.textContent='Join as a new player';
+            other.disabled=false;
+            other.className=occupied?'primary':'plain';other.textContent='Join as a new player';
             other.onclick=()=>{
+                stopPeek();
                 ONLINE_SIDE.type='Guest';ONLINE_SIDE.guest='';ONLINE_TAPPED=false;
                 renderOnlineSide();
                 panel().classList.remove('retry');
@@ -376,12 +411,11 @@ const RoomJoin=(()=>{
         const change=el('join-change');
         change.textContent=busy&&!single?'Choose another player':'Use a different code';
         change.onclick=()=>{
-            if(busy&&!single){choose(code,names);return}
+            if(busy&&!single){choose(code,names,null);el('join-status').focus();return}
             field().value='';edit();field().focus();
         };
-        // The next Tab reaches the choices. Read the reason for a blocked
-        // return first, even if the player reached this screen with Enter.
-        el('join-status').focus();
+        // A live update must never move focus to a different player.
+        if(first||(focused?.disabled&&el('join-return').contains(focused)))el('join-status').focus();
     }
     function showPlayer(code,host,submit){
         checked=code;owner=host;
@@ -398,28 +432,66 @@ const RoomJoin=(()=>{
             document.activeElement===el('join-as-1'))
             el(ONLINE_SIDE.type!=='Guest'?'join-go':other?'join-'+other:'join-guest-name').focus();
     }
-    function inspect(code,invite=false){
-        const version=++revision;
+    function inspect(code,invite=false,denied=''){
+        stopPeek();
+        const version=revision;
         checking=true;requested=!invite&&!Home.simple();
-        if(invite)step('name');
-        say('Checking room…');
-        asyncPeek(code,roster=>{
+        if(panel().dataset.step!=='return'){
+            // An invitation might be for a full game. Don't flash the
+            // first-time player controls while the roster is in flight.
+            if(invite)step('waiting');
+            say('Checking room…');
+        }
+        cancelPeek=asyncPeek(code,roster=>{
             if(revision!==version||UI_MODE!=='join'||codeOf(field().value)!==code)return;
             checking=false;
             const names=Array.isArray(roster?.names)?roster.names.filter(Boolean).slice(0,2).map(cleanNameStr):[];
+            const returning=panel().dataset.step==='return';
+            if(!roster&&returning){
+                pause('Connection lost. Checking again…');
+                if(!document.hidden)retryTimer=setTimeout(refresh,retryDelay);
+                retryDelay=Math.min(30000,retryDelay*2);
+                return;
+            }
             if(!names.length){
+                if(returning)reset(true);
+                else if(invite)step('name');
                 say(roster?'No room found. Check the code or ask for a new link.':'Couldn’t reach this room. Check your connection and try again.');
-                if(!invite)field().focus();
+                if(returning||!invite)field().focus();
                 return;
             }
             // A saved default could be the name of the sole host. Never
             // claim that seat on the basis of a preference for another game.
-            if(names.length===2||onlineMyName()===names[0]){
-                choose(code,names);return;
+            if(returning||names.length===2||onlineMyName()===names[0]){
+                retryDelay=3000;
+                const live=roster.connected;
+                const supported=Array.isArray(live)&&live.length===names.length&&live.every(b=>typeof b==='boolean');
+                choose(code,names,supported?live:null,!supported&&names.includes(denied)?denied:'');
+                if(document.hidden){pause('Checking players…');return}
+                return supported;
             }
             showPlayer(code,names[0],requested);
-        },false,6000);
+        },{watch:true,timeout:6000});
     }
+    function choosing(){return UI_MODE==='join'&&panel().dataset.step==='return'}
+    function pause(message){
+        if(!choosing())return;
+        stopPeek();lastView='';
+        const focused=el('join-return').contains(document.activeElement);
+        for(const i of [0,1])el('join-as-'+i).disabled=true;
+        say(message);
+        if(focused)el('join-status').focus();
+    }
+    function refresh(){
+        if(!choosing()||document.hidden||checking)return;
+        const code=codeOf(field().value);
+        if(code)inspect(code);
+    }
+    document.addEventListener('visibilitychange',()=>document.hidden?pause('Checking players…'):refresh());
+    window.addEventListener('pagehide',()=>pause('Checking players…'));
+    window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+    window.addEventListener('offline',()=>pause('Offline. Waiting for a connection…'));
+    window.addEventListener('online',refresh);
     function submit(){
         if(UI_MODE!=='join'||field().readOnly)return;
         if(panel().dataset.step==='return'){el('join-status').focus();return}
@@ -436,7 +508,9 @@ const RoomJoin=(()=>{
         NET.cleanup();NET.mode='join';unlockIdentity();
         field().value=code;
         const names=Array.isArray(m.names)?m.names.filter(Boolean).slice(0,2):[];
-        if(names.length){choose(code,names,m.busy&&names.includes(name)?name:'');return}
+        // Another player may have arrived after the last lookup. Refresh
+        // both names before offering a choice. Older relays still support retry.
+        if(names.length){reset(true);inspect(code,true,m.busy?name:'');return}
         reset(true);
         say('Couldn’t confirm the players. Check the room code and try again.');
         el('join-status').focus();
