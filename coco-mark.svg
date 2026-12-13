@@ -1,26 +1,14 @@
-<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco the cat">
-<polygon points="24,48 16,16 48,33" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5" stroke-linejoin="round"/>
-<polygon points="96,48 104,16 72,33" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5" stroke-linejoin="round"/>
-<polygon points="27,43 22,22 42,34" fill="#ffb9c4"/>
-<polygon points="93,43 98,22 78,34" fill="#ffb9c4"/>
-<ellipse cx="60" cy="68" rx="40" ry="36" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5"/>
-<path d="M38,38 Q44,30 50,37" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M70,37 Q76,30 82,38" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M54,33 Q60,28 66,33" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M60,44 Q53,62 50,74 Q60,82 70,74 Q67,62 60,44 Z" fill="#fff6ea"/>
-<ellipse cx="60" cy="84" rx="22" ry="15" fill="#fff6ea"/>
-<ellipse cx="42" cy="62" rx="8.5" ry="9.5" fill="#ffffff"/>
-<ellipse cx="78" cy="62" rx="8.5" ry="9.5" fill="#ffffff"/>
-<ellipse cx="43" cy="62.5" rx="5.8" ry="7" fill="#4caf50"/>
-<ellipse cx="77" cy="62.5" rx="5.8" ry="7" fill="#4caf50"/>
-<ellipse cx="43" cy="62" rx="2.4" ry="4.8" fill="#143d16"/>
-<ellipse cx="77" cy="62" rx="2.4" ry="4.8" fill="#143d16"/>
-<circle cx="40.5" cy="59" r="1.8" fill="#ffffff"/>
-<circle cx="74.5" cy="59" r="1.8" fill="#ffffff"/>
-<path d="M55,75 Q60,71.5 65,75 Q63,80 60,80 Q57,80 55,75 Z" fill="#e98a8a"/>
-<path d="M60,80 L60,85 M60,85 Q54,90 49,86 M60,85 Q66,90 71,86" stroke="#c96f10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-<line x1="14" y1="72" x2="36" y2="76" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="14" y1="82" x2="36" y2="82" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="84" y1="76" x2="106" y2="72" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="84" y1="82" x2="106" y2="82" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-</svg>
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco the cat" stroke-linecap="round" stroke-linejoin="round" fill="none"><g transform="translate(-9 0) scale(1.41)">  <path fill="#f7ba70" stroke="#914a23" stroke-width="2.4" d="M20 42Q14 31 13 15Q13 9 18 11Q31 15 39 21Q50 18 60 22Q69 14 81 12Q86 11 85 17Q85 30 78 41Q83 62 64 70Q50 79 32 70Q15 62 20 42Z"/>
+  <path fill="#f5a397" d="M22 35Q17 24 17 16Q26 18 33 24ZM65 24Q74 17 81 16Q80 27 76 35Z"/>
+  <path fill="#ffe0ad" d="M20 21L29 25L23 25L25 29ZM79 21L75 30L75 26L70 25Z"/>
+  <path fill="#d87932" d="M31 24Q36 30 42 33L38 23ZM45 21L48 30L51 21ZM57 22L54 34Q62 27 65 23ZM20 46L31 50L20 51ZM78 47L68 50L78 52Z"/>
+  <path fill="#fff9ec" d="M47 27L49 32L51 27C54 34 52 45 59 51Q68 56 77 54Q73 66 60 70Q48 77 32 68Q23 63 21 53Q37 55 41 49Q45 44 47 27Z"/>
+
+  <g class="mark-eyes">
+    <path fill="#9eaf70" stroke="#472c25" stroke-width="2" d="M26 41Q34 37 41 43Q41 53 33 51Q27 50 26 41ZM57 43Q64 37 72 41Q71 51 64 51Q57 51 57 43Z"/>
+    <g fill="#24222a"><ellipse cx="34.5" cy="45" rx="3.8" ry="5.2"/><ellipse cx="63.5" cy="45" rx="3.8" ry="5.2"/></g>
+    <g fill="#fff"><circle cx="33" cy="42.7" r="1.6"/><circle cx="62" cy="42.7" r="1.6"/></g>
+  </g>
+  <path d="M44 55Q49 53 54 55Q51 60 49 60Q47 60 44 55Z" stroke="#974c41" stroke-width="1.4" fill="#ee9e94"/>
+  <path d="M49 60V62M42 63Q46 65 49 62Q53 65 56 63" stroke="#794431" stroke-width="1.8"/>
+  <path d="M34 58Q22 55 6 56M33 61Q18 61 8 65M63 58Q76 55 92 56M64 61Q79 61 90 65" stroke="#fff8e9" stroke-width="1.7"/></g></svg>

@@ -1581,15 +1581,7 @@
         /* v56: pet-the-Coco (tap the lounging Coco → purr) + on-screen build version */
         .coco-lounge{pointer-events:auto;cursor:pointer;}
         .coco-lounge:focus-visible{outline:2px solid var(--coco-eyes-hi);outline-offset:3px;border-radius:8px;}
-        .coco-lounge.purring svg{animation:cocoPurr 1.5s ease;}
-        @keyframes cocoPurr{
-            0%,100%{transform:translateY(0) scale(1)}
-            12%{transform:translateY(0.6px) scale(1.018)}
-            28%{transform:translateY(-0.6px) scale(0.99)}
-            44%{transform:translateY(0.6px) scale(1.016)}
-            60%{transform:translateY(-0.5px) scale(0.992)}
-            78%{transform:translateY(0.4px) scale(1.012)}
-        }
+        .coco-lounge.purring .eyes-open{display:block}
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
@@ -4674,48 +4666,35 @@ function createAtmosphere(){
 }
 createAtmosphere();
 
-// v35: the Coco mark — one source of truth, injected wherever a slot appears
-const COCO_MARK=`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco the cat">
-<polygon points="24,48 16,16 48,33" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5" stroke-linejoin="round"/>
-<polygon points="96,48 104,16 72,33" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5" stroke-linejoin="round"/>
-<polygon points="27,43 22,22 42,34" fill="#ffb9c4"/>
-<polygon points="93,43 98,22 78,34" fill="#ffb9c4"/>
-<ellipse cx="60" cy="68" rx="40" ry="36" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5"/>
-<path d="M38,38 Q44,30 50,37" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M70,37 Q76,30 82,38" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M54,33 Q60,28 66,33" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M60,44 Q53,62 50,74 Q60,82 70,74 Q67,62 60,44 Z" fill="#fff6ea"/>
-<ellipse cx="60" cy="84" rx="22" ry="15" fill="#fff6ea"/>
-<g class="mark-eyes">
-<ellipse cx="42" cy="62" rx="8.5" ry="9.5" fill="#ffffff"/>
-<ellipse cx="78" cy="62" rx="8.5" ry="9.5" fill="#ffffff"/>
-<ellipse cx="43" cy="62.5" rx="5.8" ry="7" fill="#4caf50"/>
-<ellipse cx="77" cy="62.5" rx="5.8" ry="7" fill="#4caf50"/>
-<ellipse cx="43" cy="62" rx="2.4" ry="4.8" fill="#143d16"/>
-<ellipse cx="77" cy="62" rx="2.4" ry="4.8" fill="#143d16"/>
-<circle cx="40.5" cy="59" r="1.8" fill="#ffffff"/>
-<circle cx="74.5" cy="59" r="1.8" fill="#ffffff"/>
-</g>
-<path d="M55,75 Q60,71.5 65,75 Q63,80 60,80 Q57,80 55,75 Z" fill="#e98a8a"/>
-<path d="M60,80 L60,85 M60,85 Q54,90 49,86 M60,85 Q66,90 71,86" stroke="#c96f10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-<line x1="14" y1="72" x2="36" y2="76" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="14" y1="82" x2="36" y2="82" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="84" y1="76" x2="106" y2="72" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-<line x1="84" y1="82" x2="106" y2="82" stroke="#f7e9d8" stroke-width="1.8" stroke-linecap="round"/>
-</svg>`;
+// One portrait, whether he is curled up, wide awake, or in the scorecard.
+const COCO_HEAD=`  <path fill="#f7ba70" stroke="#914a23" stroke-width="2.4" d="M20 42Q14 31 13 15Q13 9 18 11Q31 15 39 21Q50 18 60 22Q69 14 81 12Q86 11 85 17Q85 30 78 41Q83 62 64 70Q50 79 32 70Q15 62 20 42Z"/>
+  <path fill="#f5a397" d="M22 35Q17 24 17 16Q26 18 33 24ZM65 24Q74 17 81 16Q80 27 76 35Z"/>
+  <path fill="#ffe0ad" d="M20 21L29 25L23 25L25 29ZM79 21L75 30L75 26L70 25Z"/>
+  <path fill="#d87932" d="M31 24Q36 30 42 33L38 23ZM45 21L48 30L51 21ZM57 22L54 34Q62 27 65 23ZM20 46L31 50L20 51ZM78 47L68 50L78 52Z"/>
+  <path fill="#fff9ec" d="M47 27L49 32L51 27C54 34 52 45 59 51Q68 56 77 54Q73 66 60 70Q48 77 32 68Q23 63 21 53Q37 55 41 49Q45 44 47 27Z"/>
+  <g class="eyes-closed" stroke="#4a2b23" stroke-width="3.4">
+    <path d="M27 44Q33 50 40 45M57 45Q65 50 71 44"/>
+  </g>
+  <g class="eyes-open">
+    <path fill="#9eaf70" stroke="#472c25" stroke-width="2" d="M26 41Q34 37 41 43Q41 53 33 51Q27 50 26 41ZM57 43Q64 37 72 41Q71 51 64 51Q57 51 57 43Z"/>
+    <g fill="#24222a"><ellipse cx="34.5" cy="45" rx="3.8" ry="5.2"/><ellipse cx="63.5" cy="45" rx="3.8" ry="5.2"/></g>
+    <g fill="#fff"><circle cx="33" cy="42.7" r="1.6"/><circle cx="62" cy="42.7" r="1.6"/></g>
+  </g>
+  <path d="M44 55Q49 53 54 55Q51 60 49 60Q47 60 44 55Z" stroke="#974c41" stroke-width="1.4" fill="#ee9e94"/>
+  <path d="M49 60V62M42 63Q46 65 49 62Q53 65 56 63" stroke="#794431" stroke-width="1.8"/>
+  <path d="M34 58Q22 55 6 56M33 61Q18 61 8 65M63 58Q76 55 92 56M64 61Q79 61 90 65" stroke="#fff8e9" stroke-width="1.7"/>`;
+const COCO_MARK=`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco the cat" stroke-linecap="round" stroke-linejoin="round" fill="none"><g transform="translate(-9 0) scale(1.41)">${COCO_HEAD.replace(/<g class="eyes-closed"[\s\S]*?<\/g>/,'').replace('eyes-open','mark-eyes')}</g></svg>`;
 document.querySelectorAll('.coco-mark-slot').forEach(el=>{el.innerHTML=COCO_MARK});
-// The same stripe, blaze and whiskers in all three moods.
 const MOOD_MARKS={
     sleepy:`<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M33 61q9 10 18 0m18 0q9 10 18 0" stroke="#642e17" stroke-width="4"/>
+        <path d="M29 62Q37 71 47 63M71 63Q82 71 91 62" stroke="#4a2b23" stroke-width="4.5"/>
         <path d="M78 24h11l-11 11h11 M96 6h15l-15 14h15" stroke="#f7ecff" stroke-width="4.5"/>
     </g>`,
-    cozy:`<g fill="#fa8062"><ellipse cx="34" cy="73" rx="6.5" ry="3"/><ellipse cx="86" cy="73" rx="6.5" ry="3"/></g>`,
-    zoomies:`<g fill="#17391a"><ellipse cx="43" cy="62" rx="5.4" ry="6.8"/><ellipse cx="77" cy="62" rx="5.4" ry="6.8"/></g>
-        <g fill="#fffdf3"><circle cx="41" cy="59" r="2.6"/><circle cx="75" cy="59" r="2.6"/></g>
-        <path d="M6 47h13m-16 12h12m92-15 8-7m-7 20 10-2" stroke="#ffc574" stroke-linecap="round" stroke-width="5"/>`
+    cozy:`<g fill="#ee8d6e"><ellipse cx="34" cy="77" rx="6.5" ry="3"/><ellipse cx="86" cy="77" rx="6.5" ry="3"/></g>`,
+    zoomies:`<g fill="#22202b"><ellipse cx="39.6" cy="63.8" rx="7.3" ry="8.4"/><ellipse cx="80.6" cy="63.8" rx="7.3" ry="8.4"/></g>
+        <g fill="#fffdf3"><circle cx="37" cy="60" r="2.8"/><circle cx="78" cy="60" r="2.8"/></g>
+        <path d="M4 45h12M4 57h9M104 39l11-7m-7 18 9-2" stroke="#ffc574" stroke-width="5"/>`
 };
-// Keep the eyes, freckles and tilt the player chose, including on resume.
 const COCO_FACES=Object.fromEntries(Object.entries(MOOD_MARKS).map(([key,art])=>
     [key,COCO_MARK.replace('</svg>',art+'</svg>')]));
 function cocoFace(key){
@@ -4736,50 +4715,39 @@ const COCO_PAW=`<svg class="coco-paw-svg" viewBox="0 0 24 24" xmlns="http://www.
 const _pawSlot=document.getElementById('coco-paw-slot');
 if(_pawSlot)_pawSlot.innerHTML=COCO_PAW;
 
-// v40: Coco lounging on the action zone — drawn from Shawn's reference photos
-// (markings/pose/build from real Coco; saturated "game Coco" ginger by design).
-// He lies on the ACTIVE player's side and ambles across on turn change.
-const COCO_LOUNGE=`<svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
-<path d="M72 54 C76 42 86 36 100 34 C122 30 146 29 162 31 C184 34 199 44 202 57 C203 66 199 74 189 77 L84 77 C74 74 70 64 72 54 Z" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5"/>
-<path d="M168 48 C182 54 180 68 168 75" stroke="#b05f0a" stroke-width="2" fill="none" opacity="0.3"/>
-<path d="M120 36 Q124 48 120 60" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
-<path d="M141 34 Q145 48 141 61" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
-<path d="M174 44 Q186 52 178 66" stroke="#c96f10" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
-<path d="M190 75 C160 92 124 88 104 80" stroke="#b05f0a" stroke-width="14.5" fill="none" stroke-linecap="round"/>
-<path d="M190 75 C160 92 124 88 104 80" stroke="#f49b3e" stroke-width="11" fill="none" stroke-linecap="round"/>
-<path d="M116 79 Q118 84 115 88 M130 82 Q132 87 129 91" stroke="#c96f10" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.55"/>
-<path d="M40 60 C37 72 44 81 56 83 C68 85 79 81 83 72 C85 64 77 57 66 55 L46 55 Z" fill="#fff6ea"/>
-<ellipse cx="58" cy="86" rx="8" ry="12" fill="#fff6ea" stroke="#b05f0a" stroke-width="2"/>
-<ellipse cx="77" cy="89" rx="7.5" ry="11" fill="#fff6ea" stroke="#b05f0a" stroke-width="2"/>
-<polygon points="34,27 30,6 50,18" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="56,18 66,3 74,24" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="36,22 34,10 46,18" fill="#ffb9c4"/>
-<polygon points="59,16 65,8 69,19" fill="#ffb9c4"/>
-<ellipse cx="54" cy="44" rx="27" ry="24" fill="#f49b3e" stroke="#b05f0a" stroke-width="2.5"/>
-<path d="M36 25 Q40 19 44 24" stroke="#c96f10" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.8"/>
-<path d="M63 24 Q67 18 71 24" stroke="#c96f10" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.8"/>
-<path d="M50 20 Q46 32 45 42 Q49 47 54 47 Q59 47 63 42 Q61 31 58 20 Q54 17 50 20 Z" fill="#fff6ea"/>
-<ellipse cx="54" cy="55" rx="16" ry="11" fill="#fff6ea"/>
-<g class="eyes-closed">
-<path d="M34 39 Q40 42.5 46 39" stroke="#2f2418" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-<path d="M63 39 Q69 42.5 75 39" stroke="#2f2418" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+// Coco on the edge of the bed. Keep his belly on y=77 as he reaches,
+// turns and breathes. The forepaw and the white end of his tail hang over.
+const COCO_LOUNGE=`<svg class="coco-at-rest" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(10 0)">
+<g class="coco-ribs">
+  <path fill="#f4b363" stroke="#9b5125" stroke-width="2.6" d="M56 52Q65 27 100 27C123 27 146 18 177 26C203 32 219 51 211 67Q207 78 189 77L72 77Q47 76 56 52Z"/>
+  <path fill="#ffcd88" d="M80 33C101 24 143 22 162 25Q120 26 100 40Q92 44 80 33Z"/>
+  <path fill="#da843b" d="M102 28Q105 37 103 49Q99 36 95 29ZM115 27Q121 40 118 51Q115 38 108 28ZM136 25Q133 38 136 42Q137 32 144 24ZM155 24Q150 30 151 37Q155 29 164 25ZM191 33Q180 31 173 39Q185 36 199 40ZM205 46Q198 42 191 47Q205 48 211 56Z"/>
+  <path fill="#fff6e6" d="M54 55Q60 32 85 32C72 51 94 66 113 69Q127 72 143 67L170 76H69Q49 76 54 55Z"/>
+  <path fill="#e49549" d="M143 76C130 52 151 34 175 41C196 48 189 72 166 77Z"/>
+  <path fill="#f4b363" d="M145 73C133 48 155 36 174 43Q190 51 178 65Z"/>
+  <path stroke="#b96a34" stroke-width="2.7" d="M175 43Q193 51 179 69"/>
 </g>
-<g class="eyes-open">
-<ellipse cx="40" cy="39" rx="5.7" ry="6.4" fill="#ffffff"/>
-<ellipse cx="69" cy="39" rx="5.7" ry="6.4" fill="#ffffff"/>
-<ellipse cx="40.5" cy="39.3" rx="3.9" ry="4.7" fill="#4caf50"/>
-<ellipse cx="68.5" cy="39.3" rx="3.9" ry="4.7" fill="#4caf50"/>
-<ellipse cx="40.5" cy="39" rx="1.6" ry="3.2" fill="#143d16"/>
-<ellipse cx="68.5" cy="39" rx="1.6" ry="3.2" fill="#143d16"/>
-<circle cx="38.8" cy="37.2" r="1.2" fill="#ffffff"/>
-<circle cx="66.8" cy="37.2" r="1.2" fill="#ffffff"/>
+<path fill="#fffaef" stroke="#a86237" stroke-width="2" d="M168 65C158 66 153 63 140 64Q127 64 127 73Q127 77 135 77H163"/>
+<path stroke="#dfa67b" stroke-width="1.7" d="M133 76Q131 73 134 71M140 76Q138 73 140 71"/>
+<path stroke="#914a23" stroke-width="17" d="M204 65Q199 79 169 84Q143 88 116 83"/>
+<path stroke="#ed9d4c" stroke-width="12.8" d="M204 65Q199 79 169 84Q143 88 116 83"/>
+<path stroke="#bf672b" stroke-width="4.6" d="M191 71Q195 74 195 80M178 76Q181 81 179 86M161 79Q164 85 161 90M144 80Q145 85 142 91"/>
+<path fill="#fff9e9" d="M132 79.3Q129 86 132 91.7L115 89Q107 87 111 80Q113 76 119 77Z"/>
+<path fill="#fff8e9" stroke="#a66237" stroke-width="2.2" d="M70 65Q43 55 31 65Q24 75 34 77L70 77"/>
+<path stroke="#e3b08c" stroke-width="1.7" d="M35 76Q33 74 36 71M42 76Q40 73 43 71"/>
+<g class="coco-reach">
+  <path fill="#f5b566" stroke="#9f5327" stroke-width="2.4" d="M103 50Q95 53 84 70C78 80 81 98 72 98Q58 99 60 82Q63 67 75 52Q84 43 94 44"/>
+  <path fill="#fff9eb" d="M65.3 70Q73 76 80.3 76Q79 95 72 97Q59 98 62 80Z"/>
+  <path fill="#d47d35" d="M72 59Q78 67 88 64Q79 60 76 55Z"/>
+  <path stroke="#dfae87" stroke-width="1.7" d="M66 95Q64 91 66 89M72 96Q70 93 72 90"/>
 </g>
-<path d="M50.5 48 Q54 46 57.5 48 Q56 52.5 54 52.5 Q52 52.5 50.5 48 Z" fill="#e98a8a"/>
-<path d="M54 52.5 L54 56 M54 56 Q49 60 44 57 M54 56 Q59 60 64 57" stroke="#c96f10" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-<line x1="14" y1="46" x2="36" y2="50" stroke="#f7e9d8" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
-<line x1="14" y1="56" x2="36" y2="55" stroke="#f7e9d8" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
-<line x1="72" y1="50" x2="94" y2="46" stroke="#f7e9d8" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
-<line x1="72" y1="55" x2="94" y2="56" stroke="#f7e9d8" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+<g class="coco-head">
+ <g transform="rotate(-7 48 55)">
+  ${COCO_HEAD}
+ </g>
+</g>
+</g>
 </svg>`;
 const _loungeSlot=document.getElementById('coco-lounge');
 if(_loungeSlot){

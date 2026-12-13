@@ -34,7 +34,7 @@ run(async b=>{
                 const box=e=>e.getBoundingClientRect(),rect=s=>box(get(s));
                 const stage=get('.player-bar-stage'),cat=get('#coco-lounge'),svg=cat.querySelector('svg');
                 const pos=(x,y)=>new DOMPoint(x,y).matrixTransform(svg.getScreenCTM());
-                const fur=pos(93,77),paw=pos(77,99),tail=pos(149,92);
+                const fur=pos(112,77),paw=pos(82,99),tail=pos(159,92);
                 const line=e=>{
                     const st=getComputedStyle(e,'::after'),r=box(e);
                     if(st.display==='none'||st.content==='none')return null;
@@ -50,7 +50,7 @@ run(async b=>{
                     if(paw.y>rect('#grid').top+.5)issues.push('paw in first row');
                 }
                 if([...document.querySelectorAll('.player-score,.player-gems,.player-lastword,.player-name')].some(e=>{
-                    const r=box(e),face=pos(54,44);
+                    const r=box(e),face=pos(59,46);
                     return r.width&&r.height&&face.y>r.top&&face.y<r.bottom&&face.x>r.left&&face.x<r.right;
                 }))issues.push('face covering score');
                 return {mode,issues,ledge,belly:fur.y,paw:paw.y,tail:tail.y};
