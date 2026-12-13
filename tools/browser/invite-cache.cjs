@@ -40,13 +40,29 @@ async function check(browser,url,stop) {
         assert(!entry.keys.some(k=>k.includes('LOOKONLY42')));
     }
     await stop();
-    for (const [path,code] of [['','NEWROOM01'],['index.html','NEWROOM02']]) {
+    // Keep both real connection failures. The third invitation also covers
+    // a socket which neither connects nor errors before the lookup expires.
+    await p.addInitScript(()=>{
+        if(location.search==='?game=NEWROOM03')window.WebSocket=class {close(){}};
+    });
+    for (const [path,code] of [['','NEWROOM01'],['index.html','NEWROOM02'],['','NEWROOM03']]) {
         const target=url+path+'?game='+code;
         await load(p,target);
         assert.equal(p.url(),target);
         assert.equal(await p.inputValue('#join-code'),code);
+        // Loading the dictionary doesn't settle the separate roster request.
+        // Keep guest controls hidden until the six-second lookup has ended.
+        const first=await p.evaluate(()=>({
+            step:document.querySelector('#online-join-panel').dataset.step,
+            guest:!!document.querySelector('#join-guest-name').getClientRects().length,
+            locked:document.querySelector('#join-code').readOnly
+        }));
+        if(code==='NEWROOM03')assert.equal(first.step,'waiting');
+        if(first.step==='waiting')assert.deepEqual(first,{step:'waiting',guest:false,locked:true});
+        await p.waitForFunction(()=>document.querySelector('#join-status').textContent.includes('Check your connection'),
+            undefined,{timeout:8500});
         assert(await p.locator('#join-guest-name').isVisible());
-        await p.waitForFunction(()=>document.querySelector('#join-status').textContent.includes('Check your connection'));
+        assert.equal(await p.inputValue('#join-code'),code);
         assert(await p.isEditable('#join-code'));
         assert(await p.isEnabled('#join-go'));
         assert.equal(await p.evaluate(()=>NET.connected),false);
