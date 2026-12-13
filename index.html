@@ -4635,18 +4635,18 @@ const cocoHead=eyes=>`  <path fill="#f7ba70" stroke="#914a23" stroke-width="2.4"
   <path d="M34 58Q22 55 6 56M33 61Q18 61 8 65M63 58Q76 55 92 56M64 61Q79 61 90 65" stroke="#fff8e9" stroke-width="1.7"/>`;
 const COCO_HEAD=cocoHead(COCO_CLOSED_EYES+COCO_OPEN_EYES);
 const COCO_AWAKE=cocoHead(COCO_OPEN_EYES.replace('eyes-open','mark-eyes'));
-const portrait=(head,pose,extra='')=>`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco the cat" stroke-linecap="round" stroke-linejoin="round" fill="none"><g transform="${pose}">${head}</g>${extra}</svg>`;
+const portrait=(head,pose,extra='',behind='')=>`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coco the cat" stroke-linecap="round" stroke-linejoin="round" fill="none">${behind}<g transform="${pose}">${head}</g>${extra}</svg>`;
 const COCO_MARK=portrait(COCO_AWAKE,'translate(-9 0) scale(1.41)');
 // The brand peeks over his perch. The player instead wears the chosen
 // expression. At the finish his eyes crinkle, whichever player won.
-const COCO_PEEK=portrait(COCO_AWAKE,'rotate(8 60 55) translate(-3 -4) scale(1.28)',`
- <path d="M9 85H111" stroke="#b099ed" stroke-width="4"/>
- <path d="M16 85H62" stroke="#ff8abc" stroke-width="4"/>
+const COCO_PEEK=portrait(COCO_AWAKE,'rotate(6 60 52) translate(0 -2.4) scale(1.222)',`
  <g fill="#fff9eb" stroke="#a86336" stroke-width="3">
-  <path d="M19 85Q18 76 30 76Q45 76 45 86L42 97Q39 108 27 105Q17 104 19 85Z"/>
-  <path d="M78 86Q78 76 91 76Q104 76 104 87Q104 97 91 97Q78 97 78 86Z"/>
+  <path d="M17 92C17 80 41 79 43 91L41 104C39 117 15 114 17 100Z"/>
+  <path d="M78 95C78 82 103 82 103 94C104 108 78 109 78 95Z"/>
  </g>
- <path d="M27 104v-7M35 104v-7M87 96v-6M95 96v-6" stroke="#d6a17e" stroke-width="2.8"/>`);
+ <path d="M25 110q-1-4 0-7M33 111q-1-4 0-7M86 103v-5M94 103v-5" stroke="#d6a17e" stroke-width="2.5"/>`,`
+ <path d="M23 94Q23 82 37 79L41 70H79L83 79Q98 82 98 94" fill="#fff8ec"/>
+ <path d="M6 95H114" stroke="#c0adf2" stroke-width="2.5"/>`);
 const COCO_FINISH=portrait(cocoHead(
     '<path d="M28 46Q34 37 40 46M58 46Q64 37 70 46" stroke="#512c24" stroke-width="3.6"/>'),
     'translate(-9 0) scale(1.41)',`<path d="M12 13q2 11 12 13-10 2-12 13Q10 28 0 26q10-2 12-13M108 75q2 12 12 14-10 2-12 14-2-12-12-14 10-2 12-14" fill="#ffcf79"/>`);
