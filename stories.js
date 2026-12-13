@@ -78,7 +78,7 @@ const Stories = (() => {
     }
     function link(seat,round){
         const i=plays.findIndex(s=>s.reply.by===seat&&s.reply.round===round);
-        return i<0?'':`<button class="view-play" aria-label="View ${plays[i].reply.word} and save a favourite" onclick="Stories.single(${i})">View</button>`;
+        return i<0?'':`<button class="view-play" aria-label="View &amp; save ${plays[i].reply.word} as a favourite" onclick="Stories.single(${i})">View &amp; save</button>`;
     }
     function single(i){if(game?.over&&plays[i])open(plays[i])}
     function watch(){if(game?.over&&chosen)open(chosen)}

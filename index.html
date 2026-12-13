@@ -706,7 +706,6 @@
         }
         .history-replay:hover{background:var(--bg-elevated)}
         .history-replay:disabled{opacity:0.4;cursor:not-allowed}
-        .recap-group{display:flow-root;margin-top:10px}.recap-group .history-replay{float:right;margin:2px 0 5px 6px;min-height:36px}.recap-group .recap-round{margin-top:0}.recap-group .recap-word-row{clear:both}
         #modal-replay{z-index:150}
         .replay-grid{width:100%;--gutter:clamp(5px,1.4vw,8px)}
         .replay-grid .tile{cursor:default;pointer-events:none}
@@ -990,101 +989,6 @@
         }
         .swap-tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tile-shadow)}
 
-        /* Recap — winner banner gets the full flag gradient */
-        .recap-section{text-align:left;margin:14px 0;max-height:58vh;overflow-y:auto;padding-right:6px}
-        .recap-section::-webkit-scrollbar{width:5px}
-        .recap-section::-webkit-scrollbar-thumb{
-            background:linear-gradient(180deg,var(--pink),var(--purple),var(--blue));
-            border-radius:3px;
-        }
-        .winner-banner{
-            font-family:'Atkinson Hyperlegible',sans-serif;
-            font-size:clamp(1.3rem,3.4vw,1.6rem);
-            font-weight:700;
-            margin:12px 0;
-            letter-spacing:0.02em;
-            background:var(--flag-gradient-shimmer);
-            background-size:200% auto;
-            -webkit-background-clip:text;
-            background-clip:text;
-            -webkit-text-fill-color:transparent;
-            color:transparent;
-            animation:shimmer 3s ease-in-out infinite;
-            filter:drop-shadow(0 0 18px rgba(180,105,224,0.5));
-        }
-        .recap-player{
-            background:var(--bg-input);
-            border:2px solid var(--bg-border);
-            border-radius:12px;
-            padding:14px;margin-bottom:12px;
-        }
-        .recap-player:first-child{
-            background:var(--bg-elevated);
-            border:2px solid transparent;
-            background-image:
-                linear-gradient(var(--bg-elevated),var(--bg-elevated)) padding-box,
-                var(--flag-gradient) border-box;
-            box-shadow:0 0 24px rgba(180,105,224,0.25);
-        }
-        .recap-header{
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            margin-bottom:8px;
-        }
-        .recap-rank{font-weight:700;color:var(--gold);font-size:1.25rem;text-shadow:0 0 8px var(--gold-glow)}
-        .recap-name{font-weight:700;font-size:1.1rem;color:var(--ink)}
-        .recap-total{font-weight:700;color:var(--gold);font-size:1.4rem;text-shadow:0 0 10px var(--gold-glow)}
-        .recap-stats{
-            font-size:0.92rem;
-            color:var(--ink-soft);
-            line-height:1.7;
-        }
-        .recap-stats strong{color:var(--ink)}
-
-        .recap-round{margin-top:10px}
-        .recap-round summary{
-            font-weight:700;
-            font-size:0.98rem;
-            color:var(--purple-hi);
-            cursor:pointer;
-            padding:5px 0;
-            list-style:none;
-        }
-        .recap-round summary::before{content:'▸ ';font-size:0.85em;color:var(--ink-dim)}
-        .recap-round[open] summary::before{content:'▾ '}
-        .recap-round summary::-webkit-details-marker{display:none}
-        .recap-word-row{
-            padding:5px 0 5px 14px;
-            border-left:3px solid;
-            border-image:var(--flag-gradient) 1;
-            margin:4px 0;
-        }
-        .recap-word-main{
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            font-size:0.95rem;
-        }
-        .recap-word-name{font-weight:700;color:var(--ink)}
-        .recap-word-name.best{color:var(--gold-hi);text-shadow:0 0 8px var(--gold-glow)}
-        .recap-word-score{font-weight:700;color:var(--pink-hi);font-size:1rem}
-        .recap-word-meta{
-            font-size:0.85rem;
-            color:var(--ink-dim);
-            margin-top:2px;
-        }
-        .recap-tile-detail{margin:5px 0 3px 10px}
-        .recap-tile-detail summary{
-            font-size:0.82rem;
-            color:var(--ink-soft);
-            cursor:pointer;
-            list-style:none;
-            font-weight:700;
-        }
-        .recap-tile-detail summary::before{content:'⊞ '}
-        .recap-tile-detail[open] summary::before{content:'⊟ '}
-        .recap-tile-detail summary::-webkit-details-marker{display:none}
         .tile-breakdown{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
         .tile-bd{
             background:var(--bg-panel);
@@ -2072,9 +1976,13 @@
 
 <div id="modal-gameover" class="modal hidden">
     <div class="modal-content final-sheet">
-        <span class="coco-mark-slot mark-md"></span>
-        <h1>Game over</h1>
-        <div class="winner-banner" id="winner-banner"></div>
+        <h1>
+            <span class="coco-mark-slot mark-md" aria-hidden="true"></span>
+            <span id="winner-banner" class="sr-only"></span>
+            <span id="finish-heading" aria-hidden="true"></span>
+        </h1>
+        <div id="finish-scores"></div>
+        <p id="finish-rule"></p>
         <div class="finish-actions">
             <button class="btn-start" id="btn-rematch" onclick="startRematch()">Rematch</button>
             <button class="btn-clear" id="finish-home" onclick="Home.leave()">Home</button>
@@ -2087,7 +1995,7 @@
         </div>
         <button id="pick-offer" class="hidden" onclick="Stories.watch()">
             <span><span class="eyebrow">Coco’s pick</span><strong id="pick-pair"></strong><span id="pick-intro"></span></span>
-            <span class="watch-symbol" aria-hidden="true">▶</span>
+            <span class="watch-symbol" aria-hidden="true"></span>
         </button>
         <button type="button" class="btn-replay hidden" id="btn-replay-final" onclick="openReplay()">Replay the final turn</button>
         <div class="recap-section" id="recap-section"></div>
@@ -3218,11 +3126,11 @@ function revealSolutions(s){
     const expanded=Array.from(section.querySelectorAll('details'),d=>d.open);
     const targets=()=>Array.from(section.querySelectorAll('summary,button')).filter(b=>!b.closest('.best-word-meta'));
     const index=section.contains(focus)?targets().indexOf(focus):-1;
-    const top=section.scrollTop;
+    const sheet=section.parentElement||section,top=sheet.scrollTop;
     game.renderRecap([...game.players].sort((a,b)=>b.score-a.score));
     section.querySelectorAll('details').forEach((d,i)=>{if(i<expanded.length)d.open=expanded[i]});
     if(index>=0)targets()[index]?.focus({preventScroll:true});
-    section.scrollTop=top;
+    sheet.scrollTop=top;
 }
 function asyncOnMessage(m){
     // A delayed duplicate welcome must not resurrect a paid swap after its refund.
@@ -6079,30 +5987,59 @@ class Game{
         // v67.5: a tied top score is a draw — recordGameStats already counted it
         // as one, but the banner used to crown whoever sat in seat 0.
         const tied=players.length>1&&players[1].score===winner.score;
-        document.getElementById('winner-banner').innerText=tied
-            ?`🤝 It's a draw at ${winner.score} pts!`
-            :`👑 ${winner.name} Wins with ${winner.score} pts!`;
+        const gap=players.length>1?winner.score-players[1].score:null;
+        const margin=gap?`${gap} point${gap===1?'':'s'}`:'';
+        // Speak both totals on entry, before the rematch and replay controls.
+        const headline=tied?`It’s a draw at ${winner.score} pts`:
+            `${winner.name} Wins with ${winner.score} pts`;
+        document.getElementById('winner-banner').innerText='Game over. '+headline+'. '+
+            players.slice(tied?0:1).map(p=>`${p.name} finished with ${p.score} points.`).join(' ')+(gap?` A lead of ${margin}.`:'');
+        document.getElementById('finish-heading').innerText=tied?'It’s a draw!':
+            `${winner.name} wins${gap?' by '+margin:''}!`;
+        const treats=n=>`${n} treat${n===1?'':'s'}`;
+        const earned=n=>`<span>${n}<span class="ticon" aria-hidden="true"></span><span class="sr-only"> ${n===1?'treat':'treats'}</span></span>`;
+        document.getElementById('finish-scores').innerHTML=players.map(p=>`
+            <div class="finish-side">
+                <strong>${escHtml(p.name)}</strong>
+                <span class="finish-total">${p.score} <small>pts</small></span>
+                <span class="finish-math"><span>${p.score-(p.gemBonus||0)} <span class="in-words">in words</span></span> <span>+ ${earned(p.gemBonus||0)}</span></span>
+            </div>`).join('');
+        document.getElementById('finish-rule').textContent=
+            `${CONFIG.startGems?`Each player started with ${treats(CONFIG.startGems)}. `:''}Every treat left adds 1 point.`;
 
         Partners.recap(this);
+        const link=word=>{
+            const safe=cleanNetWord(word);
+            return safe?`<button type="button" aria-label="Define ${safe}" class="definable" onclick="defineWord('${safe}')">${safe}</button>`:escHtml(word);
+        };
         let html='';
-        players.forEach((p,pi)=>{
+        players.forEach(p=>{
             const wb=p.wordsPlayed.filter(w=>(w.best?.score??w.bestScore)>0);
             const eff=wb.length?Math.round(100*wb.reduce((t,w)=>t+w.score,0)/wb.reduce((t,w)=>t+(w.best?.score??w.bestScore),0)):null;
             const best=p.wordsPlayed.reduce((b,w)=>w.score>(b?.score||0)?w:b,null);
             const rounds={};
             p.wordsPlayed.forEach(w=>{if(!rounds[w.round])rounds[w.round]=[];rounds[w.round].push(w)});
 
-            html+=`<div class="recap-player">
-                <div class="recap-header">
-                    <div><span class="recap-rank">${(pi===0||tied&&p.score===winner.score)?'👑':'#'+(pi+1)}</span> <span class="recap-name">${p.name}</span></div>
+            // The server can debit an attack without an ability log entry.
+            // A full pouch can also discard treats. Don't guess the split.
+            const paid=Object.values(p.abilityLog||{}).reduce((n,l)=>n+(l.gemsSpent||0),0);
+            const used=CONFIG.startGems+(p.totalGems||0)-(p.gemBonus||0);
+            const debit=used===paid?'spent':!NET.async&&!paid?'over the limit':'spent or over the limit';
+            const lost=used>=0?`<span>${earned(used)} ${debit}</span>`:'';
+            html+=`<section class="recap-player">
+                <h2 class="recap-header">
+                    <span class="recap-name">${escHtml(p.name)}</span>
                     <span class="recap-total">${p.score} pts</span>
+                </h2>
+                <div class="recap-stats">
+                    <span><b>${p.wordsPlayed.length}</b> word${p.wordsPlayed.length===1?'':'s'}</span>
+                    ${eff!==null?`<span>Played-word efficiency: <strong>${eff}%</strong> of board best</span>`:''}
                 </div>
                 <div class="recap-stats">
-                    Words: <strong>${p.wordsPlayed.length}</strong> ·
-                    Treats earned: <strong>${p.totalGems}</strong> ·
-                    Treat bonus: <strong>+${p.gemBonus}</strong>
-                    ${best?` · Best: <button type="button" aria-label="Define ${best.word}" class="definable" onclick="defineWord('${best.word}')">${best.word}</button> (${best.score})`:''}
-                    ${eff!==null?` · Played-word efficiency: <strong>${eff}%</strong> of best possible`:''}
+                    <span>${earned(CONFIG.startGems)} to start</span>
+                    <span>${earned(p.totalGems||0)} collected</span>
+                    ${lost}
+                    <span><b>${earned(p.gemBonus||0)}</b> kept</span>
                 </div>`;
 
             for(let rn=1;rn<=CONFIG.rounds;rn++){
@@ -6110,22 +6047,37 @@ class Game{
                 const ti=this.turnIndexFor(p.id,rn);   // v75: ranked copies keep their seat as id
                 if(!words.length&&ti<0)continue;
                 const roundPts=words.reduce((s,w)=>s+w.score,0);
-                const roundGems=words.reduce((s,w)=>s+w.gemCount,0);
-                html+=`<div class="recap-group">${replayTurnButton(p.id,rn,p.name)}<details class="recap-round"${rn===1?' open':''}>
-                    <summary>Round ${rn} — ${roundPts} pts · ${words.length} word${words.length===1?'':'s'} · ${roundGems}${TICON}</summary>`;
+                const lead=best&&words.includes(best);
+                const preview=words.length===1?escHtml(words[0].word):words.length?`${words.length} words`:'No word';
+                html+=`<div class="recap-group"><details class="recap-round">
+                    <summary>
+                        <span class="recap-round-number">Round ${rn}</span>
+                        <span class="recap-preview${lead?' top-word':''}">${preview}${lead?'<span class="sr-only">, top word</span>':''}</span>
+                        <span class="recap-word-score">+${roundPts}<span class="sr-only"> points</span></span>
+                    </summary>`;
                 words.forEach(w=>{
-                    const isBest=best&&w===best;
-                    const multLabel=w.wordMult>1?` ×${w.wordMult}W`:'';
-                    const longLabel=w.longBonus>0?` +${w.longBonus} long`:'';
-                    const bestLabel=w.best?(w.best.score>w.score?` · <span class="best-word-meta">board best: <button type="button" aria-label="Define ${w.best.word}" class="definable" onclick="defineWord('${w.best.word}')">${w.best.word}</button> (${w.best.score})</span>`:` · <span class="best-word-meta">🏆 best possible</span>`):w.bestScore?` · <span class="best-word-meta">Best possible ${w.bestScore} pts</span>`:'';
-                    const swapLabel=w.swapBest?` · <span class="best-word-meta">🔄 swap ${w.swapBest.from}→${w.swapBest.to}: <button type="button" aria-label="Define ${w.swapBest.word}" class="definable" onclick="defineWord('${w.swapBest.word}')">${w.swapBest.word}</button> (${w.swapBest.score})</span>`:w.swapScore?` · <span class="best-word-meta">With a swap ${w.swapScore} pts</span>`:'';
+                    const multLabel=w.wordMult>1?`<span>×${w.wordMult} word</span>`:'';
+                    const longLabel=w.longBonus>0?`<span>+${w.longBonus} length bonus</span>`:'';
+                    const swap=p.abilityLog?.[rn]?.swaps?'Another swap':'Swap';
+                    const bestScore=w.best?.score??w.bestScore;
+                    const bestLabel=!bestScore?'':bestScore<=w.score
+                        ?'<span class="best-word-meta on-board">Best on this board</span>'
+                        :`<span class="best-word-meta"><span>Board best</span>${w.best?link(w.best.word):''}<strong>${bestScore} pts</strong></span>`;
+                    const alt=w.swapBest;
+                    const swapLabel=alt
+                        ?`<span class="best-word-meta"><span>${swap} (${alt.from} → ${alt.to})</span>${alt.word===w.word?'Same word':link(alt.word)}<strong>${alt.score} pts</strong></span>`
+                        :w.swapScore?`<span class="best-word-meta"><span>${swap}</span><strong>${w.swapScore} pts</strong></span>`:'';
+                    const letters=scoreLetters(w.word),safe=cleanNetWord(w.word);
+                    const word=safe?`<button type="button" class="recap-word-name definable" aria-label="Define ${safe}" onclick="defineWord('${safe}')">${letters}</button>`:
+                        `<span class="recap-word-name played-only" role="img" aria-label="${escHtml(w.word)}">${letters}</span>`;
                     html+=`<div class="recap-word-row">
                         <div class="recap-word-main">
-                            <button type="button" aria-label="Define ${w.word}" class="recap-word-name definable${isBest?' best':''}" onclick="defineWord('${w.word}')">${isBest?'⭐ ':''}${w.word}</button>
-                            <span class="recap-word-score">+${w.score}</span>
+                            <span class="recap-term" style="--longest:${w.word.length}">${word}</span>
+                            ${words.length>1?`<b>+${w.score}</b>`:''}
                             ${Stories.link(p.id,rn)}
                         </div>
-                        <div class="recap-word-meta">${w.gemCount}${TICON}${multLabel}${longLabel}${bestLabel}${swapLabel}</div>
+                        <div class="recap-word-meta">${best===w?'<span class="top-word">Top word</span>':''}<span>${earned(w.gemCount)} collected</span>${multLabel}${longLabel}</div>
+                        <div class="recap-best">${bestLabel}${swapLabel}</div>
                         <details class="recap-tile-detail">
                             <summary>Tile breakdown</summary>
                             <div class="tile-breakdown">`;
@@ -6137,15 +6089,16 @@ class Game{
                         }
                         html+=`<div class="tile-bd">
                             <span class="bd-char">${td.char}</span>
-                            ${td.baseValue}${multBadge}→${td.effectiveValue}
+                            ${td.baseValue}${multBadge}${td.effectiveValue===td.baseValue?'':` → ${td.effectiveValue}`}
                             ${td.hasGem?'<span class="bd-gem">'+TICON+'</span>':''}
                         </div>`;
                     });
                     html+=`</div></details></div>`;
                 });
-                html+=`</details></div>`;
+                if(!words.length)html+='<div class="recap-word-meta">No word was played this turn.</div>';
+                html+=`</details>${replayTurnButton(p.id,rn,p.name)}</div>`;
             }
-            html+=`</div>`;
+            html+=`</section>`;
         });
 
         document.getElementById('recap-section').innerHTML=html;
@@ -6392,7 +6345,7 @@ class Game{
             // One target, one spoken word. The container decides how many
             // letters fit on a line. A 16–25 letter play has no online lookup.
             const face=played
-                ?`<span class="score-letters" data-length="${letters.length}" aria-hidden="true">${[...letters].map(c=>`<i>${c}</i>`).join('')}</span>`
+                ?scoreLetters(letters)
                 :letters;
             if(!safe)return played?`<span role="img" aria-label="${letters}" class="played-only">${face}</span>`:face;
             return `<button type="button" aria-label="Define ${safe}" title="Define ${safe}" class="definable" onclick="defineWord('${safe}')">${face}</button>`;
@@ -7244,6 +7197,12 @@ function replaySchedule(){
         replayRender();replaySchedule();
     },REPLAY.frames[REPLAY.i].ms);
 }
+// One word, one definition button. The individual letters are decorative.
+function scoreLetters(letters){
+    if(!/^[A-Z]{2,25}$/.test(letters))return escHtml(letters);
+    return `<span class="score-letters" data-length="${letters.length}" aria-hidden="true">${[...letters].map(c=>`<i>${c}</i>`).join('')}</span>`;
+}
+
 // v75: ▶ Replay buttons in the play history and recap (one per round played).
 // Buttons name the turn by seat + round (looked up on click), never by array
 // position: the byte budget can shift positions, and a rematch replaces the list.

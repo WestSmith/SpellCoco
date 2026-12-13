@@ -139,6 +139,17 @@ async function review(page, state, label) {
     await page.waitForSelector('#modal-gameover');
     const recap=page.locator('#recap-section');
     const ranked=[...state.players].sort((a,b)=>b.score-a.score);
+    const scores=page.locator('#finish-scores');
+    assert.deepEqual(await scores.locator('.finish-side > strong').allTextContents(), ranked.map(p=>p.name));
+    assert.deepEqual(await scores.locator('.finish-total').allTextContents(), ranked.map(p=>p.score+' pts'));
+    assert.deepEqual(await scores.locator('.finish-math').allTextContents(), ranked.map(p=>
+        (p.score-p.bonus)+' in words + '+p.bonus+(p.bonus===1?' treat':' treats')));
+    assert(await scores.evaluate(el=>{
+        const sheet=el.closest('.final-sheet').getBoundingClientRect();
+        const scores=el.getBoundingClientRect(), action=document.getElementById('btn-rematch').getBoundingClientRect();
+        return scores.top>=sheet.top && scores.bottom<=Math.min(sheet.bottom,action.top,innerHeight);
+    }),'Both scores must be visible before the first action');
+    assert(await recap.evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Only the results sheet scrolls');
     assert.deepEqual(await recap.locator('.recap-name').allTextContents(), ranked.map(p=>p.name));
     assert.deepEqual(await recap.locator('.recap-total').allTextContents(), ranked.map(p=>p.score+' pts'));
     assert.equal(await recap.locator('.recap-round').count(), 10);

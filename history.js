@@ -368,9 +368,9 @@ const Records = (() => {
         if(!NET.async&&g.players?.some(x=>x.isCoco)){
             const s=STATS.coco;if(!s)return 'You & Coco';
             const cats=s.wins.Coco||0;
-            return 'Solo · You '+(s.games-s.draws-cats)+' – '+cats+' Coco'+(s.draws?' · '+s.draws+' tied':'');
+            return 'Solo wins · You '+(s.games-s.draws-cats)+' – '+cats+' Coco'+(s.draws?' · '+s.draws+' tied':'');
         }
-        return p?line(p):'';
+        return p?'Pair wins · '+line(p):'';
     }
     return {book,pairs,get,create,newPair,remember,remembered,start,bind,unbind,pair,regular,binding,stopped,knownRoom,
         choose,leave,acknowledge,counted,mark,includeEnding,absorb,scores,totals,line,caption,count,favourites,revisit,defer,confirm,retryable,
