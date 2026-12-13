@@ -56,7 +56,7 @@
 #tribute-paws svg {width:1.02em;height:1.02em}
 #tribute-paws svg+svg {transform:translate(-.13em,-.19em) rotate(26deg)}
 .home-brand .coco-tribute {color:var(--coco-cream);font-size:clamp(.91rem,3.8vw,1rem);margin:6px auto 0;text-wrap:balance}
-#home-actions,#friend-routes {display:grid;gap:12px;margin:0 0 10px}
+#home-actions,#friend-routes {display:grid;gap:12px;margin:0 0 12px}
 .route {
     display:flex;align-items:center;text-align:left;gap:15px;position:relative;width:100%;
     padding:16px 14px;border-radius:16px;letter-spacing:.005em;
@@ -77,14 +77,39 @@
 .pair-tiles i+i {bottom:6px;right:0;transform:rotate(9deg);background:#6193ff;color:white;box-shadow:0 3px 0 #274fb0}
 .quiet-link,.home-footer button {min-height:44px;background:transparent;color:var(--ink-soft);letter-spacing:0;padding:8px 12px;font:550 1.045rem/1.2 var(--rounded)}
 .quiet-link:hover,.home-footer button:hover {color:white;background:#ffffff12}
-.home-extras {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:4px 0 10px}
-#open-practice,#open-favourites {color:var(--honey)}
-.home-extras:has(#open-favourites:not(.hidden)) button {flex:auto}
-.home-footer {display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-around;gap:3px;border-top:1px solid var(--rule);padding-top:9px}
-.home-footer button {display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 6px}
-.home-footer button::before {color:#beaffb}
-@container (max-width:380px){
-    .home-footer button {flex-direction:column;gap:4px;font-size:.97rem;--icon-size:20px}
+/* Two ways to start immediately. Keep them distinct from the library and
+   preferences below, even when Favourites joins the navigation. */
+.home-extras {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#modal-start .home-extras button {
+    display:flex;align-items:center;justify-content:center;gap:.38em;min-width:0;
+    min-height:44px;padding:7px 6px;overflow-wrap:anywhere
+}
+.home-extras button::before {color:#c7b6ff}
+#home-join::before {color:#a9c7ff}
+.home-footer {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:7px;border-top:1px solid var(--rule)}
+.home-footer:has(#open-favourites:not(.hidden)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-footer button {display:flex;align-items:center;justify-content:center;position:relative;gap:6px;padding:5px 3px;min-width:0;overflow-wrap:anywhere}
+.home-footer button::before {color:#cabaff}
+.home-footer button+button::after {
+    content:"";position:absolute;left:0;top:20%;height:60%;width:1px;background:var(--rule)
+}
+@container (max-width:24rem) {
+    .home-footer button {flex-direction:column;gap:4px;font-size:.97rem;--icon-size:1.27em}
+}
+@container (max-width:34rem) {
+    .home-footer:has(#open-favourites:not(.hidden)) button {flex-direction:column;gap:4px;font-size:.97rem;--icon-size:1.27em}
+}
+@container (max-width:21rem) {
+    .home-footer:has(#open-favourites:not(.hidden)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .home-footer #open-favourites::after {display:none}
+    .practice-tail {display:none}
+}
+@container (max-width:18rem) {
+    #modal-start .home-extras button {font-size:1rem;gap:5px;padding-inline:4px}
+    .home-footer:not(:has(#open-favourites:not(.hidden))) {grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.1fr)}
+}
+@container (max-width:15.5rem) {
+    .home-extras {grid-template-columns:minmax(0,1fr)}
 }
 #modal-start .app-version-start {margin:2px auto 0;color:var(--ink-dim);font-size:.8rem}
 .resume-banner,.my-games {margin-bottom:18px}
@@ -122,7 +147,7 @@
     #pet-home {width:144px}
     .home-brand::before,.home-brand::after {top:28px}
     .route {padding-block:10px}
-    .home-extras {margin:0}
+    .home-extras {margin-bottom:10px}
 }
 @media (max-height:500px) and (orientation:landscape) {
     #modal-start {padding-block:6px}
@@ -151,7 +176,8 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #modal-start h1 {font-size:clamp(40px,12cqw,2.4rem)}
 }
 @container (max-width:16.5rem) {
-    #modal-start .home-footer {display:grid;grid-template-columns:minmax(0,1fr);padding-top:8px}
+    #modal-start .home-footer {grid-template-columns:minmax(0,1fr);padding-top:8px}
+    #modal-start .home-footer button::after {display:none}
     #modal-start .home-footer button {flex-direction:row;justify-content:flex-start;gap:10px;--icon-size:1em}
     #modal-start .route::after {display:none}
     #modal-start .route {font-size:1.16rem;gap:8px}
@@ -448,16 +474,7 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #lobby .lw-preview .lw-pv-tier {white-space:normal}
 }
 
-/* Give the invitation its own destination. With a large default font,
-   borrow space across the window so the name and Join stay together. */
-#modal-start #home-join {
-    padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:.35em;
-    color:#c9daff;border-color:#849ee8;min-height:44px;background:#1d285d
-}
-#home-join::before {
-    content:"";width:1em;height:1em;flex:none;background:currentColor;mask:var(--hash) center/contain no-repeat
-}
-#modal-start .home-extras {gap:7px 4px}
+/* With a large default font borrow horizontal space for invitations. */
 #modal-start :is(.home-options,.home-returning) {min-width:0}
 @media (min-width:840px) {
     #modal-start .launch-sheet:has(#welcome:not(.hidden)) {
@@ -498,7 +515,7 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #modal-start #welcome .route {font-size:1.1rem;gap:9px;padding:3px 9px}
     #modal-start #welcome .route small {display:none}
     #modal-start #welcome .home-footer {padding-top:1px;margin-top:2px}
-    #modal-start #welcome .home-extras {gap:4px;margin:0}
+    #modal-start #welcome .home-extras {gap:8px;margin:0 0 6px}
     #modal-start #welcome #home-actions {margin-bottom:10px}
     #modal-start #welcome .app-version-start {margin:1px auto 0}
     #modal-start #welcome .home-extras button {padding-block:3px}

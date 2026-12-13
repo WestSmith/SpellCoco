@@ -68,7 +68,13 @@ async function journey(b,w,h,scale,touch=false) {
     }
     const shortcut=await p.isVisible('#jump-dict');
     if(w===1280)assert(!shortcut,'Do not show the open dictionary twice.');
-    if(shortcut)await launch('#jump-dict');
+    if(layout==='stack'){
+        assert(!shortcut,'Only one way into the phone dictionary');
+        const summary=p.locator('.dict-checker summary');
+        assert(await summary.isVisible());
+        if(await p.locator('#dict-check-input').isVisible())await launch('.dict-checker summary');
+        await launch('.dict-checker summary');
+    }else if(shortcut)await launch('#jump-dict');
     else {
         assert(await p.isVisible('#dict-check-input'));
         await launch('#dict-check-input');
@@ -77,7 +83,7 @@ async function journey(b,w,h,scale,touch=false) {
     await p.keyboard.type('PURR');await key('Enter');
     await p.waitForFunction(()=>document.querySelector('#dict-check-result').textContent.includes('PURR'));
     await shot(p,name+'-dictionary');
-    if(shortcut)await launch('#jump-back');
+    if(shortcut||layout==='stack')await launch('#jump-back');
     else {
         assert(!await p.isVisible('#jump-back'),'The whole board and field share a screen.');
         await key('Escape');

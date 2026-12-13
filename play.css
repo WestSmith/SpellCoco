@@ -263,7 +263,7 @@ body.strong-ink {--ink-soft:white;--ink-dim:#ede9ff;--ink-faint:#ddd6ff;--bg-bor
     }
     @media (max-width:420px) and (max-height:650px) {
         .logo,.round-pips {display:none}
-        .round-indicator-row {position:absolute;top:calc(18px + env(safe-area-inset-top));left:56px}
+        .round-indicator-row {position:absolute;top:calc(18px + env(safe-area-inset-top));left:68px}
         #round-indicator {letter-spacing:.035em;font-size:clamp(.85rem,4.3vw,1rem)}
         header:has(#timer-display:not(.hidden),#net-pill:not(.hidden)) .mark-sm {visibility:hidden}
         @container duel (max-width:17.6rem){

@@ -106,7 +106,7 @@
 #app[data-snug][data-closer=usual] .round-indicator-row {display:none}
 #app[data-snug] .action-zone {padding-block:5px 9px;gap:6px;--zone-pad:7px}
 #app[data-snug] .action-zone .coco-row {margin-block:2px}
-#app[data-snug] #zoomies-desc {
+#app[data-snug] :is(#zoomies-desc,#zoomies-need) {
     position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
 }
 #app[data-snug] .ability-bar .btn-ability::before {display:none}
@@ -667,7 +667,6 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
     font:580 1.08rem/1.25 var(--rounded);color:var(--ink);cursor:pointer
 }
 #room-pointers small {display:block;margin-top:.3em;color:var(--ink-soft);font:500 1rem/1.36 var(--reading)}
-#room-pointers input {width:1.35em;height:1.35em;accent-color:#904fd1;flex:none;margin:0;font:inherit}
 #app {
     --print:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><ellipse cx='4' cy='10' rx='2.6' ry='3.5' transform='rotate(-20 4 10)'/><ellipse cx='9' cy='5.5' rx='2.55' ry='3.5'/><ellipse cx='15.5' cy='5.5' rx='2.55' ry='3.5'/><ellipse cx='20' cy='10' rx='2.6' ry='3.5' transform='rotate(20 20 10)'/><path d='M4 18Q4 15 9 11Q12 9 15 11Q20 15 20 18Q20 23 15 21Q12 20 9 21Q4 23 4 18'/></svg>")
 }
@@ -713,11 +712,16 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
     content:"";position:absolute;left:-6px;height:46%;top:27%;width:1px;background:var(--rule)
 }
 #app .coco-row .btn-coco:disabled {
-    background:transparent;border-color:transparent;box-shadow:none;color:var(--desk-muted)
+    background:#30295285;border-color:#8d83bd70;box-shadow:none;color:var(--desk-muted)
 }
-#app .coco-row:not(.hidden)+.coco-row:not(.hidden):has(.btn-coco:disabled) {position:relative}
-#app .coco-row:has(.btn-coco:disabled):not(.hidden)+.coco-row:not(.hidden):has(.btn-coco:disabled)::before {
-    content:"";position:absolute;inset:-5px var(--desk-inset) auto;height:1px;background:var(--rule)
+#app .btn-coco:disabled :is(.coco-paw-slot,.coco-zoom-slot) {filter:saturate(.55)}
+.coco-need:empty {display:none}
+/* Preserve the full explanation for speech and the tooltip. Show why
+   the action is unavailable in its place when there is only one line. */
+@container (max-width:36em) {
+    .btn-coco .coco-desc:has(+ .coco-need:not(:empty)) {
+        position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
+    }
 }
 #app .action-zone .btn-replay.fresh {color:#fff0bb}
 #app .action-zone .btn-replay:hover {background:#382f76;border-color:#c0b1ff}
@@ -905,7 +909,7 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
     @container sidebar (min-width:34em) {
         /* Coco’s two constellations brighten together on a recognised word.
            Give the text its full width before sizing either margin. */
-        body:not(.strong-ink) #app[data-closer=usual]:not([data-snug]) #word-area:has(#word-display:not(.long,.very-long,.empty)):not(:has(.add-word-btn,.inline-note)) {
+        body:not(.strong-ink) #app[data-closer=usual]:not([data-snug]) #word-area:has(#word-display:not(.long,.very-long)):not(:has(.add-word-btn,.inline-note)) {
             --cat:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 82' fill='none'><g stroke='%23f7c6fc' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'><path d='M25 35 23 9 43 24 55 22 68 24 88 9 86 35 90 46 79 61 56 69 33 61 21 46Z M10 39 33 46 M6 52 33 51 M102 39 80 46 M106 52 80 51'/></g><g fill='%23f7c6fc'><circle cx='43' cy='24' r='2.2'/><circle cx='68' cy='24' r='2.2'/><circle cx='21' cy='46' r='2.2'/><circle cx='33' cy='61' r='2.2'/><circle cx='56' cy='69' r='2.2'/><circle cx='79' cy='61' r='2.2'/><circle cx='90' cy='46' r='2.2'/><circle cx='55' cy='22' r='1.4'/><circle cx='10' cy='39' r='1.55'/><circle cx='6' cy='52' r='1.55'/><circle cx='102' cy='39' r='1.55'/><circle cx='106' cy='52' r='1.55'/><path d='M23 3 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M88 3 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M9 63 q1 3 4 4q-3 1-4 4q-1-3-4-4q3-1 4-4'/><path d='M102 19 q1 3 4 4q-3 1-4 4q-1-3-4-4q3-1 4-4'/></g><g stroke='%23fae0ff' stroke-width='1.6' stroke-linecap='round'><path d='M36 39q6 5 12 0M64 39q6 5 12 0 M56 49v4q-2 5-6 3 M56 53q2 5 6 3'/></g><path d='M52 48h8l-4 4z' fill='%23fae0ff'/></svg>");
             --paw:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 114 82' fill='none'><g stroke='%23c3ddff' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'><path d='M9 61 23 35 44 19 67 19 85 36 77 62 58 59 45 66 30 61 23 35M30 61 48 36 58 34 77 62 M30 61 45 66 M77 62 100 69 108 51'/></g><g fill='%23c3ddff'><circle cx='9' cy='61' r='1.4'/><circle cx='23' cy='35' r='2.2'/><circle cx='44' cy='19' r='2.2'/><circle cx='67' cy='19' r='2.2'/><circle cx='85' cy='36' r='2.2'/><circle cx='77' cy='62' r='2.2'/><circle cx='58' cy='59' r='2.2'/><circle cx='45' cy='66' r='2.2'/><circle cx='30' cy='61' r='2.2'/><circle cx='48' cy='36' r='2.2'/><circle cx='58' cy='34' r='2.2'/><circle cx='100' cy='69' r='1.8'/><circle cx='108' cy='51' r='1.1'/><path d='M44 13 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M67 13 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M23 29 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M85 30 q1 5 6 6q-5 1-6 6q-1-5-6-6q5-1 6-6'/><path d='M97 7 q1 3 4 4q-3 1-4 4q-1-3-4-4q3-1 4-4'/></g><g stroke='%23cce5ff' stroke-width='1.2'><ellipse cx='23' cy='35' rx='7' ry='9' transform='rotate(-25 23 35)'/><ellipse cx='44' cy='19' rx='7' ry='10' transform='rotate(-8 44 19)'/><ellipse cx='67' cy='19' rx='7' ry='10' transform='rotate(8 67 19)'/><ellipse cx='85' cy='36' rx='7' ry='9' transform='rotate(25 85 36)'/></g></svg>");
             display:grid;
@@ -916,6 +920,7 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
             & > #watch-name {grid-row:1}
             & > #word-display {grid-row:2}
             & > #score-preview {grid-row:3}
+            &:has(#word-display.empty) {--map-strength:.28}
             /* There is no caption above your own word. Eliminate its
                row and gap so Submit stays put on a dictionary match. */
             &:has(> #watch-name:empty) {
@@ -949,7 +954,7 @@ body:has(#coco-lounge.pause-sparkles) .tile-gem::before {animation-play-state:pa
     #app.watching #watch-name {display:none}
 }
 @media (min-width:840px) and (max-height:465px) {
-    #app[data-snug].watching #coco-attack-desc {display:none}
+    #app[data-snug].watching :is(#coco-attack-desc,#coco-attack-need) {display:none}
     #app[data-snug].watching .coco-row {margin:0}
 }
 /* A reading style may give every element the same large font, including

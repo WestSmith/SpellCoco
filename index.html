@@ -1571,6 +1571,7 @@
                     <span class="coco-title" id="zoomies-title">Zoomies</span>
                     <span class="cost"><span id="zoomies-cost">4</span><span class="ticon" aria-hidden="true"></span><span id="zoomies-unit" class="sr-only"> treats</span></span>
                     <span class="coco-desc" id="zoomies-desc">Reroll every letter</span>
+                    <span class="coco-desc coco-need" id="zoomies-need"></span>
                 </button>
             </div>
             <div class="coco-row" id="coco-zone">
@@ -1579,6 +1580,7 @@
                     <span class="coco-title" id="coco-attack-title">Coco Attack</span>
                     <span class="cost"><span id="coco-attack-cost">4</span><span class="ticon" aria-hidden="true"></span><span id="coco-attack-unit" class="sr-only"> treats</span></span>
                     <span class="coco-desc" id="coco-attack-desc">Start a 35s timer</span>
+                    <span class="coco-desc coco-need" id="coco-attack-need"></span>
                 </button>
             </div>
             <!-- Replay follows the abilities in both reading and tab order. -->
@@ -1657,13 +1659,13 @@
         </div>
         <div class="home-extras">
             <button id="home-join" class="plain" onclick="Home.mode('join')">Join a room</button>
-            <button id="open-practice" class="quiet-link" onclick="Practice.open()">Practice a turn</button>
-            <button id="open-favourites" class="quiet-link hidden" onclick="Stories.library()">Favourites</button>
+            <button id="open-practice" class="plain" onclick="Practice.open()"><span>Practice<span class="practice-tail"> a turn</span></span></button>
         </div>
         </div>
         <nav class="home-footer" aria-label="Game options">
             <button id="open-setup" onclick="Home.mode('local',true)">Game setup</button>
             <button id="open-album" onclick="Album.open()">History</button>
+            <button id="open-favourites" class="hidden" onclick="Stories.library()">Favourites</button>
             <button id="home-comfort" onclick="document.getElementById('modal-comfort').classList.remove('hidden')" aria-haspopup="dialog" aria-controls="modal-comfort">Settings</button>
         </nav>
         <p class="app-version-start"><span class="app-version"></span></p>
@@ -1809,11 +1811,11 @@
             <h3 class="setup-head">Rules &amp; preferences</h3>
             <div class="options-list">
         <details class="settings-acc" id="rules-play">
-            <summary>Game settings</summary>
+            <summary>Treats &amp; sound</summary>
             <div class="acc-body">
             <div class="setting-row">
-                <span>Sound effects</span>
-                <label class="toggle-switch"><input type="checkbox" id="sound-toggle" aria-label="Sound effects" checked><span class="toggle-slider"></span></label>
+                <span>Game sounds</span>
+                <label class="toggle-switch"><input type="checkbox" id="sound-toggle" aria-label="Game sounds" checked><span class="toggle-slider"></span></label>
             </div>
             <div class="setting-row">
                 <span>Starting treats</span>
@@ -1992,7 +1994,7 @@
             <p><strong id="room-me"></strong> <span id="room-mine"></span></p>
             <p><strong id="room-them"></strong> <span id="room-theirs"></span></p>
         </div>
-        <label id="room-pointers" class="hidden">
+        <label id="room-pointers" class="book-tick hidden">
             <input type="checkbox" id="point-preference" checked onchange="Pointing.allow(this.checked)">
             <span>Share tile pointers<small>For this visit, show each other a paw print on one tile. It won’t play a letter or cost treats.</small></span>
         </label>
@@ -2045,13 +2047,13 @@
                 <h3>Keith &amp; Shawn</h3>
                 <p class="book-info" id="pair-quick-help"></p>
                 <button type="button" class="book-button" id="pair-quick" aria-describedby="pair-quick-help">Always save our games</button>
-                <button type="button" class="quiet-link" id="pair-other">Other history options</button>
+                <button type="button" class="plain" id="pair-other">Other history options</button>
             </div>
             <div id="pair-choices">
                 <label for="pair-select" class="book-label">Which history?</label>
                 <select id="pair-select"></select>
                 <label class="book-tick hidden" id="pair-reverse-row"><input type="checkbox" id="pair-reverse"><span id="pair-reverse-label">Switch sides</span></label>
-                <label class="book-tick hidden" id="pair-classic-row"><input type="checkbox" id="pair-classic"><span>Add our games to the Keith &amp; Shawn record on this device <small>Both players must agree. Matching names in other browsers can’t change these totals.</small></span></label>
+                <label class="book-tick hidden" id="pair-classic-row"><input type="checkbox" id="pair-classic"><span>Include saved games in the Keith &amp; Shawn record <small>Only on this device, and only if you both agree to keep a history. Names alone can’t change your totals.</small></span></label>
             </div>
             <div id="pair-local">
                 <p class="book-info" id="pair-slots"></p>
@@ -2410,7 +2412,7 @@ function showPrice(id,label,cost,description=''){
 }
 // The paw, verb, explanation and cost are one press target. Keep its
 // identity (and keyboard focus) while the other seat edits their word.
-function showCocoAction(id,key,label,cost,explanation){
+function showCocoAction(id,key,label,cost,explanation,balance=cost){
     const button=document.getElementById(id);
     const put=(slot,value)=>{
         const el=document.getElementById(key+'-'+slot);
@@ -2422,7 +2424,11 @@ function showCocoAction(id,key,label,cost,explanation){
     put('cost',String(cost));
     put('unit',cost===1?' treat':' treats');
     put('desc',explanation);
-    if(button.title!==explanation)button.title=explanation;
+    const missing=cost-balance;
+    const reason=missing>0?missing+' more treat'+(missing===1?'':'s')+' needed':'';
+    if(document.getElementById(key+'-need'))put('need',reason);
+    const tip=reason?explanation+' · '+reason:explanation;
+    if(button.title!==tip)button.title=tip;
 }
 
 // ===================== v33: storage helpers =====================
@@ -6732,9 +6738,10 @@ class Game{
         showPrice('btn-time','+'+CONFIG.bonusTime+'s',CONFIG.costs.time,'Add '+CONFIG.bonusTime+' seconds');
         const sharedScreen=NET.mode==='local'&&!solo;
         showCocoAction('btn-zoomies','zoomies',sharedScreen?`${p.name}’s Zoomies`:'Zoomies',
-            CONFIG.costs.zoomies||4,'Reroll every letter');
+            CONFIG.costs.zoomies||4,'Reroll every letter',p.gems);
         showCocoAction('btn-coco','coco-attack',sharedScreen?`${np.name}’s Coco Attack`:'Coco Attack',
-            CONFIG.cocoAttackCost,this.cocoTimerActive?`${p.name}’s timer is running`:`Limit ${p.name} to ${CONFIG.cocoAttackTime}s`);
+            CONFIG.cocoAttackCost,this.cocoTimerActive?`${p.name}’s timer is running`:`Limit ${p.name} to ${CONFIG.cocoAttackTime}s`,
+            this.cocoTimerActive?undefined:np.gems);
         if(keyboardAction&&!this.over&&!document.querySelector('.modal:not(.hidden)')){
             if(active.classList.contains('add-word-btn')){
                 const next=sp.querySelector('.add-word-btn');

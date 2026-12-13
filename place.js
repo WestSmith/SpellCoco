@@ -117,6 +117,13 @@ const Place = (() => {
             if(!panel.contains(checker)||bounds.top<Math.max(view.top,0)||bounds.bottom>Math.min(view.bottom,innerHeight))
                 scroll(input,'center');
         }
+        // In a single column the disclosure itself is the shortcut. Open
+        // and focus in the same gesture so a phone can raise its keyboard.
+        checker.querySelector('summary').addEventListener('click',e=>{
+            if(mode!=='stack'||checker.open||e.defaultPrevented||!here())return;
+            e.preventDefault();
+            openDictionary();
+        });
         function openScores(){
             if(!here())return;
             cursor=tileId();
@@ -333,6 +340,14 @@ const Place = (() => {
         // Measure at the top of the panel so scrolling never reshuffles controls.
         function shortcut(){
             const below=panel.contains(checker),field=checker.open?find('.dict-checker-row'):checker.querySelector('summary');
+            // Leave room directly under Submit for abilities or a shared
+            // pointer. Keep the return key inside the dictionary on phones.
+            if(mode==='stack'){
+                if(launch.contains(document.activeElement))(checker.open?input:field).focus({preventScroll:true});
+                launch.classList.add('hidden');
+                guide.classList.remove('hidden');
+                return;
+            }
             const limit=panel.getBoundingClientRect(),box=field.getBoundingClientRect();
             // The panel may hug its last row. A 1px border can measure
             // 0.995px at 150% display scaling with 67% browser zoom.

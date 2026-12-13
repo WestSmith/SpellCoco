@@ -31,6 +31,19 @@ test('visible and spoken prices stay together when costs change in a resumed gam
         assert.equal(c.els.get('zoomies-desc').textContent,'Reroll every letter');
     }
 });
+test('Coco’s two moves explain the correct player’s shortfall without changing the price or the timer',()=>{
+    const c=client();c.load(board());
+    c.run('CONFIG.costs.zoomies=6;CONFIG.cocoAttackCost=5;game.currentPlayer.gems=3;game.nonActivePlayer.gems=4;game.updateUI()');
+    const text=id=>c.els.get(id).textContent;
+    assert.equal(text('zoomies-need'),'3 more treats needed');
+    assert.equal(text('coco-attack-need'),'1 more treat needed');
+    assert.equal(text('zoomies-cost'),'6');
+    assert.equal(text('coco-attack-cost'),'5');
+    c.run('game.currentPlayer.gems=6;game.cocoTimerActive=true;game.updateUI()');
+    assert.equal(text('zoomies-need'),'');
+    assert.equal(text('coco-attack-need'),'');
+    assert.match(text('coco-attack-desc'),/timer is running/);
+});
 test('the watching player sees a live check on tap, extension, backtrack and clear without submitting',()=>{
     const c=client(()=>assert.fail('a preview cannot make a cloud request'));
     c.load(board(),watch+'buildTrie(["CAT"]);dictFileLoaded=true;document.getElementById("cfg-cloud-assist").checked=true');

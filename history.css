@@ -17,9 +17,9 @@
 .book-panel select {width:100%;min-width:0;max-width:100%;border:1px solid var(--purple-hi);background:var(--bg-input);color:white;padding:10px;font:inherit;min-height:46px;border-radius:10px;overflow:hidden;text-overflow:ellipsis}
 #pair-local,#pair-online {margin-top:14px}
 #pair-quick-box {border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
-#pair-quick-box .book-button {margin:2px 0 6px}
+#pair-quick-box .book-button {margin:2px 0 12px}
 #pair-quick-box:not(.hidden)~#pair-online {margin-top:0}
-#pair-other {display:block;margin:auto;min-height:44px}
+#pair-other {display:block;margin:0 auto 10px;padding:8px 12px;width:100%}
 #auto-help {font:400 .95rem/1.27 var(--reading);margin-top:-4px;padding-bottom:3px}
 #auto-status:not(:empty) {color:var(--honey);font-weight:700;margin:6px 0}
 .book-tick {display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:12px 0;font-weight:700;cursor:pointer}
