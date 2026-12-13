@@ -124,8 +124,13 @@ async function room(browser){
     await next.waitForFunction(()=>game&&NET.connected&&NET.rev>=1);
     assert.deepEqual(await seat(next),[1,'Keith','Keith']);
     assert.deepEqual(await state(next),saved);
+    if(!oldRelay){
+        assert.equal(await next.evaluate(()=>NET.oppPresent),true);
+        assert.equal(await next.getAttribute('.pdot[data-pi="0"]','aria-label'),'Shawn — online');
+    }
     assert.deepEqual(await next.evaluate(()=>[AutoHistory.profile(),!!AutoHistory.saved(),!!Partners.linked(),!!Records.binding(game.id),Records.pairs().length]),['',false,false,false,0]);
     await next.reload();await next.waitForFunction(()=>game&&NET.connected);
+    if(!oldRelay)assert.equal(await next.evaluate(()=>NET.oppPresent),true);
     assert.deepEqual(await seat(next),[1,'Keith','Keith']);
     assert.deepEqual(await state(next),saved);
     console.log('Active seat protected. Fresh browser reclaimed the same seat, score, turn and gems after close. No history transfer.');
@@ -144,6 +149,7 @@ async function room(browser){
     await occupied(other,1,'Keith');
     assert.equal(await other.innerText('#join-as-0'),'Rejoin as Shawn');
     await other.press('#join-as-0','Enter');await other.waitForFunction(()=>game&&NET.connected);
+    if(!oldRelay)assert.equal(await other.getAttribute('.pdot[data-pi="1"]','aria-label'),'Keith — online');
     assert.deepEqual(await seat(other),[0,'Shawn','Shawn']);assert.deepEqual(await state(other),saved);
     assert(!frames.some(m=>['stats','customs','bond'].includes(m.type)&&m.op!=='grant'));
     await Promise.all([next.close(),other.close()]);

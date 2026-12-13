@@ -80,6 +80,22 @@ test('only a watching chooser is notified of a departure, new arrival or rename'
     assert.deepEqual(reader.messages,[]);
 });
 
+test('welcome gives the later arrival the current opponent status without disclosing it on refusal',async()=>{
+    const {r,reader,shawn,keith}=setup();
+    await send(r,reader,{op:'hello',name:'Shawn',dev:'other'});
+    assert.equal(reader.messages.pop().opponentConnected,undefined);
+    await send(r,reader,{op:'hello',name:'Outside',dev:'other'});
+    assert.equal(reader.messages.pop().opponentConnected,undefined);
+    await send(r,shawn,{op:'hello',name:'Shawn',dev:'b'});
+    assert.equal(shawn.messages.pop().opponentConnected,true);
+    keith.serializeAttachment({...r.info(keith),last:Date.now()-60000});
+    await send(r,shawn,{op:'hello',name:'Shawn',dev:'b'});
+    assert.equal(shawn.messages.pop().opponentConnected,false);
+    r.state.getWebSocketAutoResponseTimestamp=s=>s===keith?new Date():null;
+    await send(r,shawn,{op:'hello',name:'Shawn',dev:'b'});
+    assert.equal(shawn.messages.pop().opponentConnected,true);
+});
+
 test('a single host and an empty room report only the seats that exist',async()=>{
     const {r,db,reader}=setup();
     db.set('seats',[{name:'Keith',dev:'a'}]);

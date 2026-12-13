@@ -20,6 +20,8 @@ and only reduces storage writes.
 The rejoin screen can send `peek` with `watch: true`. Its `roster` includes
 one `connected` boolean per name. While the read-only socket is open, a
 `rosterchange` signal tells it to check again when someone enters or leaves.
+A successful `welcome` also includes `opponentConnected` when there is an
+opponent, so both players can show the correct status after a rejoin.
 A watcher has no seat or access to private game or partner messages. The
 choice is advisory and `hello` always checks the live seat again. Ordinary
 peeks, saved room status and the stored room format are unchanged. Older

@@ -5,6 +5,7 @@ Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 SPELLCOCO v107.5 — Rejoin with your name
 
 - Connected players appear in grey with “Already connected”. Only available players can be selected.
+- When you return, the dot beside your opponent’s name shows whether they’re already online.
 - Open the invitation in your new browser. Once your last move saves, close the old game tab. Your name becomes available here automatically. Choose it to return.
 
 SPELLCOCO v107.4 — Room to play

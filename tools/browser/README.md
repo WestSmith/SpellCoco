@@ -14,7 +14,7 @@ export PORT=4483 LEGACY_PORT=4482 AXE=1 SHOTS="$LAB/images"
 mkdir -p "$LAB/v102" "$LAB/v107.3" "$LAB/v107.5"
 git archive safety/v102-main | tar -x -C "$LAB/v102"
 git archive review/v107.3 | tar -x -C "$LAB/v107.3"
-git archive review/v107.5 | tar -x -C "$LAB/v107.5"
+git archive review/v107.5-final | tar -x -C "$LAB/v107.5"
 node tools/preview.mjs --root "$SNAPSHOT_ROOT" --port "$PORT" --data "$LAB/rooms" \
     --legacy-root "$LAB/v102" --legacy-port "$LEGACY_PORT" &
 preview_pid=$!

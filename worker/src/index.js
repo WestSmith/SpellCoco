@@ -226,6 +226,15 @@ export class Room {
   liveSeat(ws, info, now) {
     return ws.readyState === OPEN && seated(info) && !info.retired && this.lastSeen(ws, info) > now - LIVE_MS;
   }
+  connectedSeats(seats) {
+    const now = Date.now();
+    const connected = seats.map(() => false);
+    for (const s of this.sockets()) {
+      const player = this.info(s);
+      if (this.liveSeat(s, player, now) && seats[player.seat]) connected[player.seat] = true;
+    }
+    return connected;
+  }
   // A name chooser only needs to know when to repeat its read-only peek.
   // No seat, match or partner information goes in this signal.
   rosterChanged() {
@@ -461,7 +470,10 @@ export class Room {
     // Cached clients ignore head and keep their existing revision/turn checks.
     const rev = await this.rev(), head = seat === -1 ? null : (await this.state.storage.get("moveHead")) || null;
     if (!latest()) return;
-    this.send(ws, { type: "__a", op: "welcome", seat, full: seat === -1, names: seats.map((s) => s ? s.name : null),
+    // Only the earlier arrival receives the peer event below. The returning
+    // player needs the other seat's current status on the first board too.
+    const presence = seatIndex(seat) && seats[1 - seat] ? { opponentConnected: this.connectedSeats(seats)[1 - seat] } : {};
+    this.send(ws, { type: "__a", op: "welcome", seat, full: seat === -1, names: seats.map((s) => s ? s.name : null), ...presence,
       state: seat === -1 ? null : game, config: seat === -1 ? null : config, rev, caps: CAPS, head });
     if (seat !== -1 && ws.readyState === OPEN) {
       const info = this.info(ws);
@@ -488,13 +500,7 @@ export class Room {
     // Never return device IDs, timestamps or the pairing attachments.
     const info = this.info(ws);
     if (m?.watch === true && info && !seated(info) && !info.retired) {
-      const now = Date.now();
-      const connected = seats.map(() => false);
-      for (const s of this.sockets()) {
-        const player = this.info(s);
-        if (this.liveSeat(s, player, now) && seats[player.seat]) connected[player.seat] = true;
-      }
-      status.connected = connected;
+      status.connected = this.connectedSeats(seats);
       if (!info.watch) this.setInfo(ws, { ...info, watch: true });
     }
     this.send(ws, { type: "__a", op: "roster", names: seats.map((s) => s ? s.name : null), full: seats.length >= 2, ...status });

@@ -3640,6 +3640,11 @@ function asyncWelcome(m){
     NET.seat=m.seat;NET.myIndex=m.seat;NET.connected=true;
     RoomJoin.joined();
     NET.oppName=(m.names&&m.names[1-m.seat])||null;
+    // The later arrival did not see the earlier player's connection event.
+    // Older relays omit this field. Never carry a dot over from another room.
+    NET.oppPresent=typeof m.opponentConnected==='boolean'?m.opponentConnected:undefined;
+    if(NET.oppPresent)document.getElementById('ingame-rejoin').classList.add('hidden');
+    updateNetDots();
     // v55: the relay roster owns who holds each seat — adopt it, and once BOTH
     // seats are filled, LOCK it so a later disconnect/rejoin can't change the name.
     if(m.names&&m.names[m.seat]){
