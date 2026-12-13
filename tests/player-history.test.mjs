@@ -88,6 +88,7 @@ test('a scorecard prints player and word text literally and creates just one con
     assert.match(html,/&lt;i&gt;COCO&lt;\/i&gt;/);
     assert.equal(html.match(/aria-label="Define /g).length,1);
     assert.match(html,/aria-label="Define PIETY"/);
-    assert.equal(html.match(/<i>[A-Z]<\/i>/g).length,5);
+    assert.equal([...html.matchAll(/<i data-letter="([A-Z])"><\/i>/g)].map(m=>m[1]).join(''),'PIETY');
+    assert.match(html,/<span class="sr-only">PIETY<\/span>/);
     assert.match(html,/class="score-letters" data-length="5" aria-hidden="true"/);
 });

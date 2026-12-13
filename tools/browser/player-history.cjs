@@ -78,6 +78,9 @@ async function check(b,w,h,style=''){
     const dialog=p.locator('#modal-history'),active=selector=>p.evaluate(s=>document.activeElement.matches(s),selector);
     assert.doesNotMatch(await dialog.innerHTML(),/WASHING|SWINGING|J→G/);
     assert(await active('.history-heading button'));
+    const label=await p.getByRole('button',{name:'Define PIETY',exact:true}).evaluate(e=>
+        [...e.querySelectorAll('i')].map(i=>getComputedStyle(i,'::before').content.replace(/["']/g,'')).join(''));
+    assert.equal(label,'PIETY','Visible letters match the spoken word');
     if(process.env.AXE)await audit(p);
     await key('Tab');assert(await active('.history-replay'));
     await key('Enter');assert.equal(await p.textContent('#replay-sub'),'Round 1');
