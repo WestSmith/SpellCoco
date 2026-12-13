@@ -88,9 +88,7 @@ button.word-tag {color:var(--gold-hi);border:1px solid currentColor;min-height:3
     width:30rem;max-width:100%;max-height:100%;padding:clamp(14px,4vw,1.5rem);
     text-align:left;font:400 1rem/1.4 var(--reading);font-variant-numeric:tabular-nums;
     overflow-wrap:anywhere;color:var(--ink-soft);container:sheet / inline-size;
-    background:radial-gradient(ellipse 87% 47% at 6% 0%,#a02e8149,transparent 87%) padding-box,
-        radial-gradient(ellipse 96% 42% at 84% 0%,#4e66e038,transparent 84%) padding-box,
-        linear-gradient(145deg,#211945,#161336 60%,#100f2c) padding-box,var(--rail) border-box;
+    background:var(--surface) padding-box,var(--flag-gradient) border-box;
 }
 .turn-sheet .sheet-head {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center}
 .turn-sheet .sheet-head h3 {font:600 1.6rem/1.2 var(--rounded);color:white;margin:0;text-wrap:balance}

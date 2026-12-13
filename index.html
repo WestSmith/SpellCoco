@@ -539,15 +539,10 @@
             background:
                 linear-gradient(var(--bg-panel),var(--bg-panel)) padding-box,
                 var(--flag-gradient) border-box;
-            box-shadow:
-                0 0 42px rgba(180,105,224,0.22),
-                inset 0 2px 14px rgba(0,0,0,0.5),
-                0 6px 0 var(--bg-void);
-            animation:framePulse 6s ease-in-out infinite;
-        }
-        @keyframes framePulse{
-            0%,100%{box-shadow:0 0 38px rgba(255,61,146,0.2), 0 0 70px rgba(77,128,255,0.08), inset 0 2px 14px rgba(0,0,0,0.5), 0 6px 0 var(--bg-void);}
-            50%{box-shadow:0 0 58px rgba(180,105,224,0.3), 0 0 100px rgba(77,128,255,0.14), inset 0 2px 14px rgba(0,0,0,0.5), 0 6px 0 var(--bg-void);}
+            /* The board scrolls inside a rectangular panel. Light the
+               rounded rim from within so no halo stops at the scrollport. */
+            box-shadow:inset 0 2px 14px rgba(0,0,0,.5),inset 0 0 28px #b469e029,
+                0 5px 0 var(--bg-void);
         }
         /* Corner flag accents — tiny 3-stripe decorations */
         .grid-frame::before,.grid-frame::after{
@@ -558,7 +553,7 @@
                 var(--purple) 33.33%, var(--purple) 66.66%,
                 var(--blue) 66.66%, var(--blue) 100%);
             border-radius:2px;
-            box-shadow:0 0 8px rgba(180,105,224,0.5);
+            box-shadow:inset 0 1px 0 #ffffff40;
         }
         .grid-frame::before{top:-9px;left:14px}
         .grid-frame::after{bottom:-9px;right:14px}
