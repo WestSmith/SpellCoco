@@ -149,6 +149,14 @@ async function local(b){
     assert.equal(await p.evaluate(()=>Records.book().baseline.games),17);
     assert.equal(await p.evaluate(()=>Records.pair(game.id).rows.length),1);
     await p.click('#finish-home');await p.click('#open-album');
+    const records=await p.evaluate(()=>{
+        const pair=Records.totals(Records.get(document.querySelector('#album-select').value));
+        return {
+            shown:[...document.querySelectorAll('.album-standings .album-count')].map(n=>n.textContent),
+            actual:[STATS.wins.Keith+' – '+STATS.wins.Shawn,pair.a+' – '+pair.b]
+        };
+    });
+    assert.deepEqual(records.shown,records.actual,'Keep the all-time record and the selected pair distinct');
     await shot(p,'album-regular');await check(p);await p.click('#album-close');
     await p.click('#play-friend');await p.click('#pass-play');
     await p.fill('#seat1-guest-name','Keith');await p.fill('#seat2-guest-name','Shawn');

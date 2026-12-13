@@ -391,16 +391,34 @@ const Album = (() => {
         b.type='button';b.onclick=fn;return b;
     }
     const games=n=>n+' game'+(n===1?'':'s');
+    // Keep a pair's wins and the all-time wins visually comparable while
+    // identifying which games contribute to each. Draws count once.
+    function standings(label,names,a,b,draws){
+        const head=node('h3','album-standings');
+        head.append(node('span','eyebrow',label),
+            node('span','album-name',names[0]),node('strong','album-count',a+' – '+b),
+            node('span','album-name',names[1]));
+        if(draws)head.append(node('span','album-draws',draws+(draws===1?' draw':' draws')));
+        return head;
+    }
+    function replayKey(cls,text,story){
+        const key=button(cls+' album-replay',text,()=>Stories.open(story));
+        key.setAttribute('aria-label','Revisit '+text);
+        return key;
+    }
     function legacy(container,base){
         if(!STATS.games&&!STATS.coco?.games)return;
         const card=node('section','old-total');
-        card.append(node('h3','','The record on this device'));
         if(STATS.games){
-            card.append(node('strong','',statsRecordLine()));
+            card.append(standings('All-time wins on this device',['Keith','Shawn'],STATS.wins.Keith||0,STATS.wins.Shawn||0,STATS.draws));
             if(base&&base.games>0)card.append(node('p','book-info','Includes '+games(base.games)+' from before pairing. Those totals have no individual replays.'));
             else if(!base)card.append(node('p','book-info',games(STATS.games)+' recorded before pairing. These totals stay here.'));
             const best=STATS.bestWord;
-            if(best&&cleanWordStr(best.word))card.append(node('p','book-info','Best · '+best.word+' · '+best.score+' points'));
+            if(best&&cleanWordStr(best.word)){
+                const record=node('p','album-record');
+                record.append(node('span','','Best word'),node('strong','',best.word),node('b','',best.score+' pts'));
+                card.append(record);
+            }
             for(const name of ['Keith','Shawn']){
                 const favourites=Object.entries(STATS.wc?.[name]||{}).filter(([w,n])=>w===cleanWordStr(w)&&Number.isSafeInteger(n)&&n>1).sort((a,b)=>b[1]-a[1]);
                 if(favourites.length)card.append(node('p','book-info',name+' often plays '+favourites.slice(0,3).map(([w,n])=>w+' × '+n).join(' · ')));
@@ -408,7 +426,7 @@ const Album = (() => {
         }
         if(STATS.coco?.games){
             const {wins,draws=0,games:count}=STATS.coco,cat=wins.Coco||0;
-            card.append(node('p','', 'Solo · You '+(count-cat-draws)+' – '+cat+' Coco'+(draws?' · '+draws+' tied':'')));
+            card.append(standings('Solo wins on this device',['You','Coco'],count-cat-draws,cat,draws));
         }
         container.append(card);
     }
@@ -441,8 +459,8 @@ const Album = (() => {
         box.replaceChildren();if(!p)return;
         const scores=Records.totals(p);
         const card=node('section','album-scores');
-        card.append(node('span','eyebrow',games(scores.games)+' together'),node('h3','',Records.line(p)));
-        if(p.classic)card.append(node('p','book-info','These games also count toward this device’s household record.'));
+        card.append(standings('Wins · '+games(scores.games)+' together',p.names,scores.a,scores.b,scores.draws));
+        if(p.classic)card.append(node('p','book-info','Included in the all-time record on this device.'));
         box.append(card);
         if(!p.rows.length){box.append(node('p','book-info','This page will fill in after the first game.'));return}
         const picks=p.rows.map((r,i)=>({...r,i:i+1,pick:Picks.clean(r.pick)}));
@@ -451,8 +469,11 @@ const Album = (() => {
         if(best){
             const {first,reply}=best.pick;
             const top=button('album-pick','',()=>Stories.open(best.pick));
-            top.append(node('span','eyebrow','A play to remember'),node('strong','',(first?first.word+' → ':'')+reply.word),
-                node('span','',reply.name+' · '+reply.score+' pts · '+reply.gems+' treat'+(reply.gems===1?'':'s')+'   ▶'));
+            const icon=node('span','watch-symbol'),description=node('span','album-story');
+            icon.setAttribute('aria-hidden','true');
+            description.append(node('span','eyebrow','A play to remember'),node('strong','',(first?first.word+' → ':'')+reply.word),
+                node('span','',reply.name+' · '+reply.score+' pts · '+reply.gems+' treat'+(reply.gems===1?'':'s')));
+            top.append(description,icon);
             box.append(top);
         }
         const favs=node('section','album-words');
@@ -460,15 +481,16 @@ const Album = (() => {
         for(const i of [0,1]){
             const list=Records.favourites(p,i).slice(0,4);
             if(!list.length)continue;
-            const line=node('div','album-favs');line.append(node('strong','',p.names[i]));
+            const line=node('div','album-favs'),terms=node('div','album-terms');
+            line.append(node('strong','',p.names[i]),terms);
             for(const [word,n] of list){
                 const example=Records.revisit(p,i,word);
                 const text=word+(n>1?' × '+n:'');
                 if(example){
-                    const b=button('word-tag',text+' ▶',()=>Stories.open(example));
+                    const b=replayKey('word-tag',text,example);
                     b.setAttribute('aria-label','Revisit '+word+' · played '+n+(n===1?' time':' times'));
-                    line.append(b);
-                }else line.append(node('span','word-tag',text));
+                    terms.append(b);
+                }else terms.append(node('span','word-tag',text));
             }
             favs.append(line);
         }
@@ -479,8 +501,7 @@ const Album = (() => {
         const message=gap===0?'No points between you':(closest.a>closest.b?p.names[0]:p.names[1])+' by '+gap+' point'+(gap===1?'':'s');
         box.append(node('p','close-score',closest.a+' – '+closest.b+' · '+message));
         if(closest.pick&&closest!==best){
-            const title='Revisit '+closest.pick.reply.word+' ▶';
-            box.append(button('word-tag',title,()=>Stories.open(closest.pick)));
+            box.append(replayKey('word-tag',closest.pick.reply.word,closest.pick));
         }
         const past=node('details','album-games');
         past.append(node('summary','',picks.length===1?'Game score':'All '+games(picks.length)));
@@ -494,10 +515,12 @@ const Album = (() => {
             let first=null;
             for(const r of picks.slice(offset,offset+25)){
                 const row=node('div','album-row');
-                row.append(node('span','',r.a+' – '+r.b));
+                const result=node('span','game-result');
+                result.append(node('b','',r.a),' – ',node('b','',r.b));
+                row.append(result);
                 if(r.pick){
-                    const play=button('view-play',r.pick.reply.word+' ▶',()=>Stories.open(r.pick));
-                    play.setAttribute('aria-label','Revisit '+r.pick.reply.word+' · '+r.a+' to '+r.b);
+                    const play=replayKey('view-play',r.pick.reply.word,r.pick);
+                    play.setAttribute('aria-label','Revisit '+r.pick.reply.word+' · '+p.names[0]+' '+r.a+' to '+p.names[1]+' '+r.b);
                     row.append(play);
                 }else row.append(node('span','book-info','Score only'));
                 list.append(row);first||=row;offset++;
@@ -509,7 +532,7 @@ const Album = (() => {
     }
     function open(id){
         if(game&&!game.over)return;
-        el('modal-album').querySelector('.book-info').textContent=id?'On this browser · '+(Records.get(id)?.kind==='online'?'Online':'Pass & play'):'Private to this browser. Choose a pair to revisit a game.';
+        el('modal-album').querySelector('.book-info').textContent=id?'Saved in this browser · '+(Records.get(id)?.kind==='online'?'Online':'Pass & play'):'Saved in this browser.';
         el('modal-album').querySelector('.book-footer').classList.toggle('hidden',!!id);
         draw(id);el('modal-album').classList.remove('hidden');
     }

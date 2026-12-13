@@ -43,7 +43,7 @@
 #modal-gameover #pair-recap button {margin:0 0 4px;white-space:normal}
 #pair-score {color:#e9dcff;line-height:1.4;text-wrap:balance;font-weight:600}
 #modal-gameover #btn-replay-final {margin:0 0 1.5rem}
-#modal-gameover .watch-symbol::before {content:"";width:21px;height:21px;background:currentColor;mask:var(--play) center/contain no-repeat}
+:is(#modal-gameover,.album-pick) .watch-symbol::before {content:"";width:21px;height:21px;background:currentColor;mask:var(--play) center/contain no-repeat}
 
 /* The same order as the final score, with full turn replays right on the row. */
 .recap-section {text-align:left}
