@@ -386,7 +386,7 @@ const Paw = (() => {
             if(soundEnabled){initAudio();playPurr()}
             $('pet').classList.add('purring');
             put('announce',soundEnabled?'Coco purrs.':'Coco gives you a slow blink.');
-            petTimer=setTimeout(()=>$('pet').classList.remove('purring'),1500);
+            petTimer=setTimeout(()=>$('pet').classList.remove('purring'),petTime());
         };
         $('help').onclick=()=>guide(true);
         $('next').onclick=()=>go(step+1);

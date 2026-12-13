@@ -1,3 +1,68 @@
+// A normal click, including assistive activation, is always a short pet.
+// The long pet exists only when a prepared, seamless recording is present.
+function enableLongPets(){
+    if(document.getElementById('pet-sample')?.dataset?.loop!=='true')return;
+    let press=null;
+    function end(cancelled=false){
+        const h=press;
+        if(!h)return;
+        clearTimeout(h.delay);
+        press=null;h.live=false;
+        if(h.started){
+            h.end();
+            if(petVoice?.hold===h)stopRecordedPurr(true);
+        }else if(!cancelled&&h.key)h.el.click();
+    }
+    const cancel=()=>end(true);
+    for(const id of ['pet-home','coco-lounge']){
+        const el=document.getElementById(id);
+        el.title='Pet Coco. Hold or press and hold Space for a longer purr.';
+        el.setAttribute('aria-description',el.title);
+        let swallow=false;
+        function start(key,pointer){
+            if(press||el.classList.contains('purring'))return;
+            swallow=false;
+            if(soundEnabled)initAudio();
+            const h=press={key,pointer,el,live:true,end(){
+                el.classList.remove('purring','long-pet');
+                if(press===h)press=null;
+            }};
+            h.delay=setTimeout(()=>{
+                if(!h.live||!el.getClientRects().length||document.hidden)return cancel();
+                h.started=true;swallow=true;
+                el.classList.add('purring','long-pet');
+                if(soundEnabled&&soundVolume)playPurr(h);
+            },380);
+        }
+        el.addEventListener('pointerdown',e=>{
+            if(!e.isPrimary||e.button!==0)return;
+            start(false,e.pointerId);
+            if(press?.el===el)el.setPointerCapture?.(e.pointerId);
+        });
+        el.addEventListener('contextmenu',e=>{if(press?.el===el)e.preventDefault()});
+        el.addEventListener('click',e=>{
+            if(swallow&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+            swallow=false;
+        },true);
+        el.addEventListener('keydown',e=>{
+            if(e.key!==' ')return;
+            e.preventDefault();e.stopImmediatePropagation();
+            if(!e.repeat)start(true);
+        },true);
+        // WebKit can blur a keyboard-focused button on pointerdown. The
+        // captured pointer still owns that pet until release or cancellation.
+        el.addEventListener('blur',()=>{if(press?.el===el&&press.key)cancel()});
+        el.addEventListener('lostpointercapture',e=>{if(e.pointerId===press?.pointer)cancel()});
+    }
+    document.addEventListener('keyup',e=>{if(e.key===' '&&press?.key){e.preventDefault();end()}},true);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()},true);
+    document.addEventListener('pointerup',e=>{if(e.pointerId===press?.pointer)end()},true);
+    document.addEventListener('pointercancel',cancel,true);
+    window.addEventListener('blur',cancel);
+    window.addEventListener('pagehide',cancel);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+}
+
 // Home owns navigation. No Game exists until an explicit start or a room welcome.
 const Home = (() => {
     const el=id=>document.getElementById(id);
@@ -16,7 +81,7 @@ const Home = (() => {
             if(cat.classList.contains('purring'))return;
             if(soundEnabled){initAudio();playPurr()}
             cat.classList.add('purring');
-            setTimeout(()=>cat.classList.remove('purring'),1500);
+            setTimeout(()=>cat.classList.remove('purring'),petTime());
         };
         const saved=lsGet(key,null),cfg=lsGet('spellcoco.settings',null);
         // A returning household gets its familiar local setup immediately.

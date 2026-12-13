@@ -34,7 +34,7 @@ function gameHtml(html, host) {
   return page;
 }
 
-export async function listen({ root, port, project, WebSocketServer, relay }) {
+export async function listen({ root, port, project, WebSocketServer, relay, sample = '' }) {
   const wsServer = new WebSocketServer({ noServer: true, perMessageDeflate: false, maxPayload: 1024 * 1024 });
   let host, origin;
   const server = createServer((req, res) => {
@@ -50,7 +50,10 @@ export async function listen({ root, port, project, WebSocketServer, relay }) {
       const file = join(base, path);
       if (realpathSync(file) !== file) return fail(404);
       let bytes = readFileSync(file);
-      if (path === '/index.html') bytes = Buffer.from(gameHtml(bytes.toString(), host));
+      if (path === '/index.html') {
+        const html = gameHtml(bytes.toString(), host);
+        bytes = Buffer.from(sample ? html.replace('</body>', () => sample + '</body>') : html);
+      }
       if (path === '/sw.js') {
         // Keep the actual cache and lifecycle code, omit push listeners.
         const source = bytes.toString().replace(/^self\.addEventListener\(['"](?:push|notificationclick)['"],[\s\S]*?^\}\);/gm, '');

@@ -57,6 +57,7 @@ const Comfort = (() => {
     }
     function sound(on, edit = true) {
         soundEnabled = on;
+        if (!on) stopRecordedPurr();
         refresh();
         if (edit && on) initAudio(); else updateAudioPrompt();
         if (edit) write(setup, 'sound', on);
@@ -99,6 +100,7 @@ const Comfort = (() => {
     }
     function showVolume() {
         soundVolume = prefs.volume / 100;
+        updateRecordedPurr();
         el('volume-slider').value = el('comfort-volume').value = prefs.volume;
         el('volume-percent').textContent = prefs.volume + '%';
         for (const id of ['volume-slider', 'comfort-volume'])

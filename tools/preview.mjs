@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Local only. All client versions share one test relay, never one web origin.
-import { existsSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { createRequire } from 'node:module';
 import { makeRelay } from './preview/rooms.mjs';
 import { listen } from './preview/http.mjs';
+import { purrTag } from './preview/purr.mjs';
 
 const usage = `node tools/preview.mjs [--port 4173] [--root .] [--data <directory>]
                        [--legacy-root <snapshot> [--legacy-port 4174]]
-                       [--relay-root <snapshot>]
+                       [--relay-root <snapshot>] [--purr <mono.wav> [--loop-purr]]
 
 Paths resolve from the current directory. The default game is alongside this tool.
 The optional second client has a separate web origin and uses the same local rooms.
@@ -18,7 +19,7 @@ Without --data, each run gets a new temporary directory. See tools/preview/READM
 const string = { type: 'string' };
 const { values } = parseArgs({ options: {
   root: string, data: string, port: string, 'legacy-root': string, 'legacy-port': string,
-  'relay-root': string, help: { type: 'boolean', short: 'h' }
+  'relay-root': string, purr: string, 'loop-purr': { type:'boolean' }, help: { type: 'boolean', short: 'h' }
 }});
 if (values.help) { console.log(usage); process.exit(0); }
 
@@ -37,6 +38,11 @@ async function start() {
   const root = realpathSync(values.root || project);
   const port = portNumber(values.port ?? '4173');
   const clients = [{ name: 'Game', root, port }];
+  if (values.purr) {
+    const input = statSync(values.purr);
+    if (!input.isFile() || input.size > 768044) throw new Error('Use only a short trimmed purr.');
+    clients[0].sample = purrTag(readFileSync(values.purr), values['loop-purr']);
+  }
   if (values['legacy-root']) {
     const legacyPort = portNumber(values['legacy-port'] ?? (port && port + 1));
     if (port && legacyPort === port) throw new Error('The two clients need different ports.');
