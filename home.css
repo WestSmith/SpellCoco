@@ -333,6 +333,9 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 .moods .lw-preset-name {padding:0;width:100%;font-weight:620}
 #lobby .moods .choice-btn:focus-visible {outline:3px solid var(--honey);outline-offset:3px}
 @media (forced-colors:active) {
+    /* The shared mask icons opt out of palette substitution. Draw their
+       silhouettes with the same system ink as the button labels. */
+    #lobby :is(#home-back,#customize,.choice-btn.active,.btn-start:enabled)::before {color:ButtonText}
     #lobby .moods .choice-btn:focus-visible {outline-color:Highlight}
     #lobby .moods [aria-pressed=true] .lw-preset-name {text-decoration:underline}
 }

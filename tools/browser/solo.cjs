@@ -62,6 +62,8 @@ async function layout(browser){
     if(await p.evaluate(()=>navigator.userAgent.includes('Chrome/'))){
         await p.emulateMedia({forcedColors:'active'});
         assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.moods [aria-pressed=true] .lw-preset-name')).textDecorationLine),'underline');
+        assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#home-back,#customize,.moods .active,#modal-start .btn-start')]
+            .filter(b=>getComputedStyle(b,'::before').color!==getComputedStyle(b).color).map(b=>b.id)),[]);
         await shot(p,'forced-moods');
         await p.emulateMedia({forcedColors:'none'});
     }
