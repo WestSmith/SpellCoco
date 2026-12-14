@@ -1,14 +1,14 @@
 /* SpellCoco offline play and turn alerts. Pin versioned files together,
    refresh the dictionary in the background and prefer live pages with a
    three-second fallback. Leave cross-origin traffic to the browser. */
-const CACHE = 'spellcoco-v107.7';
-const SHELL = ['./', 'index.html', 'engine.js?v=v107.7', 'comfort.js?v=v107.7', 'play.css?v=v107.7', 'controls.css?v=v107.7',
-  'home.js?v=v107.7', 'practice.js?v=v107.7', 'home.css?v=v107.7', 'practice.css?v=v107.7',
-  'place.css?v=v107.7', 'place.js?v=v107.7', 'paw.css?v=v107.7', 'paw.js?v=v107.7',
-  'ledge.js?v=v107.7',
-  'picks.js?v=v107.7', 'stories.js?v=v107.7', 'stories.css?v=v107.7',
-  'history.js?v=v107.7', 'partners.js?v=v107.7', 'challenge.js?v=v107.7', 'history.css?v=v107.7', 'challenge.css?v=v107.7',
-  'backup.html', 'backup.css?v=v107.7', 'backup.js?v=v107.7',
+const CACHE = 'spellcoco-v107.8';
+const SHELL = ['./', 'index.html', 'engine.js?v=v107.8', 'comfort.js?v=v107.8', 'play.css?v=v107.8', 'controls.css?v=v107.8',
+  'home.js?v=v107.8', 'practice.js?v=v107.8', 'home.css?v=v107.8', 'practice.css?v=v107.8',
+  'place.css?v=v107.8', 'place.js?v=v107.8', 'paw.css?v=v107.8', 'paw.js?v=v107.8',
+  'ledge.js?v=v107.8',
+  'picks.js?v=v107.8', 'stories.js?v=v107.8', 'stories.css?v=v107.8',
+  'history.js?v=v107.8', 'partners.js?v=v107.8', 'challenge.js?v=v107.8', 'history.css?v=v107.8', 'challenge.css?v=v107.8',
+  'backup.html', 'backup.css?v=v107.8', 'backup.js?v=v107.8',
   'fonts/fonts.css', 'fonts/fredoka-latin-wght-normal.woff2',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-italic.woff2',
   'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-italic.woff2', 'manifest.json',
@@ -16,7 +16,7 @@ const SHELL = ['./', 'index.html', 'engine.js?v=v107.7', 'comfort.js?v=v107.7', 
   'apple-touch-icon-180.png', 'coco-mark.svg', 'custom_words.txt', 'dictionary.txt'];
 const SHELL_TIMEOUT = 3000;
 const installed = new Set(SHELL.map(p => new URL(p, self.location.href).href));
-const purr = new URL('coco-purr.wav?v=v107.7', self.location.href).href;
+const purr = new URL('coco-purr.wav?v=v107.8', self.location.href).href;
 
 // Bound the optional download so the game can install on a slow link.
 // The page also fetches the recording and allows more time for playback.

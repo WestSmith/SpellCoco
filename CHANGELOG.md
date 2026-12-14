@@ -2,6 +2,15 @@
 
 Newest first. The on-screen build label is `APP_VERSION` in `index.html`.
 
+SPELLCOCO v107.8 — Four ways to play Coco
+
+- Cozy prefers words of up to six letters. He keeps his treats, can still find a bonus and never swaps. He plays the same way whether you’re ahead or behind.
+- Playful gives you the original Cozy challenge, complete with clever swaps and a wink. Sleepy and Zoomies keep their familiar strategies.
+- Unfinished matches and pinned solo setups keep their original difficulty. A new game from Play Coco uses the gentler Cozy when Cozy is selected.
+- Change mood from the solo results screen, or choose Rematch to stay at the same level.
+- Reloading after Coco pays for a swap keeps that move and prevents a second charge. A damaged mood setting falls back to a playable choice.
+- The four faces fit in a row, a square or a list as text and screen size change. Keyboard and screen reader users can check the selection and hear how Coco plays.
+
 SPELLCOCO v107.7 — Coco on the ledge
 
 - Coco peeks over the logo with one paw hanging further down. His resting pose follows his white bib, pale orange stripes and white-tipped tail. He has different expressions at setup, during the game and at the finish.

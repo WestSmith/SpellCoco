@@ -38,8 +38,19 @@ Spell words by dragging through adjacent letters on a 5×5 board. Longer words e
 ## Three ways to play
 
 - **Local** — pass and play on one device.
-- **Solo** — take on Coco himself. Choose Sleepy, Cozy or Zoomies and he plays his own words.
+- **Solo** — take on Coco himself. Choose Sleepy, Cozy, Playful or Zoomies and he plays his own words.
 - **Online** — one player hosts and shares a room code, the other joins from any device. Take turns live or hours apart. The room holds the board. Supported installations can use turn alerts outside the local preview.
+
+## Choosing Coco’s mood
+
+| Mood | How he plays |
+|---|---|
+| Sleepy | Prefers little words and saves his treats. |
+| Cozy | Usually plays six letters or fewer, looks for bonuses and never swaps. |
+| Playful | Plays at the original Cozy strength and can swap a letter to find a big word. |
+| Zoomies | Usually plays the highest scoring word he can find and often swaps. |
+
+Coco plays on the same board with the same scoring rules as you. His choices do not depend on who is winning. Use **Change mood** after a solo match to try another level or **Rematch** to keep playing at the same difficulty. An unfinished game or a pinned solo setup from before v107.8 keeps the original Cozy strategy under the name **Playful**.
 
 ## Features
 

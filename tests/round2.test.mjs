@@ -215,7 +215,7 @@ test('Zoomies copy in the confirmation and README says multiplier positions chan
   assert.equal(changelog.match(/SPELLCOCO (v\d+(?:\.\d+)*)/)[1],html.match(/const APP_VERSION='(v\d+(?:\.\d+)*)'/)[1]);
 });
 
-for(const mood of ['sleepy','cozy','zoomies'])test(`Solo ${mood} completes a human and Coco turn without online operation tracking`,()=>{
+for(const mood of ['sleepy','cozy','playful','zoomies'])test(`Solo ${mood} completes a human and Coco turn without online operation tracking`,()=>{
   const st=initial();st.players[1].isCoco=true;st.players[1].mood=mood;
   st.tiles[1].char='A';st.tiles[2].char='T';
   const c=client();c.load(st,`NET.mode="local";CONFIG.solo={active:true,mood:"${mood}"};CONFIG.rounds=5;buildTrie(["CAT"]);`);

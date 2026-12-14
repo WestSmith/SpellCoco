@@ -37,6 +37,16 @@
 #modal-gameover #finish-rule {
     margin:.95em 0 1.1em;text-wrap:balance;color:#e0d7fa;font-size:1rem;line-height:1.4
 }
+@container finish (min-width:28em){
+    .finish-actions:has(#finish-mood:not(.hidden)) {grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.85fr)}
+}
+@container finish (max-width:28em){
+    .finish-actions:has(#finish-mood:not(.hidden)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .finish-actions:has(#finish-mood:not(.hidden)) #btn-rematch {grid-column:1/-1}
+}
+@container finish (max-width:16em){
+    .finish-actions:has(#finish-mood:not(.hidden)) {grid-template-columns:minmax(0,1fr)}
+}
 .finish-actions {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:0 auto 20px}
 #modal-gameover .finish-actions button {font-size:1.15rem;margin:0;padding:10px;width:100%;max-width:none;white-space:normal}
 #modal-gameover #pair-recap {gap:8px 1rem;margin:-3px 0 16px}

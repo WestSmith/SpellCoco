@@ -268,9 +268,44 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #online-join-panel #join-return button:focus-visible {outline-offset:3px}
 #online-join-panel #join-change {display:block;margin:7px auto -4px;color:#b2caff}
 #lobby .setup-head {font:600 1.23rem/1.2 var(--rounded);color:var(--coco-cream);margin:0 0 12px}
+/* Follow the width of the solo form. In full setup the form can be
+   half the width of the sheet. Older cached pages have three faces. */
+#modal-start .launch-sheet:has(#lobby:not(.hidden) #setup-panel.simple[data-mode=solo] #mood-playful) {
+    width:min(max(636px,39rem),100%)
+}
+/* Keep the two actions in keyboard order and in view on a short screen.
+   Only the plain grouping divs participate in this grid. */
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px 12px;
+}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) :is(.settings-section,.setup-body) {display:contents}
+#setup-panel.simple[data-mode=solo] :is(#solo-panel,#lobby-unlock-audio) {grid-column:1/-1}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) .settings-section::after {display:none}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) #customize {
+    margin:0;justify-content:center;text-align:center;gap:.45em;padding:6px;border-radius:var(--control-radius);
+    box-shadow:0 3px var(--control-lip);overflow-wrap:anywhere
+}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) .start-row::before,
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) .start-row::after {display:none}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) #customize::after {display:none}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) .start-row {margin:0;padding:0;border:0;gap:0}
+#setup-panel.simple[data-mode=solo]:has(#mood-playful) .btn-start {width:100%;height:100%;padding-inline:6px;max-width:none}
+@container (max-width:22rem){
+    #setup-panel.simple[data-mode=solo]:has(#mood-playful) {gap:12px 9px;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+    #setup-panel.simple[data-mode=solo] #customize::before {display:none}
+}
+@container (max-width:13rem){
+    #setup-panel.simple[data-mode=solo]:has(#mood-playful) {grid-template-columns:minmax(0,1fr)}
+}
 #lobby #mood-heading {margin:17px 0 10px}
+#solo-panel {container:solo / inline-size}
+#lobby #mood-description {
+    display:grid;align-items:center;min-height:2.6em;margin:16px auto 0;max-width:44ch;
+    text-align:center;text-wrap:balance;color:var(--ink);font:500 1.06rem/1.3 var(--reading)
+}
 .mode-grid,.moods {display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,47%)),1fr))}
 .moods {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.moods:has(#mood-playful) {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .side-toggle {display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:min(250px,100%)}
 .lw-presets {display:grid;gap:10px}
 #lobby :is(.side-btn,.choice-btn,.lw-preset-btn) {
@@ -293,10 +328,16 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
 #lobby .side-btn.active::before {margin-right:.17em}
 .lw-preset-name {display:block;padding-right:1.05em}
 .lw-preset-desc {display:block;margin-top:4px;font:400 .97rem/1.2 var(--reading);color:var(--ink-soft)}
-#lobby .moods .choice-btn {text-align:center;display:flex;flex-direction:column;align-items:center;padding:7px 5px 12px}
-#lobby .moods .choice-btn.active::before {top:6px;right:5px;--icon-size:16px}
-.moods .lw-preset-name {padding:0;width:100%}
-.moods .mood-face {width:58px;max-width:100%;display:block;margin:0 auto;line-height:0}
+#lobby .moods .choice-btn {text-align:center;display:flex;flex-direction:column;align-items:center;padding:7px 5px 12px;overflow-wrap:anywhere}
+#lobby .moods .choice-btn.active::before {top:6px;right:5px;--icon-size:16px;z-index:1}
+.moods .lw-preset-name {padding:0;width:100%;font-weight:620}
+#lobby .moods .choice-btn:focus-visible {outline:3px solid var(--honey);outline-offset:3px}
+@media (forced-colors:active) {
+    #lobby .moods .choice-btn:focus-visible {outline-color:Highlight}
+    #lobby .moods [aria-pressed=true] .lw-preset-name {text-decoration:underline}
+}
+.moods .mood-face svg {display:block;width:100%;height:auto}
+.moods .mood-face {width:66px;max-width:100%;display:block;margin:0 auto;line-height:0}
 .coco-portrait {display:inline-block;width:1.45em;max-width:100%;vertical-align:middle;line-height:0}
 .coco-portrait svg {width:100%;height:auto}
 #mood-sleepy .mark-eyes,.coco-portrait.sleepy .mark-eyes {display:none}
@@ -385,19 +426,52 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #lobby .choice-btn {padding:9px;font-size:1.03rem}
     .mode-grid {gap:9px}
     #lobby .mode-grid .choice-btn.active::before {top:9px;right:5px}
-    #lobby .moods .choice-btn {font-size:1rem}
     #lobby .lw-preset-desc {font-size:.93rem}
     #lobby #home-shortcut {padding:12px}
     #lobby #home-shortcut button {padding-inline:11px}
 }
+@container solo (max-width:30rem){
+    .moods:has(#mood-playful) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #lobby .moods .choice-btn {font-size:1rem;padding-block:5px 9px}
+    #lobby .moods .mood-face {width:54px}
+    #lobby #mood-description {margin-top:14px}
+}
+@container solo (min-width:21rem) and (max-width:30rem){
+    #setup-panel:not(.simple) .moods .choice-btn {
+        min-height:72px;display:grid;align-content:center;text-align:left;padding:8px 22px 8px 62px;
+    }
+    #setup-panel:not(.simple) .moods .mood-face {
+        position:absolute;left:4px;top:50%;transform:translateY(-50%);width:52px
+    }
+}
+@container solo (min-width:23.5rem) and (max-width:30rem){
+    #setup-panel.simple .moods .choice-btn {
+        display:grid;align-content:center;text-align:left;padding:9px 24px 9px max(68px,3.5rem);min-height:78px
+    }
+    #setup-panel.simple .moods .mood-face {
+        position:absolute;left:8px;top:50%;transform:translateY(-50%);width:clamp(54px,2.8rem,80px)
+    }
+}
+@container solo (max-width:18rem){
+    #lobby .moods {grid-template-columns:minmax(0,1fr);gap:8px}
+    #lobby .moods .choice-btn {text-align:left;display:grid;gap:0;padding:5px 24px 5px 56px;align-content:center;min-height:54px}
+    #lobby .moods .lw-preset-desc {margin:0;line-height:1.14}
+    #lobby .moods .lw-preset-name,#lobby .moods .lw-preset-desc {min-width:0;width:100%;padding:0}
+    #lobby .moods .mood-face {position:absolute;left:6px;top:50%;transform:translateY(-50%);width:43px;margin:0}
+    #lobby #mood-description {font-size:1rem;margin-top:11px;line-height:1.26;min-height:0}
+    #lobby #mood-heading {margin:9px 0 8px}
+}
+@container solo (max-width:13rem){
+    #lobby .moods .choice-btn {padding-right:19px;padding-left:44px}
+    #lobby .moods .mood-face {width:36px;left:4px}
+}
+@container solo (min-width:13rem) and (max-width:18rem){
+    #lobby #solo-guest-row:not(.hidden) {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+    #lobby #solo-guest-row input {width:100%}
+}
 @container (max-width:18rem){
     .lobby-nav {grid-template-columns:auto 1fr}
     .lobby-nav .coco-mark-slot {display:none}
-    .moods {grid-template-columns:1fr}
-    #lobby .moods .choice-btn {padding:8px 23px 8px 58px;text-align:left;display:block}
-    #lobby .moods .lw-preset-desc {line-height:1.12;margin-top:2px;text-wrap:pretty}
-    #lobby .moods .mood-face {position:absolute;left:6px;top:50%;transform:translateY(-50%);width:46px;margin:0}
-    #lobby .moods .choice-btn.active::before {right:5px;top:8px}
     #lobby #rules-long summary {display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px}
     #preset-label {grid-area:2/2;text-align:left;margin:0}
 }
@@ -407,10 +481,6 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     .lobby-nav {grid-template-columns:1fr;justify-items:start}
     #lobby .side-toggle {flex-direction:column}
     #lobby .side-btn {min-height:48px}
-    #lobby .moods .choice-btn {padding-block:12px}
-    #lobby .moods .lw-preset-desc {margin-left:-45px;margin-top:10px}
-    #lobby .moods .mood-face {top:8px;transform:none}
-    #lobby .moods .lw-preset-name {min-height:42px}
     #lobby .start-row .btn-start {padding-inline:8px}
     #lobby #rules-long summary {grid-template-columns:1fr auto}
     #lobby #rules-long summary::after {grid-area:1/2}
@@ -535,4 +605,17 @@ body.strong-ink #modal-start h1 {color:var(--coco-cream);-webkit-text-fill-color
     #setup-panel.simple #online-join-panel #join-go {margin-top:5px}
     #setup-panel.simple #online-join-panel #join-return {margin-block:5px}
     #setup-panel.simple #online-join-panel[data-step=return] #join-change {padding-block:4px;margin-block:2px}
+}
+
+@media (max-height:740px){
+    #modal-start .launch-sheet:has(#lobby:not(.hidden) #setup-panel.simple[data-mode=solo]) {
+        padding-block:12px;max-height:96dvh
+    }
+    #lobby:has(#setup-panel.simple[data-mode=solo]) .lobby-nav {margin-bottom:6px;padding-bottom:8px}
+    #setup-panel.simple[data-mode=solo] #mood-heading {margin:10px 0 8px}
+    #setup-panel.simple[data-mode=solo] #mood-description {margin-top:12px}
+}
+@container (min-width:13rem) and (max-width:16.1rem){
+    #lobby:has(#setup-panel.simple[data-mode=solo]) .lobby-nav {grid-template-columns:auto minmax(0,1fr);gap:10px}
+    #lobby:has(#setup-panel.simple[data-mode=solo]) #lobby-heading {font-size:1.35rem;text-align:left}
 }

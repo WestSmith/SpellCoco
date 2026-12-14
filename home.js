@@ -93,6 +93,11 @@ const Home = (() => {
             lsSet(key,shortcut);
         }else if(saved?.cfg?.seats?.[1]&&saved.cfg.seats[2]&&saved.cfg.solo&&saved.cfg.onlineSide&&['host','solo','local'].includes(saved.mode))shortcut=saved;
         else if(saved===null)lsSet(key,false);
+        // Only translate a saved solo shortcut in memory. A cached, older
+        // document can still load this script while its assets refresh.
+        if(shortcut?.mode==='solo'&&typeof savedSoloMood==='function'){
+            shortcut.cfg.solo={...shortcut.cfg.solo,mood:savedSoloMood(shortcut.cfg.solo)};
+        }
         chooser().addEventListener('keydown',e=>{
             if(e.key==='Escape'&&!el('lobby').classList.contains('hidden')&&!e.defaultPrevented){e.preventDefault();back()}
         });
@@ -244,6 +249,7 @@ const Home = (() => {
         el('pin-note').textContent='';
         drawShortcut(m);
         el('setup-panel').dataset.mode=m;
+        if(el('mood-playful'))put(el('customize'),m==='solo'?'Game setup':'All players & settings');
         el('setup-panel').classList.toggle('simple',simple);
         el('setup-panel').classList.toggle('known-profile',simple&&!!AutoHistory.preferred());
     }

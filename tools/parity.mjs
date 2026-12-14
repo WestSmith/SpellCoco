@@ -90,9 +90,22 @@ function exercise({ c, state, dictionary, custom, name }) {
   `);
   if (!run('dictFileLoaded')) c.fireDelay(50);
   assert(run('trieBuilt && dictFileLoaded && baseWordCount>190000'), 'full dictionary required');
+  // Compare the original three strategies, including draw order. Only
+  // the old Cozy identifier and its display art changed. The new relaxed
+  // strategy is exercised separately in tests/solo-moods.test.mjs.
+  const classic = run('Object.hasOwn(COCO_MOODS,"playful")') ? 'playful' : 'cozy';
+  const tables = run('[COCO_MOODS, COCO_PACE, COCO_SWAP]').map((table,i)=>{
+    const legacy = {sleepy:table.sleepy, cozy:table[classic], zoomies:table.zoomies};
+    if(i===0) {
+      assert.equal(legacy.cozy.label,classic==='playful'?'Playful':'Cozy');
+      const {label,emoji,...strength}=legacy.cozy;
+      legacy.cozy=strength;
+    }
+    return legacy;
+  });
   record('rules and lexicons', {
     dictionary: digest(dictionary), custom: digest(custom),
-    rules: run('[CONFIG, CONFIG_DEFAULT, LETTERS, LETTER_BAG, NEIGHBORS, COCO_MOODS, COCO_PACE, COCO_SWAP]'),
+    rules: [...run('[CONFIG, CONFIG_DEFAULT, LETTERS, LETTER_BAG, NEIGHBORS]'),...tables],
     counts: run('[baseWordCount, trie.words, customWords]'),
     probes: run(`['', 'A', null, 'paw', 'QuiZZer', 'QUIZZED', 'LEW', "CAN'T", 'ZXQZXQ'].map(isValidWord)`),
     added: run(`['A','ZXQZXQZXQZXQZXQZ','A1','  zxqzxqzxqzxqzxq  ','ZXQZXQZXQZXQZXQ','PAW'].map(w=>addCustomWord(w))`),
@@ -119,7 +132,7 @@ function exercise({ c, state, dictionary, custom, name }) {
       assert.equal(t.id, i); assert.equal(t.r, Math.floor(i / 5)); assert.equal(t.c, i % 5);
     });
     const players = g.players.map(p => ({
-      name: p.name, mood: p.mood, isCoco: p.isCoco, score: p.score, gems: p.gems, bonus: p.gemBonus,
+      name: p.name, mood: p.mood===classic?'cozy':p.mood, isCoco: p.isCoco, score: p.score, gems: p.gems, bonus: p.gemBonus,
       totalGems: p.totalGems, abilities: p.abilityLog, last: p.lastWord,
       words: p.wordsPlayed.map(w => [w.word, w.score, w.round, w.gemCount, w.longBonus, w.wordMult,
         w.tiles, w.best?.word, w.best?.score, w.swapBest?.word, w.swapBest?.score])
@@ -346,7 +359,8 @@ function exercise({ c, state, dictionary, custom, name }) {
   }
 
   let ai = 0, passes = 0, swaps = 0;
-  for (const mood of ['sleepy', 'cozy', 'zoomies']) for (const s of [...seeds, 1]) for (const funds of [0, 10]) {
+  for (const original of ['sleepy', 'cozy', 'zoomies']) for (const s of [...seeds, 1]) for (const funds of [0, 10]) {
+    const mood = original==='cozy' ? classic : original;
     prepare(s, { solo: { active: true, mood }, startGems: funds });
     ctx.options = { seats: [{ name: 'Coco', isCoco: true, mood }, { name: names[1] }] };
     const g = run('game=new Game(options)');
@@ -364,7 +378,7 @@ function exercise({ c, state, dictionary, custom, name }) {
       now += ms; c.fire(timer);
       steps.push([ms, [...solo.selection], solo.players[0].gems]);
     }
-    const id = 'Coco ' + [mood, s, funds].join('/');
+    const id = 'Coco ' + [original, s, funds].join('/');
     record(id + ' pace and path', steps);
     snapshot(id + ' result');
     const actions = solo.lastTurn.steps.map(step => step.k);
@@ -389,5 +403,5 @@ for (const ref of refs) {
     try { assert.deepEqual(actual[i][1], outcome); }
     catch (error) { console.error('Changed outcome in ' + caseName); throw error; }
   }
-  console.log('  PASS — identical gameplay observations to v102');
+  console.log('  PASS — v102 matches, abilities and all three original strategies agree');
 }

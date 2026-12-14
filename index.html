@@ -1489,15 +1489,15 @@
         .app-version{font-variant-numeric:tabular-nums;letter-spacing:0.04em;opacity:0.85;}
         .app-version-start{margin:4px 0 0;text-align:center;font-size:0.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.06em;}
     </style>
-    <link rel="stylesheet" href="play.css?v=v107.7">
-    <link rel="stylesheet" href="home.css?v=v107.7">
-    <link rel="stylesheet" href="practice.css?v=v107.7">
-    <link rel="stylesheet" href="stories.css?v=v107.7">
-    <link rel="stylesheet" href="history.css?v=v107.7">
-    <link rel="stylesheet" href="challenge.css?v=v107.7">
-    <link rel="stylesheet" href="controls.css?v=v107.7">
-    <link rel="stylesheet" href="place.css?v=v107.7">
-    <link rel="stylesheet" href="paw.css?v=v107.7">
+    <link rel="stylesheet" href="play.css?v=v107.8">
+    <link rel="stylesheet" href="home.css?v=v107.8">
+    <link rel="stylesheet" href="practice.css?v=v107.8">
+    <link rel="stylesheet" href="stories.css?v=v107.8">
+    <link rel="stylesheet" href="history.css?v=v107.8">
+    <link rel="stylesheet" href="challenge.css?v=v107.8">
+    <link rel="stylesheet" href="controls.css?v=v107.8">
+    <link rel="stylesheet" href="place.css?v=v107.8">
+    <link rel="stylesheet" href="paw.css?v=v107.8">
 </head>
 <body>
 
@@ -1744,20 +1744,24 @@
                 </div>
                 <h3 class="setup-head" id="mood-heading">Coco’s mood</h3>
                 <div class="moods" role="group" aria-labelledby="mood-heading">
-                    <button class="choice-btn" id="mood-sleepy" onclick="pickMood('sleepy')">
-                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span> Sleepy</span>
-                        <span class="lw-preset-desc">Gentle little words</span>
+                    <button type="button" class="choice-btn" id="mood-sleepy" aria-pressed="false" onclick="pickMood('sleepy')">
+                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span>Sleepy</span>
+                        <span class="lw-preset-desc">Easiest</span>
                     </button>
-                    <button class="choice-btn active" id="mood-cozy" onclick="pickMood('cozy')">
-                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span> Cozy</span>
-                        <span class="lw-preset-desc">A fair match</span>
+                    <button type="button" class="choice-btn active" id="mood-cozy" aria-pressed="true" onclick="pickMood('cozy')">
+                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span>Cozy</span>
+                        <span class="lw-preset-desc">Relaxed</span>
                     </button>
-                    <button class="choice-btn" id="mood-zoomies" onclick="pickMood('zoomies')">
-                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span> Zoomies</span>
-                        <span class="lw-preset-desc">Near-purrfect play</span>
+                    <button type="button" class="choice-btn" id="mood-playful" aria-pressed="false" onclick="pickMood('playful')">
+                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span>Playful</span>
+                        <span class="lw-preset-desc">Tricky</span>
+                    </button>
+                    <button type="button" class="choice-btn" id="mood-zoomies" aria-pressed="false" onclick="pickMood('zoomies')">
+                        <span class="lw-preset-name"><span class="mood-face coco-mark-slot" aria-hidden="true"></span>Zoomies</span>
+                        <span class="lw-preset-desc">Expert</span>
                     </button>
                 </div>
-                <p class="setting-hint">Coco plays real words on the same board and keeps every treat he lands on. A cozy or zoomy Coco may even spend treats to swap a letter when something tasty is within reach — he's a clever cat. (A sleepy Coco won't; that would require getting up.)</p>
+                <p class="mood-description" id="mood-description" role="status" aria-atomic="true"></p>
             </div>
             <div id="online-host-panel" class="online-panel hidden">
                 <div class="setting-row">
@@ -2015,6 +2019,7 @@
         <p id="finish-rule"></p>
         <div class="finish-actions">
             <button class="btn-start" id="btn-rematch" onclick="startRematch()">Rematch</button>
+            <button class="btn-clear hidden" id="finish-mood" onclick="changeCocoMood()">Change mood</button>
             <button class="btn-clear" id="finish-home" onclick="Home.leave()">Home</button>
         </div>
         <div id="pair-recap" class="hidden">
@@ -2366,18 +2371,18 @@
       <button class="btn-submit" id="settings-done" onclick="document.getElementById('modal-comfort').classList.add('hidden')">Done</button>
     </div>
 </div>
-<script src="engine.js?v=v107.7"></script>
-<script src="comfort.js?v=v107.7"></script>
-<script src="home.js?v=v107.7"></script>
-<script src="practice.js?v=v107.7"></script>
-<script src="picks.js?v=v107.7"></script>
-<script src="stories.js?v=v107.7"></script>
-<script src="history.js?v=v107.7"></script>
-<script src="partners.js?v=v107.7"></script>
-<script src="challenge.js?v=v107.7"></script>
-<script src="place.js?v=v107.7"></script>
-<script src="ledge.js?v=v107.7"></script>
-<script src="paw.js?v=v107.7"></script>
+<script src="engine.js?v=v107.8"></script>
+<script src="comfort.js?v=v107.8"></script>
+<script src="home.js?v=v107.8"></script>
+<script src="practice.js?v=v107.8"></script>
+<script src="picks.js?v=v107.8"></script>
+<script src="stories.js?v=v107.8"></script>
+<script src="history.js?v=v107.8"></script>
+<script src="partners.js?v=v107.8"></script>
+<script src="challenge.js?v=v107.8"></script>
+<script src="place.js?v=v107.8"></script>
+<script src="ledge.js?v=v107.8"></script>
+<script src="paw.js?v=v107.8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous"></script>
 <script>
 /*
@@ -2502,7 +2507,7 @@ function currentSettings(){
         cloudAssist:document.getElementById('cfg-cloud-assist').checked,
         mults:{},lwPreset:selectedLWPreset,customTiers:customTiers,
         lwStack:document.getElementById('cfg-lw-stack').checked,
-        seats:SEATS,solo:SOLO,onlineSide:{type:ONLINE_SIDE.type,guest:ONLINE_SIDE.guest}};
+        seats:SEATS,solo:{...SOLO,moodVersion:2},onlineSide:{type:ONLINE_SIDE.type,guest:ONLINE_SIDE.guest}};
     document.querySelectorAll('.mult-toggle').forEach(l=>cfg.mults[l.dataset.mult]=l.querySelector('input').checked);
     return cfg;
 }
@@ -2541,7 +2546,7 @@ function restoreSettings(cfg=lsGet('spellcoco.settings',null)){
             SEATS={1:{type:vt(cfg.seats[1].type)||'Keith',guest:sanitizeGuestName(cfg.seats[1].guest)},
                    2:{type:vt(cfg.seats[2].type)||'Shawn',guest:sanitizeGuestName(cfg.seats[2].guest)}};
         }
-        if(cfg.solo)SOLO={you:vt(cfg.solo.you)||'Shawn',guest:sanitizeGuestName(cfg.solo.guest),mood:COCO_MOODS[cfg.solo.mood]?cfg.solo.mood:'cozy'};
+        if(cfg.solo)SOLO={you:vt(cfg.solo.you)||'Shawn',guest:sanitizeGuestName(cfg.solo.guest),mood:cocoMood(cfg.solo.mood)};
         if(cfg.onlineSide)ONLINE_SIDE={type:vt(cfg.onlineSide.type)||'Shawn',guest:sanitizeGuestName(cfg.onlineSide.guest),picked:false};
     }catch(e){}
 }
@@ -2597,13 +2602,23 @@ function prewarmSolver(){
     _prewarmT=typeof requestIdleCallback==='function'?requestIdleCallback(run,{timeout:1500}):setTimeout(run,400);
 }
 
-// Preserve the v102 mood table, including its legacy symbols. The actual
-// illustrations live separately in COCO_FACES and never feed the solver.
+// Playful plays the original Cozy strategy. Only the new Cozy has a
+// different word pool and target. Artwork stays outside the solver.
 const COCO_MOODS={
     sleepy:{label:'Sleepy',emoji:'😴',lo:0.18,hi:0.42,maxLen:5},
-    cozy:{label:'Cozy',emoji:'😺',lo:0.50,hi:0.78,maxLen:0},
+    cozy:{label:'Cozy',emoji:'😺',lo:0.45,hi:0.68,maxLen:6},
+    playful:{label:'Playful',emoji:'😸',lo:0.50,hi:0.78,maxLen:0},
     zoomies:{label:'Zoomies',emoji:'🌪',lo:1,hi:1,maxLen:0}
 };
+function soloYou(p){return NET.mode==='local'&&CONFIG.solo?.active&&!p.isCoco&&p.name==='You'}
+function isCocoMood(key){return typeof key==='string'&&Object.hasOwn(COCO_MOODS,key)}
+function cocoMood(key){return isCocoMood(key)?key:'cozy'}
+// Keep the strength of a game in progress and an explicitly pinned setup.
+// Ordinary preferences follow the visible name, so "Play Coco" offers
+// relaxed Cozy even on a device that stored v107.7's default selection.
+function savedSoloMood(solo){
+    return solo?.mood==='cozy'&&solo.moodVersion==null?'playful':cocoMood(solo?.mood);
+}
 function cocoChooseWord(cands,moodKey){
     if(!cands.length)return null;
     if(moodKey==='zoomies'){
@@ -2611,7 +2626,7 @@ function cocoChooseWord(cands,moodKey){
         const top=cands.slice(-3);
         return Math.random()<0.7?top[top.length-1]:top[Math.floor(Math.random()*top.length)];
     }
-    const mood=COCO_MOODS[moodKey]||COCO_MOODS.cozy;
+    const mood=COCO_MOODS[cocoMood(moodKey)];
     let pool=cands;
     if(mood.maxLen){const short=cands.filter(w=>w.word.length<=mood.maxLen);if(short.length>=4)pool=short;}
     const best=pool[pool.length-1].score;
@@ -2630,16 +2645,18 @@ function cocoChooseWord(cands,moodKey){
 const COCO_PACE={
     sleepy: {think:[2600,4400],tile:[760,1240],submit:[2000,2800],oops:0.45},
     cozy:   {think:[1700,3000],tile:[560,950], submit:[1600,2300],oops:0.35},
+    playful:{think:[1700,3000],tile:[560,950], submit:[1600,2300],oops:0.35},
     zoomies:{think:[850,1500], tile:[320,540], submit:[1100,1600],oops:0.20}
 };
 // v48: Coco's swap appetite per mood. He only swaps when he can afford
 // cost + reserve (treats are end-game points — he keeps a stash unless
 // he's got the zoomies), the dice say yes, and the swap-best beats the
-// free board best by at least `gain`. Sleepy Coco never swaps: that
-// would require getting up.
+// free board best by at least `gain`. Cozy saves his treats and Sleepy
+// would have to get up, so neither buys a swap.
 const COCO_SWAP={
     sleepy: null,
-    cozy:   {chance:0.45,gain:12,reserve:2},
+    cozy:   null,
+    playful:{chance:0.45,gain:12,reserve:2},
     zoomies:{chance:0.90,gain:6, reserve:0}
 };
 function cocoMs(r){return Math.round(r[0]+Math.random()*(r[1]-r[0]))}
@@ -2649,17 +2666,21 @@ function cocoTakeTurn(){
     const alive=()=>game===origin&&!origin._dead&&!origin.over&&origin.round===round&&origin.turnIndex===turn&&origin.currentPlayer.isCoco;
     const later=(fn,ms)=>origin.aiLater(fn,ms);
     if(!trieBuilt){later(cocoTakeTurn,800);return}
-    const moodKey=(CONFIG.solo&&CONFIG.solo.mood)||'cozy';
+    const moodKey=cocoMood(CONFIG.solo?.mood);
     const cands=findWordCandidates(game.tiles);
-    let choice=cocoChooseWord(cands,moodKey);
+    // A reload can land after the debit but before Coco finishes spelling.
+    // The replacement tile is already on this board. Finish the strongest
+    // available play without rolling for or paying for a second swap.
+    const paid=game.turnLog?.steps?.some(s=>s.k==='swap')||game.currentPlayer.abilityLog?.[round]?.swaps>0;
+    let choice=paid?cands.at(-1):cocoChooseWord(cands,moodKey);
     // v48: Coco eyes his treat stash — can a swap unlock something tastier?
     // Mood-gated (COCO_SWAP): he needs cost + reserve, a passed dice roll,
     // and a swap-best that beats the free board best by the mood's `gain`.
     // Special case: NO free word at all → any swap-word beats passing, so
-    // the dice roll and reserve are waived (sleepy still won't get up).
+    // only swapping moods waive the dice roll and reserve.
     const cocoP=game.currentPlayer,sCfg=COCO_SWAP[moodKey];
     let swapPlan=null;
-    if(sCfg&&cocoP.gems>=CONFIG.costs.swap+(choice?sCfg.reserve:0)&&(!choice||Math.random()<sCfg.chance)){
+    if(!paid&&sCfg&&cocoP.gems>=CONFIG.costs.swap+(choice?sCfg.reserve:0)&&(!choice||Math.random()<sCfg.chance)){
         const freeBest=cands.length?cands[cands.length-1].score:0;
         const wb=findBestWordWithSwap(game.tiles);
         if(wb&&wb.swap&&(!choice||wb.score>=freeBest+sCfg.gain)){swapPlan=wb;choice=wb}
@@ -4076,7 +4097,7 @@ function cleanAbilityLog(al){
 function cleanPlayer(p,i){
     if(!p||typeof p!=='object')return null;
     return{id:cleanInt(p.id!=null?p.id:i,9),name:cleanNameStr(p.name),isCoco:!!p.isCoco,
-        mood:(p.mood==='sleepy'||p.mood==='cozy'||p.mood==='zoomies')?p.mood:null,
+        mood:isCocoMood(p.mood)?p.mood:null,
         score:cleanInt(p.score,999999),gems:cleanInt(p.gems,9999),lastWord:cleanWordStr(p.lastWord)||'',
         totalGems:cleanInt(p.totalGems,9999),gemBonus:cleanInt(p.gemBonus,9999),
         wordsPlayed:Array.isArray(p.wordsPlayed)?p.wordsPlayed.map(cleanPlayedWord).filter(Boolean):[],
@@ -4256,7 +4277,7 @@ function sanitizeConfig(c){
     if(!D.costs.hint)D.costs.hint=2;
     if(!D.costs.zoomies)D.costs.zoomies=D.costs.zoomies||CONFIG_DEFAULT.costs.zoomies;
     // v68: keep the solo (vs Coco) marker through save/resume — dropping it froze resumed solo games
-    D.solo=(c.solo&&typeof c.solo==='object'&&c.solo.active)?{active:true,mood:(COCO_MOODS[c.solo.mood]?c.solo.mood:'cozy')}:null;
+    D.solo=(c.solo&&typeof c.solo==='object'&&c.solo.active)?{active:true,mood:cocoMood(c.solo.mood)}:null;
     if(c.enabledMults&&typeof c.enabledMults==='object'){
         ['DL','TL','2W','3W'].forEach(k=>{if(typeof c.enabledMults[k]==='boolean')D.enabledMults[k]=c.enabledMults[k]});
     }
@@ -4277,7 +4298,16 @@ function pickSeat(n,t){
 function guestNameChanged(n,input){Records.choose(null);SEATS[n].guest=sanitizeGuestName(input.value);input.value=SEATS[n].guest;saveSettings();Partners.refresh()}
 function pickSoloYou(t){SOLO.you=t;renderSeatPickers();saveSettings()}
 function soloGuestChanged(input){SOLO.guest=sanitizeGuestName(input.value);input.value=SOLO.guest;saveSettings()}
-function pickMood(m){if(COCO_MOODS[m])SOLO.mood=m;renderSeatPickers();saveSettings()}
+function pickMood(m){
+    if(!isCocoMood(m))return;
+    SOLO.mood=m;renderSeatPickers();saveSettings();
+}
+const MOOD_DESCRIPTIONS={
+    sleepy:'Sleepy likes little words and never swaps a letter.',
+    cozy:'Cozy usually plays six letters or fewer. He never swaps.',
+    playful:'Playful will swap a letter if he spots a big bonus.',
+    zoomies:'Zoomies hunts for the best move, swaps and all.'
+};
 function renderSeatPickers(){
     [1,2].forEach(n=>{
         ['Keith','Shawn','Guest'].forEach(t=>{
@@ -4295,9 +4325,16 @@ function renderSeatPickers(){
     if(srow)srow.classList.toggle('hidden',SOLO.you!=='Guest');
     const sinp=document.getElementById('solo-guest-name');
     if(sinp&&document.activeElement!==sinp)sinp.value=SOLO.guest;
-    ['sleepy','cozy','zoomies'].forEach(m=>{
-        const b=document.getElementById('mood-'+m);if(b)b.classList.toggle('active',SOLO.mood===m);
-    });
+    for(const key of Object.keys(COCO_MOODS)){
+        const button=document.getElementById('mood-'+key);
+        if(!button)continue;
+        const selected=SOLO.mood===key;
+        button.classList.toggle('active',selected);
+        button.setAttribute('aria-pressed',String(selected));
+    }
+    const hint=document.getElementById('mood-description');
+    const message=MOOD_DESCRIPTIONS[cocoMood(SOLO.mood)];
+    if(hint&&hint.textContent!==message)hint.textContent=message;
 }
 function seatName(n){return SEATS[n].type==='Guest'?SEATS[n].guest:SEATS[n].type}
 
@@ -4462,7 +4499,8 @@ function saveGameState(){
     }
     const state=game.serialize();
     if(state.undoV1)state.undoV1.token=swapToken();
-    const data={config:CONFIG,state,ts:Date.now(),online:NET.mode==='host',hostName:NET.myName};
+    const config=CONFIG.solo?.active?{...CONFIG,solo:{...CONFIG.solo,moodVersion:2}}:CONFIG;
+    const data={config,state,ts:Date.now(),online:NET.mode==='host',hostName:NET.myName};
     const ok=lsSet('spellcoco.save',data);
     if(ok)game._saveCopy=JSON.stringify(data);
     else if(!game._saveFailed)game.note('This turn couldn’t be saved. Keep this page open and check free space.');
@@ -4497,6 +4535,16 @@ function resumeSavedGame(){
         return;
     }
     CONFIG=normalizeConfig(sv.config);
+    // Work on the parsed local copy. The raw bytes are still the ownership
+    // check for competing tabs. Online rooms never pass through this path.
+    const cat=Array.isArray(sv.state?.players)&&sv.state.players.find(p=>p?.isCoco);
+    if(cat){
+        const solo=sv.config?.solo;
+        // The version belongs to the save, even if we recover the mood
+        // from the player because the copy in the rules was damaged.
+        cat.mood=savedSoloMood({mood:isCocoMood(solo?.mood)?solo.mood:cat.mood,moodVersion:solo?.moodVersion});
+        CONFIG.solo={active:true,mood:cat.mood};
+    }else CONFIG.solo=null;
     soundEnabled=document.getElementById('sound-toggle').checked;
     document.getElementById('btn-mute').setAttribute('aria-pressed',String(soundEnabled));
     document.getElementById('btn-mute').classList.toggle('active',soundEnabled);
@@ -4508,7 +4556,7 @@ function resumeSavedGame(){
     if(game){game._saveCopy=raw;Partners.resume(game)}
     if(!game){document.getElementById('modal-start').classList.remove('hidden');document.getElementById('resume-desc').textContent='This save could not be opened. It is still on this device.';return;}   // v67.2: corrupt local save
     game.activate();
-    game.showRoundOverlay(`Round ${game.round}`,`${game.currentPlayer.name}'s turn — welcome back!`);
+    game.showRoundOverlay(`Round ${game.round}`,soloYou(game.currentPlayer)?'Your turn — welcome back!':`${game.currentPlayer.name}'s turn — welcome back!`);
 }
 function discardSavedGame(){lsDel('spellcoco.save');lsDel(UNDO_SLOT);document.getElementById('resume-banner').classList.add('hidden')}
 
@@ -4678,6 +4726,14 @@ const MOOD_MARKS={
 };
 const COCO_FACES=Object.fromEntries(Object.entries(MOOD_MARKS).map(([key,art])=>
     [key,COCO_MARK.replace('</svg>',art+'</svg>')]));
+// Playful has one soft wink and the tip of his tongue out.
+const playfulEyes='<circle cx="34" cy="44.4" r="6.85" fill="#a9b875" stroke="#523529" stroke-width="1.55"/>'+
+    '<path stroke="#dbe295" stroke-width="1.6" d="M30 47.6Q34 52 38 47.6"/>'+
+    '<ellipse cx="35.1" cy="43.8" rx="4.3" ry="5.3" fill="#27232a"/><circle cx="33" cy="41.3" r="1.95" fill="white"/>'+
+    '<path stroke="#523529" stroke-width="2.85" d="M57 46Q63 38 71 45"/>'+
+    '<path fill="#ef887f" stroke="#924832" stroke-width="1.35" d="M45 64C44 71 52 72 52 64L49 62Z"/>';
+COCO_FACES.playful=portrait(cocoHead(playfulEyes),'rotate(-6 60 62) translate(-9 0) scale(1.41)',
+   '<path d="M106 27Q107 37 116 38Q107 40 106 49Q104 40 96 38Q104 37 106 27" fill="#ffd583"/>');
 function cocoFace(key){
     const known=Object.hasOwn(COCO_FACES,key);
     const title=known?COCO_MOODS[key].label+' mood':'Coco';
@@ -5529,7 +5585,7 @@ class Game{
         this.generateBoard();this.selection=[];
         this.lastTurn=null;this.turns=[];this.newTurnLog();   // v74/v75: turn replay
         this.updateUI();this.setupTouchDrag();
-        this.showRoundOverlay('Round 1',`${this.players[this.startIndex].name} goes first!`);
+        this.showRoundOverlay('Round 1',`${soloYou(this.players[this.startIndex])?'You go':this.players[this.startIndex].name+' goes'} first!`);
         this.maybeCoco();
     }
     get currentPlayer(){return this.players[this.turnIndex]}
@@ -6105,7 +6161,7 @@ class Game{
         else{
             this.sealTurn(done);
             this.updateUI();
-            this.showRoundOverlay(`${this.currentPlayer.name}'s Turn`,`Round ${this.round} of ${CONFIG.rounds}`);
+            this.showRoundOverlay(soloYou(this.currentPlayer)?'Your turn':this.currentPlayer.name+"'s Turn",`Round ${this.round} of ${CONFIG.rounds}`);
             this.maybeCoco();
         }
     }
@@ -6154,11 +6210,11 @@ class Game{
         const margin=gap?`${gap} point${gap===1?'':'s'}`:'';
         // Speak both totals on entry, before the rematch and replay controls.
         const headline=tied?`It’s a draw at ${winner.score} pts`:
-            `${winner.name} Wins with ${winner.score} pts`;
+            `${soloYou(winner)?'You win':winner.name+' Wins'} with ${winner.score} pts`;
         document.getElementById('winner-banner').innerText='Game over. '+headline+'. '+
             players.slice(tied?0:1).map(p=>`${p.name} finished with ${p.score} points.`).join(' ')+(gap?` A lead of ${margin}.`:'');
         document.getElementById('finish-heading').innerText=tied?'It’s a draw!':
-            `${winner.name} wins${gap?' by '+margin:''}!`;
+            `${soloYou(winner)?'You win':winner.name+' wins'}${gap?' by '+margin:''}!`;
         const treats=n=>`${n} treat${n===1?'':'s'}`;
         const earned=n=>`<span>${n}<span class="ticon" aria-hidden="true"></span><span class="sr-only"> ${n===1?'treat':'treats'}</span></span>`;
         document.getElementById('finish-scores').innerHTML=players.map(p=>`
@@ -6491,7 +6547,7 @@ class Game{
         btn.classList.toggle('hidden',!who||this.replayBlocked());
         if(!who)return;
         const online=NET.mode!=='local',mine=online&&lt.by===NET.myIndex;
-        const label=mine?'Replay your turn':`Replay ${who.name}'s turn`;
+        const label=mine||soloYou(who)?'Replay your turn':`Replay ${who.name}'s turn`;
         if(btn.textContent!==label)btn.textContent=label;
         const theirs=online?!mine:!!who.isCoco;
         btn.classList.toggle('fresh',theirs&&this._replaySeen!==replayKey(lt));
@@ -6500,7 +6556,7 @@ class Game{
     showPlayerHistory(playerIndex){
         const p=this.players[playerIndex],body=document.getElementById('history-body');
         document.getElementById('history-face').innerHTML=p.isCoco?cocoFace(p.mood):'';
-        document.getElementById('history-player-name').innerHTML=`<span>${escHtml(p.name)}’s scorecard</span> <span>${p.score} <small>pts</small></span>`;
+        document.getElementById('history-player-name').innerHTML=`<span>${soloYou(p)?'Your':escHtml(p.name)+'’s'} scorecard</span> <span>${p.score} <small>pts</small></span>`;
         const wordLink=(word,played=false)=>{
             // A board can hold 25 letters. The definition service accepts 2–15.
             const safe=cleanNetWord(word);
@@ -6636,9 +6692,9 @@ class Game{
                     <div class="player-gems"><span class="ticon" aria-hidden="true"></span> ${p.gems}<span class="treat-limit"><span aria-hidden="true">/</span><span class="sr-only"> of </span>${CONFIG.maxGems}</span><span class="sr-only"> treats</span></div>
                 </div>
                 <div class="player-lastword">${escHtml(p.lastWord||'')}</div>
-                <span class="sr-only">plays ${slot===0?'first':'second'} — view word history</span>`;
+                <span class="sr-only">${soloYou(p)?'play':'plays'} ${slot===0?'first':'second'} — view word history</span>`;
             d.setAttribute('role','button');d.tabIndex=0;
-            d.title=`View ${p.name}’s word history`;
+            d.title=`View ${soloYou(p)?'your':p.name+'’s'} word history`;
             d.onclick=()=>this.showPlayerHistory(i);
             d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.showPlayerHistory(i)}};
             pList.appendChild(d);
@@ -6973,7 +7029,28 @@ function renderGameOver(players){
     const rb=document.getElementById('btn-rematch');
     if(rb){rb.disabled=false;rb.innerText=NET.mode==='join'?'Ask for rematch':'Rematch'}
     const fb=document.getElementById('btn-replay-final');if(fb)fb.classList.toggle('hidden',!(game&&game.lastTurn));   // v74
+    document.getElementById('finish-mood')?.classList.toggle('hidden',!isSoloRecap());
     if(game)game.renderRecap(players);
+}
+function isSoloRecap(){
+    return !!(game?.over&&NET.mode==='local'&&!NET.async&&CONFIG.solo?.active&&game.players.some(p=>p.isCoco));
+}
+function changeCocoMood(){
+    if(!isSoloRecap())return;
+    const mood=cocoMood(CONFIG.solo.mood);
+    // A resumed match can belong to a different player than the last setup.
+    const name=game.players.find(p=>!p.isCoco)?.name;
+    if(name&&name!==(SOLO.you==='Guest'?SOLO.guest:SOLO.you)){
+        SOLO.you='Guest';SOLO.guest=sanitizeGuestName(name);
+    }
+    retireGame();game=null;
+    document.getElementById('modal-gameover').classList.add('hidden');
+    document.getElementById('modal-start').classList.remove('hidden');
+    SOLO.mood=mood;
+    Home.mode('solo',SOLO.you!=='Guest');
+    renderSeatPickers();
+    // The dialog observer removes inert from the lobby after this click.
+    queueMicrotask(()=>document.getElementById('mood-'+mood)?.focus());
 }
 function startRematch(){
     if(NET.mode==='local'&&!NET.async&&Home.protectSave('rematch'))return;
@@ -7009,7 +7086,7 @@ function startRematch(){
 
 let game;
 
-const APP_VERSION='v107.7';   // single source of truth for the on-screen build label — bump every release
+const APP_VERSION='v107.8';   // single source of truth for the on-screen build label — bump every release
 
 // v60: Letter values chart — built once from LETTERS (bottom of the panel)
 function populateLetterRef(){
