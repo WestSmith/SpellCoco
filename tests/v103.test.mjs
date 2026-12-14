@@ -15,6 +15,8 @@ function board() {
 }
 test('a visible-board 87-point favourite queues one joke after the merged score',()=>{
     const c=board();
+    // A peer receives the same line and timing only in a networked match.
+    c.run('NET.mode="host";NET.myIndex=game.turnIndex');
     c.run('[5,6,7,12,13,18,17].forEach(i=>game.handleTileClick(i));game.submitWord()');
     assert.equal(c.run('game.players[0].score'),87);
     assert.match(c.run('COCO_SAY.q[0].lines[0]'),/QUIZZER/);

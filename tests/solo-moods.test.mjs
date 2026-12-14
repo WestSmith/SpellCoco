@@ -174,3 +174,14 @@ test('the default solo name uses your turn, without changing named matches',()=>
     assert.equal(c.doc.getElementById('btn-replay').textContent,"Replay Ari's turn");
     assert.equal(c.run('NET.mode="host";game.players[1].name="You";soloYou(game.players[1])'),false);
 });
+
+test('a solo joke still plays locally and never enters the multiplayer send path',()=>{
+    const c=setup('playful');
+    c.run('personalityDraw=()=>0;window.lines=[];cocoSpeak=line=>window.lines.push(line)');
+    finishTurn(c);
+    assert.equal(c.run('game._cocoChatter'),1);
+    assert.equal(c.run('window.lines.length'),0);
+    step(c);
+    assert.equal(c.run('window.lines.length'),1);
+    assert.equal(c.sent.length,0);
+});

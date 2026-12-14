@@ -6076,7 +6076,7 @@ class Game{
             if(line){
                 window._lastPersonalityAt=Date.now();   // reserve the slot even while overlays hold the bubble
                 this.aiLater(()=>cocoSpeak(line),reactDelay,false);
-                NET.send({type:'fx',bubble:line,bubbleDelay:reactDelay});   // v51 fx channel
+                if(NET.mode!=='local')NET.send({type:'fx',bubble:line,bubbleDelay:reactDelay});   // v51 fx channel
             }
         }
 
